@@ -1,0 +1,7 @@
+{
+  "recurse": true,
+  "skip": ["^https?://(?!127\\.0\\.0\\.1[:/])"],
+  "checkCss": true,
+  "checkFragments": true,
+  "verbosity": "error"
+}
