@@ -121,6 +121,7 @@ export default defineConfig({
           "palette",
           "pen-to-square",
           "people-group",
+          "play",
           "plug",
           "right-left",
           "robot",

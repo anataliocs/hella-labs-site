@@ -1,5 +1,10 @@
 ---
-// Responsive, lazy-loaded YouTube embed (privacy-enhanced youtube-nocookie.com player)
+// Responsive YouTube embed (privacy-enhanced youtube-nocookie.com player) behind a click-to-load
+// facade: only the poster image ships with the page, and the player iframe (with YouTube's
+// layout-heavy script) is added when the visitor presses play. This keeps third-party JS, and the
+// forced reflows it causes, out of the page load.
+import { Icon } from "astro-icon/components";
+
 interface Props {
   // YouTube video id, e.g. "O24v0wPksuk"
   id: string;
@@ -10,20 +15,50 @@ interface Props {
 }
 
 const { id, title, caption, class: className } = Astro.props;
-const embedUrl = `https://www.youtube-nocookie.com/embed/${id}`;
+const embedUrl = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
+const posterUrl = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 ---
 
 <figure class:list={["mb-8", className]}>
-  <iframe
-    src={embedUrl}
-    title={title}
-    width="560"
-    height="315"
-    loading="lazy"
-    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-    referrerpolicy="strict-origin-when-cross-origin"
-    allowfullscreen
-    class="aspect-video h-auto w-full rounded-2xl border-2 border-line"
-  ></iframe>
+  <div
+    class="relative aspect-video w-full overflow-hidden rounded-2xl border-2 border-line bg-black"
+    x-data="{ playing: false }"
+  >
+    <template x-if="playing">
+      <iframe
+        src={embedUrl}
+        title={title}
+        width="560"
+        height="315"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+        class="absolute inset-0 size-full"
+      ></iframe>
+    </template>
+    <button
+      type="button"
+      class="group absolute inset-0 size-full cursor-pointer"
+      aria-label={`Play video: ${title}`}
+      x-show="!playing"
+      x-on:click="playing = true"
+    >
+      <img
+        src={posterUrl}
+        alt=""
+        width="480"
+        height="360"
+        loading="lazy"
+        decoding="async"
+        class="size-full object-cover"
+      />
+      <span
+        class="absolute top-1/2 left-1/2 flex size-16 -translate-1/2 items-center justify-center rounded-full bg-black/70 text-white transition-colors group-hover:bg-primary group-focus-visible:bg-primary"
+        aria-hidden="true"
+      >
+        <Icon name="fa6-solid:play" class="ml-1 size-6" />
+      </span>
+    </button>
+  </div>
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
