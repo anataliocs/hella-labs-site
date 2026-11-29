@@ -8,7 +8,7 @@ import "@src/styles/style.css";
 import { siteData } from "@src/data/siteData";
 import { url } from "@src/utils/path";
 import { getShareImage } from "@src/utils/images";
-import { clip, siteJsonLd } from "@src/utils/seo";
+import { clip, isoDateTime, siteJsonLd, withPrimaryImage } from "@src/utils/seo";
 
 interface Props {
   // Full <title>, unique per URL (≤ ~60 chars). Use withBrand() from utils/seo for most pages.
@@ -52,8 +52,12 @@ const ogImageAlt = image ? (imageAlt ?? title) : siteData.defaultImage.alt;
 
 const logo = await getImage({ src: siteData.logo.light, width: 512, format: "png" });
 const structuredData = [
-  siteJsonLd(new URL(logo.src, import.meta.env.SITE).href),
-  ...(jsonLd ? [jsonLd].flat() : []),
+  siteJsonLd({
+    url: new URL(logo.src, import.meta.env.SITE).href,
+    width: Number(logo.attributes.width),
+    height: Number(logo.attributes.height),
+  }),
+  ...(jsonLd ? [jsonLd].flat().map((node) => withPrimaryImage(node, ogImage, ogImageAlt)) : []),
 ];
 ---
 
@@ -113,10 +117,10 @@ const structuredData = [
     <meta property="og:image:height" content={String(ogImage.height)} />
     {article && (
       <>
-        <meta property="article:published_time" content={article.publishedTime.toISOString()} />
+        <meta property="article:published_time" content={isoDateTime(article.publishedTime)} />
         <meta
           property="article:modified_time"
-          content={(article.modifiedTime ?? article.publishedTime).toISOString()}
+          content={isoDateTime(article.modifiedTime ?? article.publishedTime)}
         />
         {article.tags?.map((tag) => (
           <meta property="article:tag" content={tag} />

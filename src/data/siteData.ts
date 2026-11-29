@@ -30,6 +30,8 @@ export const siteData = {
     "Fractional CTO",
   ],
   locale: "en_US",
+  // IANA time zone for the explicit UTC offsets in JSON-LD and Open Graph dates (NYC office)
+  timeZone: "America/New_York",
   themeColor: "#ae00ee",
   twitterHandle: "@Hella_Web3",
   // Bing Webmaster Tools site ownership verification (msvalidate.01)

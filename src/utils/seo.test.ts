@@ -4,6 +4,7 @@ import {
   absoluteUrl,
   breadcrumbJsonLd,
   clip,
+  isoDateTime,
   itemListJsonLd,
   linkedProjectMentions,
   personJsonLd,
@@ -12,6 +13,7 @@ import {
   techMentions,
   webPageJsonLd,
   withBrand,
+  withPrimaryImage,
   youTubeVideoJsonLd,
 } from "@src/utils/seo";
 
@@ -163,14 +165,25 @@ describe("JSON-LD builders", () => {
     const ld = techArticleJsonLd({ ...articleInput, date });
     expect(ld).toMatchObject({
       "@type": "TechArticle",
-      datePublished: date.toISOString(),
-      dateModified: date.toISOString(),
+      datePublished: "2025-08-04T20:00:00-04:00",
+      dateModified: "2025-08-04T20:00:00-04:00",
       keywords: "Solidity, Testing",
       dependencies: "Solidity, Foundry",
       proficiencyLevel: "Expert",
       wordCount: 900,
       timeRequired: "PT5M",
-      image: { "@type": "ImageObject", width: 1200, height: 630, caption: "Alt" },
+      image: {
+        "@type": "ImageObject",
+        "@id": `${site}/post/#primaryimage`,
+        width: 1200,
+        height: 630,
+        caption: "Alt",
+        encodingFormat: "image/jpeg",
+        representativeOfPage: true,
+        creditText: "Hella Labs",
+        copyrightNotice: "© 2025 Hella Consulting",
+        acquireLicensePage: `${site}/contact/`,
+      },
       author: { "@type": "Person", image: { "@type": "ImageObject" } },
       publisher: { "@type": "Organization", logo: { "@type": "ImageObject", width: 512 } },
       mainEntityOfPage: { "@type": "WebPage", "@id": `${site}/post/#webpage` },
@@ -240,5 +253,39 @@ describe("significantLinks", () => {
       `${site}/solidity-testing/`,
       "https://github.com/hella-labs",
     ]);
+  });
+});
+
+describe("isoDateTime", () => {
+  it("writes an explicit offset in the site time zone, following daylight saving", () => {
+    expect(isoDateTime(new Date("2025-08-05T06:29:35Z"))).toBe("2025-08-05T02:29:35-04:00");
+    expect(isoDateTime(new Date("2025-01-15T12:00:00Z"))).toBe("2025-01-15T07:00:00-05:00");
+  });
+
+  it("writes +00:00 rather than Z for UTC", () => {
+    expect(isoDateTime(new Date("2025-01-15T12:00:00Z"), "UTC")).toBe("2025-01-15T12:00:00+00:00");
+  });
+});
+
+describe("withPrimaryImage", () => {
+  const image = { url: `${site}/share.jpg`, width: 1200, height: 630 };
+
+  it("adds the share image to a WebPage node", () => {
+    const ld = withPrimaryImage(
+      webPageJsonLd({ title: "Team", description: "d", path: "/team" }),
+      image,
+      "Team photo",
+    );
+    expect(ld.primaryImageOfPage).toMatchObject({
+      "@type": "ImageObject",
+      "@id": `${site}/team/#primaryimage`,
+      caption: "Team photo",
+      representativeOfPage: true,
+    });
+  });
+
+  it("leaves other nodes alone", () => {
+    const crumbs = breadcrumbJsonLd([{ name: "Home", path: "/" }]);
+    expect(withPrimaryImage(crumbs, image, "x")).toBe(crumbs);
   });
 });

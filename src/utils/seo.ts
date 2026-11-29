@@ -20,6 +20,30 @@ export function clip(text: string, max = 160): string {
   return `${clean.slice(0, max - 1).replace(/\s+\S*$/, "")}…`;
 }
 
+// ISO 8601 date-time with an explicit UTC offset in the site's time zone, e.g.
+// "2025-08-05T02:29:35-04:00", instead of toISOString()'s "…Z" (for datePublished/dateModified
+// and article:published_time/modified_time)
+export function isoDateTime(date: Date, timeZone: string = siteData.timeZone): string {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      timeZoneName: "longOffset",
+    })
+      .formatToParts(date)
+      .map((part) => [part.type, part.value]),
+  );
+  // "GMT-04:00" → "-04:00"; plain "GMT" is UTC
+  const offset = String(parts.timeZoneName).replace("GMT", "") || "+00:00";
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}${offset}`;
+}
+
 // "Team" → "Team | Hella Labs"
 export function withBrand(title: string): string {
   return `${title} | ${siteData.name}`;
@@ -33,7 +57,7 @@ const sameAs = [...footerSocialLinks, telegramLink]
   .filter((href) => href.startsWith("http"));
 
 // Organization + WebSite, output on every page so other nodes can reference them by @id
-export function siteJsonLd(logoUrl: string): JsonLd {
+export function siteJsonLd(logo: JsonLdImage): JsonLd {
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -44,7 +68,8 @@ export function siteJsonLd(logoUrl: string): JsonLd {
         legalName: siteData.legalName,
         description: siteData.description,
         url: absoluteUrl("/"),
-        logo: logoUrl,
+        logo: logoImageObject(logo),
+        image: { "@id": logoId },
         sameAs,
       },
       {
@@ -311,17 +336,71 @@ export interface JsonLdImage {
   height: number;
 }
 
-// ImageObject with every property Google reads (url/contentUrl, size, caption)
-function imageObject(image: JsonLdImage, caption: string, id?: string): JsonLd {
+const imageFormats: Record<string, string> = {
+  avif: "image/avif",
+  gif: "image/gif",
+  jpeg: "image/jpeg",
+  jpg: "image/jpeg",
+  png: "image/png",
+  svg: "image/svg+xml",
+  webp: "image/webp",
+};
+
+// ImageObject with every property Google reads: url/contentUrl, size, MIME type, caption, and the
+// image rights metadata (creator, credit, copyright, where to license it). Every image on the site
+// is a Hella Labs asset, so Hella Labs is the default creator and copyright holder.
+function imageObject(
+  image: JsonLdImage,
+  options: {
+    caption: string;
+    id?: string;
+    // The page's main image (primaryImageOfPage)
+    representativeOfPage?: boolean;
+    // Year for the copyright notice; defaults to the current year
+    year?: number;
+  },
+): JsonLd {
+  const extension = new URL(image.url).pathname.split(".").pop()?.toLowerCase() ?? "";
+  const year = options.year ?? new Date().getUTCFullYear();
   return {
     "@type": "ImageObject",
-    ...(id ? { "@id": id } : {}),
+    "@id": options.id,
     url: image.url,
     contentUrl: image.url,
     width: image.width,
     height: image.height,
-    caption,
-    encodingFormat: image.url.endsWith(".png") ? "image/png" : "image/jpeg",
+    name: options.caption,
+    caption: options.caption,
+    encodingFormat: imageFormats[extension],
+    inLanguage: "en",
+    representativeOfPage: options.representativeOfPage,
+    creator: organizationRef,
+    creditText: siteData.name,
+    copyrightHolder: organizationRef,
+    copyrightYear: year,
+    copyrightNotice: `© ${year} ${siteData.legalName}`,
+    acquireLicensePage: absoluteUrl("/contact/"),
+  };
+}
+
+const logoId = `${absoluteUrl("/")}#logo`;
+
+function logoImageObject(logo: JsonLdImage): JsonLd {
+  return imageObject(logo, { caption: `${siteData.name} logo`, id: logoId });
+}
+
+// Adds the page's share image as primaryImageOfPage to a WebPage node (one built by
+// webPageJsonLd, recognised by its "#webpage" @id) that doesn't set its own
+export function withPrimaryImage(node: JsonLd, image: JsonLdImage, caption: string): JsonLd {
+  const id = typeof node["@id"] === "string" ? node["@id"] : "";
+  if (!id.endsWith("#webpage") || node.primaryImageOfPage) return node;
+  return {
+    ...node,
+    primaryImageOfPage: imageObject(image, {
+      caption,
+      id: id.replace(/#webpage$/, "#primaryimage"),
+      representativeOfPage: true,
+    }),
   };
 }
 
@@ -373,7 +452,7 @@ export function techArticleJsonLd(post: {
     name: siteData.name,
     legalName: siteData.legalName,
     url: absoluteUrl("/"),
-    logo: imageObject(post.logo, `${siteData.name} logo`, `${absoluteUrl("/")}#logo`),
+    logo: logoImageObject(post.logo),
     sameAs,
   };
   const website = {
@@ -384,7 +463,14 @@ export function techArticleJsonLd(post: {
     inLanguage: "en",
     publisher: { "@id": organizationId },
   };
-  const image = imageObject(post.image, post.imageAlt, `${pageUrl}#primaryimage`);
+  const image = imageObject(post.image, {
+    caption: post.imageAlt,
+    id: `${pageUrl}#primaryimage`,
+    representativeOfPage: true,
+    year: post.date.getUTCFullYear(),
+  });
+  const published = isoDateTime(post.date);
+  const lastModified = isoDateTime(modified);
 
   return {
     "@context": "https://schema.org",
@@ -397,9 +483,9 @@ export function techArticleJsonLd(post: {
     abstract: post.description,
     image,
     thumbnailUrl: post.image.url,
-    datePublished: post.date.toISOString(),
-    dateCreated: post.date.toISOString(),
-    dateModified: modified.toISOString(),
+    datePublished: published,
+    dateCreated: published,
+    dateModified: lastModified,
     author: {
       ...personJsonLd(
         author ?? {
@@ -408,7 +494,7 @@ export function techArticleJsonLd(post: {
           sameAs: [siteData.footer.builtBy.href],
         },
       ),
-      image: imageObject(post.authorImage, siteData.author.name),
+      image: imageObject(post.authorImage, { caption: siteData.author.name }),
     },
     publisher: organization,
     copyrightHolder: { "@id": organizationId },
@@ -420,8 +506,8 @@ export function techArticleJsonLd(post: {
       name: post.title,
       description: post.description,
       inLanguage: "en",
-      datePublished: post.date.toISOString(),
-      dateModified: modified.toISOString(),
+      datePublished: published,
+      dateModified: lastModified,
       primaryImageOfPage: { "@id": `${pageUrl}#primaryimage` },
       isPartOf: website,
       speakable,
