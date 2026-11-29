@@ -11,9 +11,12 @@ pnpm lint              # ESLint (Astro, TypeScript, a11y rules)
 pnpm lint:fix          # ESLint with auto-fix
 pnpm format            # Prettier write
 pnpm format:check      # Prettier check
+pnpm knip              # Unused files, exports and dependencies (knip.json)
 pnpm test              # Vitest unit tests (src/**/*.test.ts, worker/**/*.test.ts)
 pnpm build             # Production static build to dist/
-pnpm validate          # check + lint + format:check + test + build
+pnpm links             # Broken internal links/anchors in dist/ (linkinator.config.json; run after build)
+pnpm test:e2e          # Playwright smoke tests (e2e/) against `astro preview` of dist/ (run after build)
+pnpm validate          # check + lint + format:check + knip + test + build + links + test:e2e
 ```
 
 ## Definition of Done
@@ -24,7 +27,7 @@ A task is **not done** until all of the following pass with zero errors:
 2. `pnpm lint`: no ESLint errors (don't add `eslint-disable` comments to silence a real issue)
 3. `pnpm build`: the static build succeeds
 
-Run `pnpm validate` to do all of these in one go (it also checks Prettier formatting). If something fails, fix the cause before saying the work is finished. If a failure was already there before your change and fixing it is out of scope, say so explicitly; don't skip over it.
+Run `pnpm validate` to do all of these in one go (it also checks Prettier formatting, runs knip, checks dist/ for broken links and runs the Playwright smoke tests). The first e2e run on a machine needs `pnpm exec playwright install chromium`. If something fails, fix the cause before saying the work is finished. If a failure was already there before your change and fixing it is out of scope, say so explicitly; don't skip over it.
 
 ## Project Structure
 

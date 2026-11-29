@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   validate:
-    name: Lint, format, check, test & build
+    name: Lint, format, check, test, build & e2e
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -48,6 +48,9 @@ jobs:
       - name: Format check
         run: pnpm format:check
 
+      - name: Unused code & dependencies (knip)
+        run: pnpm knip
+
       - name: Astro check
         run: pnpm check
 
@@ -56,3 +59,20 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Broken links (linkinator)
+        run: pnpm links
+
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: E2E smoke tests
+        run: pnpm test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report
+          if-no-files-found: ignore
