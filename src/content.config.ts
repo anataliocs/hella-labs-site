@@ -32,6 +32,8 @@ const blog = defineCollection({
       techStack: z.array(z.enum(techKeys)).default([]),
       // Multi-part series (ids and names in src/data/seriesData.ts), linked in order of `part`
       series: z.object({ id: z.enum(seriesIds), part: z.number().int().positive() }).optional(),
+      // TechArticle proficiencyLevel in the post's JSON-LD
+      proficiencyLevel: z.enum(["Beginner", "Expert"]).default("Beginner"),
       // Listed in the sidebar "Featured posts" widget
       featured: z.boolean().default(false),
     }),

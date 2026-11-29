@@ -14,3 +14,13 @@ export async function getShareImage(src: ImageMetadata) {
     height: Number(result.attributes.height),
   };
 }
+
+// Resized copy of `src` with an absolute URL and its dimensions, for JSON-LD ImageObjects
+export async function getAbsoluteImage(src: ImageMetadata, width: number) {
+  const result = await getImage({ src, width, format: "png" });
+  return {
+    url: new URL(result.src, import.meta.env.SITE).href,
+    width: Number(result.attributes.width),
+    height: Number(result.attributes.height),
+  };
+}

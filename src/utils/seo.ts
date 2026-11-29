@@ -2,6 +2,7 @@
 import { siteData } from "@src/data/siteData";
 import { footerSocialLinks, telegramLink } from "@src/data/socialData";
 import { url } from "@src/utils/path";
+import { tagSlug } from "@src/utils/text";
 
 type JsonLd = Record<string, unknown>;
 
@@ -81,31 +82,125 @@ export function breadcrumbJsonLd(crumbs: { name: string; path: string }[]): Json
   };
 }
 
-export function blogPostingJsonLd(post: {
+export interface JsonLdImage {
+  url: string;
+  width: number;
+  height: number;
+}
+
+// ImageObject with every property Google reads (url/contentUrl, size, caption)
+function imageObject(image: JsonLdImage, caption: string, id?: string): JsonLd {
+  return {
+    "@type": "ImageObject",
+    ...(id ? { "@id": id } : {}),
+    url: image.url,
+    contentUrl: image.url,
+    width: image.width,
+    height: image.height,
+    caption,
+    encodingFormat: image.url.endsWith(".png") ? "image/png" : "image/jpeg",
+  };
+}
+
+// TechArticle for a blog post. Nested nodes (author, publisher, image, page, series) are written
+// out in full rather than as bare @id references, so each is valid on its own.
+export function techArticleJsonLd(post: {
   title: string;
   description: string;
   path: string;
-  image: string;
+  image: JsonLdImage;
+  imageAlt: string;
   date: Date;
   updated?: Date;
   tags: string[];
+  // Names of the languages/tools the post needs (TechArticle `dependencies`)
+  dependencies: string[];
+  proficiencyLevel: "Beginner" | "Expert";
+  wordCount: number;
+  readingMinutes: number;
+  authorImage: JsonLdImage;
+  logo: JsonLdImage;
+  series?: { id: string; name: string; description: string; part: number };
 }): JsonLd {
+  const pageUrl = absoluteUrl(post.path);
+  const modified = post.updated ?? post.date;
+  const authorUrl = absoluteUrl(siteData.author.href);
+  const organization = {
+    "@type": "Organization",
+    "@id": organizationId,
+    name: siteData.name,
+    legalName: siteData.legalName,
+    url: absoluteUrl("/"),
+    logo: imageObject(post.logo, `${siteData.name} logo`, `${absoluteUrl("/")}#logo`),
+    sameAs,
+  };
+  const website = {
+    "@type": "WebSite",
+    "@id": websiteId,
+    name: siteData.title,
+    url: absoluteUrl("/"),
+    inLanguage: "en",
+    publisher: { "@id": organizationId },
+  };
+  const image = imageObject(post.image, post.imageAlt, `${pageUrl}#primaryimage`);
+
   return {
     "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: post.title,
+    "@type": "TechArticle",
+    "@id": `${pageUrl}#article`,
+    url: pageUrl,
+    name: post.title,
+    headline: clip(post.title, 110),
     description: post.description,
-    image: post.image,
+    abstract: post.description,
+    image,
+    thumbnailUrl: post.image.url,
     datePublished: post.date.toISOString(),
-    dateModified: (post.updated ?? post.date).toISOString(),
+    dateCreated: post.date.toISOString(),
+    dateModified: modified.toISOString(),
     author: {
       "@type": "Person",
+      "@id": `${authorUrl}#${tagSlug(siteData.author.name)}`,
       name: siteData.author.name,
-      url: absoluteUrl(siteData.author.href),
+      url: authorUrl,
+      image: imageObject(post.authorImage, siteData.author.name),
+      sameAs: [siteData.footer.builtBy.href],
+      worksFor: { "@id": organizationId },
     },
-    publisher: { "@id": organizationId },
-    mainEntityOfPage: absoluteUrl(post.path),
+    publisher: organization,
+    copyrightHolder: { "@id": organizationId },
+    copyrightYear: post.date.getUTCFullYear(),
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": pageUrl,
+      url: pageUrl,
+      name: post.title,
+      description: post.description,
+      inLanguage: "en",
+      datePublished: post.date.toISOString(),
+      dateModified: modified.toISOString(),
+      primaryImageOfPage: { "@id": `${pageUrl}#primaryimage` },
+      isPartOf: website,
+    },
+    isPartOf: post.series
+      ? {
+          "@type": "CreativeWorkSeries",
+          "@id": `${absoluteUrl("/blog/series/")}#${post.series.id}`,
+          name: post.series.name,
+          description: post.series.description,
+          url: `${absoluteUrl("/blog/series/")}#${post.series.id}`,
+          publisher: { "@id": organizationId },
+        }
+      : { "@id": websiteId },
+    ...(post.series ? { position: post.series.part } : {}),
+    articleSection: post.tags[0] ?? "Blog",
     keywords: post.tags.join(", "),
+    about: post.tags.map((name) => ({ "@type": "Thing", name })),
+    dependencies: post.dependencies.join(", "),
+    proficiencyLevel: post.proficiencyLevel,
+    wordCount: post.wordCount,
+    timeRequired: `PT${post.readingMinutes}M`,
     inLanguage: "en",
+    isAccessibleForFree: true,
   };
 }

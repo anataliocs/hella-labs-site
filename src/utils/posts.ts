@@ -33,10 +33,18 @@ export function formatDate(date: Date): string {
   return `${day} ${month}, ${date.getUTCFullYear()}`;
 }
 
+export function wordCount(post: Post): number {
+  return (post.body ?? "").split(/\s+/).filter(Boolean).length;
+}
+
 // Same rule as the Jekyll theme: 1 min under 360 words, otherwise words / 180
+export function readingMinutes(post: Post): number {
+  const words = wordCount(post);
+  return words < 360 ? 1 : Math.floor(words / 180);
+}
+
 export function readingTime(post: Post): string {
-  const words = (post.body ?? "").split(/\s+/).filter(Boolean).length;
-  return words < 360 ? "1 min read" : `${Math.floor(words / 180)} min read`;
+  return `${readingMinutes(post)} min read`;
 }
 
 export function tagPath(tag: string): string {
