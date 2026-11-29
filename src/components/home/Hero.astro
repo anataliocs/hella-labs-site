@@ -43,7 +43,10 @@ const heroImageSizes = [
           </div>
 
           <div class="mx-auto my-3 w-fit">
-            <h1 class="fx-scanner fx-scanner-brand text-[2.875rem] leading-tight sm:text-hero sm:leading-[1.3]">
+            <h1
+              data-speakable
+              class="fx-scanner fx-scanner-brand text-[2.875rem] leading-tight sm:text-hero sm:leading-[1.3]"
+            >
               {title}
               <span class="fx-scanner-sweep" aria-hidden="true">
                 <span data-text={title} />
@@ -52,7 +55,12 @@ const heroImageSizes = [
             <div class="h-0.5 bg-brand-gradient" aria-hidden="true"></div>
           </div>
 
-          <p class="mb-5 font-heading text-lg font-medium text-fg sm:mb-6 sm:text-xl">{subtitle}</p>
+          <p
+            data-speakable
+            class="mb-5 font-heading text-lg font-medium text-fg sm:mb-6 sm:text-xl"
+          >
+            {subtitle}
+          </p>
 
           <ul class="mb-4 flex flex-wrap justify-center gap-x-4 gap-y-1 font-bold">
             {pillars.map((pillar) => (
@@ -63,6 +71,7 @@ const heroImageSizes = [
             ))}
           </ul>
           <p
+            data-speakable
             class="mb-4 text-base sm:text-lg [&_strong]:font-semibold [&_strong]:text-emphasis"
             set:html={renderInline(description)}
           />

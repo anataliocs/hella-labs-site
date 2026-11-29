@@ -69,6 +69,13 @@ export function siteJsonLd(logoUrl: string): JsonLd {
 export type WebPageType = "WebPage" | "AboutPage" | "CollectionPage" | "ContactPage" | "ItemPage";
 
 export const organizationRef = { "@id": organizationId };
+
+// The parts of a page voice and AI assistants should read aloud: elements marked `data-speakable`
+// (each page's <h1> and intro) and the opening paragraph of rendered Markdown/MDX (`Prose`)
+const speakable = {
+  "@type": "SpeakableSpecification",
+  cssSelector: ["[data-speakable]", "[data-prose] > p:first-of-type"],
+};
 export const websiteRef = { "@id": websiteId };
 
 // An external entity a page names, linked to its official site so it can be disambiguated
@@ -176,6 +183,7 @@ export function webPageJsonLd(page: {
     url: pageUrl,
     inLanguage: "en",
     isPartOf: websiteRef,
+    speakable,
     about: page.about,
     mainEntity: page.mainEntity,
     mentions: page.mentions?.length ? page.mentions : undefined,
@@ -375,6 +383,7 @@ export function techArticleJsonLd(post: {
       dateModified: modified.toISOString(),
       primaryImageOfPage: { "@id": `${pageUrl}#primaryimage` },
       isPartOf: website,
+      speakable,
     },
     isPartOf: post.series
       ? {

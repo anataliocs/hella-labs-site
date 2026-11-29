@@ -26,7 +26,9 @@ const { title, image, imageAlt, icon, type } = Astro.props.service.data;
   <div class="mb-2.5 flex justify-center text-5xl text-heading motion-safe:animate-hue">
     <Icon name={icon} class="icon-glow" aria-hidden="true" />
   </div>
-  <h1 class="mb-2.5 text-[2rem] sm:text-[2.5rem]">{title}</h1>
+  <h1 data-speakable class="mb-2.5 text-[2rem] sm:text-[2.5rem]">
+    {title}
+  </h1>
   <div class="mx-auto my-5 h-0.5 w-15 bg-brand-gradient" aria-hidden="true"></div>
   <p class="flex items-center justify-center gap-2.5 text-xl font-bold">
     <Icon name={serviceTypeIcon[type]} class="text-primary" aria-hidden="true" />

@@ -87,7 +87,9 @@ const titleWords = title
         </a>
         <header class="mb-8" x-show="!sent">
           <h1 class="text-[2rem] sm:text-5xl">
-            <span class="sr-only">{title}</span>
+            <span class="sr-only" data-speakable>
+              {title}
+            </span>
             <span class="fx-voltage flex-wrap gap-x-[0.6em]" aria-hidden="true">
               {titleWords.map((letters) => (
                 <span class="inline-flex">

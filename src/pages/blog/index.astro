@@ -30,7 +30,9 @@ const countClass = "text-base font-medium text-fg-muted";
   <Container as="section" class="mb-15 sm:mb-20">
     <div class="mx-auto max-w-6xl">
       <header class="mb-8 border-b border-line">
-        <h1 class="mb-8 text-5xl max-sm:text-4xl">{title}</h1>
+        <h1 data-speakable class="mb-8 text-5xl max-sm:text-4xl">
+          {title}
+        </h1>
       </header>
 
       {years.map((group) => (

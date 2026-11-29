@@ -46,6 +46,14 @@ describe("JSON-LD builders", () => {
     expect(ld).toMatchObject({ "@type": "WebPage", name: "Team", url: `${site}/team/` });
   });
 
+  it("points voice assistants at the page's speakable sections", () => {
+    const ld = webPageJsonLd({ title: "Team", description: "d", path: "/team" });
+    expect(ld.speakable).toEqual({
+      "@type": "SpeakableSpecification",
+      cssSelector: ["[data-speakable]", "[data-prose] > p:first-of-type"],
+    });
+  });
+
   it("uses the given WebPage subtype and drops empty mentions", () => {
     const ld = webPageJsonLd({
       title: "Blog",
