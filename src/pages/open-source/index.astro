@@ -1,16 +1,17 @@
 ---
 // Open-source overview (content in src/content/pages/open-source.mdx)
-import { getEntry, render } from "astro:content";
+import { getCollection, getEntry, render } from "astro:content";
 import MainLayout from "@src/layouts/MainLayout.astro";
 import PageShell from "@src/components/PageShell.astro";
 import PageHeader from "@src/components/page/PageHeader.astro";
 import ContentSection from "@src/components/page/ContentSection.astro";
-import { webPageJsonLd, withBrand } from "@src/utils/seo";
+import { itemListJsonLd, webPageJsonLd, withBrand } from "@src/utils/seo";
 
 const page = await getEntry("pages", "open-source");
 if (!page) throw new Error("Missing src/content/pages/open-source.mdx");
 const { Content } = await render(page);
 const { title, description, image, imageAlt } = page.data;
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
 ---
 
 <MainLayout
@@ -18,7 +19,15 @@ const { title, description, image, imageAlt } = page.data;
   description={description}
   image={image}
   imageAlt={imageAlt}
-  jsonLd={webPageJsonLd({ title, description, path: "/open-source/" })}
+  jsonLd={webPageJsonLd({
+    title,
+    description,
+    path: "/open-source/",
+    type: "CollectionPage",
+    mainEntity: itemListJsonLd(
+      projects.map((p) => ({ name: p.data.title, url: `/open-source/${p.id}/` })),
+    ),
+  })}
 >
   <PageShell>
     <article>

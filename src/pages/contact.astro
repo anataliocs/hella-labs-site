@@ -9,7 +9,7 @@ import contactImage from "@src/assets/images/thinking-girl.jpg";
 import sentImage from "@src/assets/images/thinking-girl-after-send.jpg";
 import { socialLinks, telegramLink } from "@src/data/socialData";
 import { url } from "@src/utils/path";
-import { webPageJsonLd, withBrand } from "@src/utils/seo";
+import { organizationRef, webPageJsonLd, withBrand } from "@src/utils/seo";
 
 const title = "Let's Build the Future";
 const description =
@@ -32,7 +32,13 @@ const titleWords = title
   description={description}
   image={contactImage}
   imageAlt={imageAlt}
-  jsonLd={webPageJsonLd({ title, description, path: "/contact/" })}
+  jsonLd={webPageJsonLd({
+    title,
+    description,
+    path: "/contact/",
+    type: "ContactPage",
+    about: organizationRef,
+  })}
   bare
 >
   <!-- `sent` flips when ContactForm dispatches contact-sent (swaps the photo, hides the intro).

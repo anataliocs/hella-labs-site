@@ -4,14 +4,23 @@ import MainLayout from "@src/layouts/MainLayout.astro";
 import PageShell from "@src/components/PageShell.astro";
 import { url } from "@src/utils/path";
 import { getPosts, getTags, tagPath } from "@src/utils/posts";
-import { withBrand } from "@src/utils/seo";
+import { itemListJsonLd, webPageJsonLd, withBrand } from "@src/utils/seo";
 
 const tags = getTags(await getPosts());
+const description =
+  "Browse Hella Labs articles by topic: Ethereum, Solidity, Foundry, testing, Testcontainers, WebSockets, RxJS, CSS animation and more.";
 ---
 
 <MainLayout
   title={withBrand("Topics")}
-  description="Browse Hella Labs articles by topic: Ethereum, Solidity, Foundry, testing, Testcontainers, WebSockets, RxJS, CSS animation and more."
+  description={description}
+  jsonLd={webPageJsonLd({
+    title: "Topics",
+    description,
+    path: "/tags/",
+    type: "CollectionPage",
+    mainEntity: itemListJsonLd(tags.map((t) => ({ name: t.name, url: tagPath(t.name) }))),
+  })}
 >
   <PageShell>
     <div class="mb-8 rounded-2xl border border-line bg-surface-muted p-8">

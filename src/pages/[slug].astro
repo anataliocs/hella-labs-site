@@ -1,6 +1,6 @@
 ---
 // Blog post, served at /<slug>/ like the original Jekyll permalinks
-import { render } from "astro:content";
+import { getCollection, render } from "astro:content";
 import MainLayout from "@src/layouts/MainLayout.astro";
 import PageShell from "@src/components/PageShell.astro";
 import ContentSection from "@src/components/page/ContentSection.astro";
@@ -23,7 +23,15 @@ import {
 import { blogSeries } from "@src/data/seriesData";
 import { siteData } from "@src/data/siteData";
 import { techStack } from "@src/data/techStackData";
-import { absoluteUrl, techArticleJsonLd, breadcrumbJsonLd, clip, withBrand } from "@src/utils/seo";
+import {
+  absoluteUrl,
+  breadcrumbJsonLd,
+  clip,
+  linkedProjectMentions,
+  techArticleJsonLd,
+  techMentions,
+  withBrand,
+} from "@src/utils/seo";
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -64,6 +72,10 @@ const jsonLd = [
     authorImage: await getAbsoluteImage(siteData.author.avatar, 400),
     logo: await getAbsoluteImage(siteData.logo.light, 512),
     series: series && { id: series.id, ...blogSeries[series.id], part: series.part },
+    mentions: [
+      ...techMentions(stack),
+      ...linkedProjectMentions(post.body ?? "", await getCollection("projects")),
+    ],
   }),
   breadcrumbJsonLd([
     { name: "Home", path: "/" },

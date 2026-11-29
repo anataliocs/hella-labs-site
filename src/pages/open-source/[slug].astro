@@ -5,7 +5,14 @@ import MainLayout from "@src/layouts/MainLayout.astro";
 import PageShell from "@src/components/PageShell.astro";
 import PageHeader from "@src/components/page/PageHeader.astro";
 import ContentSection from "@src/components/page/ContentSection.astro";
-import { breadcrumbJsonLd, webPageJsonLd, withBrand } from "@src/utils/seo";
+import { getShareImage } from "@src/utils/images";
+import {
+  breadcrumbJsonLd,
+  softwareSourceCodeJsonLd,
+  techMentions,
+  webPageJsonLd,
+  withBrand,
+} from "@src/utils/seo";
 
 export async function getStaticPaths() {
   const projects = await getCollection("projects");
@@ -14,7 +21,7 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const { title, description, image, imageAlt, icon } = project.data;
+const { title, description, image, imageAlt, icon, github, npm, techStack } = project.data;
 const path = `/open-source/${project.id}/`;
 ---
 
@@ -24,7 +31,23 @@ const path = `/open-source/${project.id}/`;
   image={image}
   imageAlt={imageAlt}
   jsonLd={[
-    webPageJsonLd({ title, description, path }),
+    webPageJsonLd({
+      title,
+      description,
+      path,
+      type: "ItemPage",
+      mainEntity: softwareSourceCodeJsonLd({
+        name: title,
+        description,
+        path,
+        github,
+        npm,
+        image: (await getShareImage(image)).url,
+        language: "TypeScript",
+        runtime: "Node.js",
+      }),
+      mentions: techMentions(techStack),
+    }),
     breadcrumbJsonLd([
       { name: "Home", path: "/" },
       { name: "Open Source", path: "/open-source/" },

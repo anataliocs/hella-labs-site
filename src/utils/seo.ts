@@ -1,6 +1,8 @@
 // SEO helpers: absolute URLs, title/description builders and JSON-LD.
 import { siteData } from "@src/data/siteData";
 import { footerSocialLinks, telegramLink } from "@src/data/socialData";
+import { teamMembers, type TeamMember } from "@src/data/teamData";
+import { techStack, type TechKey } from "@src/data/techStackData";
 import { url } from "@src/utils/path";
 import { tagSlug } from "@src/utils/text";
 
@@ -58,14 +60,203 @@ export function siteJsonLd(logoUrl: string): JsonLd {
   };
 }
 
-export function webPageJsonLd(page: { title: string; description: string; path: string }): JsonLd {
+// The most specific schema.org WebPage subtype for each kind of page:
+// - AboutPage: the team page (about the organization and its people)
+// - CollectionPage: listings (blog archive, feed pages, topics, series, services, projects, videos)
+// - ContactPage: the contact form
+// - ItemPage: the detail page for one thing (a service or an open-source project)
+// - WebPage: anything else (home, careers, brand kit, Lighthouse reports)
+export type WebPageType = "WebPage" | "AboutPage" | "CollectionPage" | "ContactPage" | "ItemPage";
+
+export const organizationRef = { "@id": organizationId };
+export const websiteRef = { "@id": websiteId };
+
+// An external entity a page names, linked to its official site so it can be disambiguated
+export interface Mention {
+  name: string;
+  url: string;
+  type?: string;
+}
+
+export function mentionJsonLd({ name, url: href, type = "Thing" }: Mention): JsonLd {
+  return { "@type": type, name, url: href, sameAs: href };
+}
+
+// Tech stack keys → mentions (languages as ComputerLanguage, everything else as Thing)
+export function techMentions(keys: readonly TechKey[]): JsonLd[] {
+  return keys.map((key) => {
+    const tech: { name: string; url: string; language?: boolean } = techStack[key];
+    return mentionJsonLd({
+      name: tech.name,
+      url: tech.url,
+      type: tech.language ? "ComputerLanguage" : "Thing",
+    });
+  });
+}
+
+// Ordered list of the items a CollectionPage lists. `url` may be a site path or an absolute URL;
+// `item` embeds the full node (e.g. a VideoObject) instead of a bare name + url.
+export function itemListJsonLd(items: { name: string; url: string; item?: JsonLd }[]): JsonLd {
+  return {
+    "@type": "ItemList",
+    numberOfItems: items.length,
+    itemListElement: items.map((item, i) =>
+      item.item
+        ? { "@type": "ListItem", position: i + 1, item: item.item }
+        : {
+            "@type": "ListItem",
+            position: i + 1,
+            name: item.name,
+            url: item.url.startsWith("http") ? item.url : absoluteUrl(item.url),
+          },
+    ),
+  };
+}
+
+// A YouTube video, with the fields Google needs for video results (name, thumbnail, upload date)
+export function youTubeVideoJsonLd(video: {
+  id: string;
+  title: string;
+  description: string;
+  uploadDate: string;
+  duration: string;
+}): JsonLd {
+  const watchUrl = `https://www.youtube.com/watch?v=${video.id}`;
+  return {
+    "@type": "VideoObject",
+    "@id": `${watchUrl}#video`,
+    name: video.title,
+    description: video.description,
+    thumbnailUrl: [`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`],
+    uploadDate: video.uploadDate,
+    duration: video.duration,
+    url: watchUrl,
+    embedUrl: `https://www.youtube-nocookie.com/embed/${video.id}`,
+    publisher: organizationRef,
+    inLanguage: "en",
+    isAccessibleForFree: true,
+  };
+}
+
+const teamUrl = absoluteUrl(siteData.author.href);
+
+// A team member, with the same @id everywhere (team page and blog bylines)
+export function personJsonLd(member: TeamMember): JsonLd {
+  return {
+    "@type": "Person",
+    "@id": `${teamUrl}#${tagSlug(member.name)}`,
+    name: member.name,
+    jobTitle: member.jobTitle || undefined,
+    url: teamUrl,
+    sameAs: member.sameAs,
+    worksFor: organizationRef,
+  };
+}
+
+export function webPageJsonLd(page: {
+  title: string;
+  description: string;
+  path: string;
+  type?: WebPageType;
+  // What the page is about (often the organization, a topic or the website)
+  about?: JsonLd | JsonLd[];
+  // The thing the page describes or lists (Service, SoftwareSourceCode, ItemList, …)
+  mainEntity?: JsonLd;
+  // Other entities the page names
+  mentions?: JsonLd[];
+  hasPart?: JsonLd[];
+}): JsonLd {
+  const pageUrl = absoluteUrl(page.path);
   return {
     "@context": "https://schema.org",
-    "@type": "WebPage",
+    "@type": page.type ?? "WebPage",
+    "@id": `${pageUrl}#webpage`,
     name: page.title,
     description: page.description,
-    url: absoluteUrl(page.path),
-    isPartOf: { "@id": websiteId },
+    url: pageUrl,
+    inLanguage: "en",
+    isPartOf: websiteRef,
+    about: page.about,
+    mainEntity: page.mainEntity,
+    mentions: page.mentions?.length ? page.mentions : undefined,
+    hasPart: page.hasPart?.length ? page.hasPart : undefined,
+  };
+}
+
+// Service offering, for the mainEntity of its ItemPage
+export function serviceJsonLd(service: {
+  name: string;
+  description: string;
+  path: string;
+  category: string;
+  image: string;
+}): JsonLd {
+  const pageUrl = absoluteUrl(service.path);
+  return {
+    "@type": "Service",
+    "@id": `${pageUrl}#service`,
+    name: service.name,
+    description: service.description,
+    url: pageUrl,
+    image: service.image,
+    category: service.category,
+    provider: organizationRef,
+    brand: organizationRef,
+    areaServed: "Worldwide",
+  };
+}
+
+// Our open-source projects a page links to (by repo URL or /open-source/<id>/ path), as
+// SoftwareSourceCode mentions that share the @id of the project's own page
+export function linkedProjectMentions(
+  body: string,
+  projects: {
+    id: string;
+    data: { title: string; description: string; github: string; npm: string };
+  }[],
+): JsonLd[] {
+  return projects
+    .filter((p) => body.includes(p.data.github) || body.includes(`/open-source/${p.id}/`))
+    .map((p) =>
+      softwareSourceCodeJsonLd({
+        name: p.data.title,
+        description: p.data.description,
+        path: `/open-source/${p.id}/`,
+        github: p.data.github,
+        npm: p.data.npm,
+      }),
+    );
+}
+
+// Open-source project, for the mainEntity of its ItemPage
+export function softwareSourceCodeJsonLd(project: {
+  name: string;
+  description: string;
+  path: string;
+  github: string;
+  npm: string;
+  image?: string;
+  language?: string;
+  runtime?: string;
+}): JsonLd {
+  const pageUrl = absoluteUrl(project.path);
+  return {
+    "@type": "SoftwareSourceCode",
+    "@id": `${pageUrl}#software`,
+    name: project.name,
+    description: project.description,
+    url: pageUrl,
+    image: project.image,
+    codeRepository: project.github,
+    sameAs: [project.github, project.npm],
+    programmingLanguage: project.language && {
+      "@type": "ComputerLanguage",
+      name: project.language,
+    },
+    runtimePlatform: project.runtime,
+    author: organizationRef,
+    publisher: organizationRef,
+    isAccessibleForFree: true,
   };
 }
 
@@ -121,10 +312,12 @@ export function techArticleJsonLd(post: {
   authorImage: JsonLdImage;
   logo: JsonLdImage;
   series?: { id: string; name: string; description: string; part: number };
+  // Entities the post names beyond its tags (technologies, our open-source projects, …)
+  mentions?: JsonLd[];
 }): JsonLd {
   const pageUrl = absoluteUrl(post.path);
   const modified = post.updated ?? post.date;
-  const authorUrl = absoluteUrl(siteData.author.href);
+  const author = teamMembers.find((m) => m.name === siteData.author.name);
   const organization = {
     "@type": "Organization",
     "@id": organizationId,
@@ -159,20 +352,21 @@ export function techArticleJsonLd(post: {
     dateCreated: post.date.toISOString(),
     dateModified: modified.toISOString(),
     author: {
-      "@type": "Person",
-      "@id": `${authorUrl}#${tagSlug(siteData.author.name)}`,
-      name: siteData.author.name,
-      url: authorUrl,
+      ...personJsonLd(
+        author ?? {
+          name: siteData.author.name,
+          jobTitle: "",
+          sameAs: [siteData.footer.builtBy.href],
+        },
+      ),
       image: imageObject(post.authorImage, siteData.author.name),
-      sameAs: [siteData.footer.builtBy.href],
-      worksFor: { "@id": organizationId },
     },
     publisher: organization,
     copyrightHolder: { "@id": organizationId },
     copyrightYear: post.date.getUTCFullYear(),
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": pageUrl,
+      "@id": `${pageUrl}#webpage`,
       url: pageUrl,
       name: post.title,
       description: post.description,
@@ -196,6 +390,7 @@ export function techArticleJsonLd(post: {
     articleSection: post.tags[0] ?? "Blog",
     keywords: post.tags.join(", "),
     about: post.tags.map((name) => ({ "@type": "Thing", name })),
+    mentions: post.mentions?.length ? post.mentions : undefined,
     dependencies: post.dependencies.join(", "),
     proficiencyLevel: post.proficiencyLevel,
     wordCount: post.wordCount,

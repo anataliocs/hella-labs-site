@@ -9,7 +9,13 @@ import FeatureCard from "@src/components/content/FeatureCard.astro";
 import ReportSection from "@src/components/reports/ReportSection.astro";
 import { lighthouseData } from "@src/data/lighthouseData";
 import { getReports } from "@src/utils/reports";
-import { breadcrumbJsonLd, webPageJsonLd, withBrand } from "@src/utils/seo";
+import {
+  breadcrumbJsonLd,
+  mentionJsonLd,
+  webPageJsonLd,
+  websiteRef,
+  withBrand,
+} from "@src/utils/seo";
 
 const { title, description, intro, categories, scoreLegend } = lighthouseData;
 const path = "/lighthouse-reports/";
@@ -28,7 +34,18 @@ const categoryCards = categoryIds.flatMap((id) => {
   title={withBrand(title)}
   description={description}
   jsonLd={[
-    webPageJsonLd({ title, description, path }),
+    webPageJsonLd({
+      title,
+      description,
+      path,
+      about: websiteRef,
+      mentions: [
+        mentionJsonLd({
+          name: "Lighthouse",
+          url: "https://developer.chrome.com/docs/lighthouse/overview",
+        }),
+      ],
+    }),
     breadcrumbJsonLd([
       { name: "Home", path: "/" },
       { name: title, path },

@@ -11,7 +11,8 @@ import PostFeed from "@src/components/blog/PostFeed.astro";
 import CtaSection from "@src/components/content/CtaSection.astro";
 import { siteData } from "@src/data/siteData";
 import { homeCtaData } from "@src/data/homeData";
-import { getPosts } from "@src/utils/posts";
+import { getPosts, postPath } from "@src/utils/posts";
+import { itemListJsonLd, organizationRef, webPageJsonLd } from "@src/utils/seo";
 
 const posts = await getPosts();
 const { title, pageSize } = siteData.blog;
@@ -21,6 +22,17 @@ const hasMore = posts.length > pageSize;
 <MainLayout
   title="Hella Labs | Fintech & Blockchain Fractional Engineering"
   description={siteData.description}
+  jsonLd={webPageJsonLd({
+    title: siteData.title,
+    description: siteData.description,
+    path: "/",
+    about: organizationRef,
+    hasPart: [
+      itemListJsonLd(
+        posts.slice(0, pageSize).map((p) => ({ name: p.data.title, url: postPath(p) })),
+      ),
+    ],
+  })}
 >
   <Hero />
   <Container class="mb-15 sm:mb-20">

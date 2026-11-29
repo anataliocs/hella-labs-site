@@ -3,8 +3,8 @@
 import MainLayout from "@src/layouts/MainLayout.astro";
 import PageShell from "@src/components/PageShell.astro";
 import ArticleCard from "@src/components/blog/ArticleCard.astro";
-import { getPosts, getTags, postsWithTag } from "@src/utils/posts";
-import { breadcrumbJsonLd, withBrand } from "@src/utils/seo";
+import { getPosts, getTags, postPath, postsWithTag } from "@src/utils/posts";
+import { breadcrumbJsonLd, itemListJsonLd, webPageJsonLd, withBrand } from "@src/utils/seo";
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -16,16 +16,28 @@ export async function getStaticPaths() {
 
 const { tag, posts } = Astro.props;
 const label = posts.length === 1 ? "Post" : "Posts";
+const path = `/tags/${tag.slug}/`;
+const description = `${posts.length} Hella Labs ${label.toLowerCase()} about ${tag.name}: ${posts.map((p) => p.data.title).join("; ")}.`;
 ---
 
 <MainLayout
   title={withBrand(`${tag.name} Articles`)}
-  description={`${posts.length} Hella Labs ${label.toLowerCase()} about ${tag.name}: ${posts.map((p) => p.data.title).join("; ")}.`}
-  jsonLd={breadcrumbJsonLd([
-    { name: "Home", path: "/" },
-    { name: "Topics", path: "/tags/" },
-    { name: tag.name, path: `/tags/${tag.slug}/` },
-  ])}
+  description={description}
+  jsonLd={[
+    webPageJsonLd({
+      title: `${tag.name} Articles`,
+      description,
+      path,
+      type: "CollectionPage",
+      about: { "@type": "Thing", name: tag.name },
+      mainEntity: itemListJsonLd(posts.map((p) => ({ name: p.data.title, url: postPath(p) }))),
+    }),
+    breadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Topics", path: "/tags/" },
+      { name: tag.name, path },
+    ]),
+  ]}
 >
   <PageShell>
     <div class="mb-8 rounded-2xl border border-line bg-surface-muted p-8">

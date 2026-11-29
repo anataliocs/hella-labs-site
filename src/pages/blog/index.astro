@@ -6,17 +6,26 @@ import OptimizedImage from "@src/components/OptimizedImage.astro";
 import { siteData } from "@src/data/siteData";
 import { url } from "@src/utils/path";
 import { formatDate, getPosts, groupByYearAndMonth, postPath, readingTime } from "@src/utils/posts";
-import { withBrand } from "@src/utils/seo";
+import { itemListJsonLd, webPageJsonLd, withBrand } from "@src/utils/seo";
 
 const posts = await getPosts();
 const years = groupByYearAndMonth(posts);
 const title = siteData.blog.title;
+const description =
+  "Every Topic Zero article from Hella Labs: Web3 and Ethereum engineering, smart contract testing, reactive dApps, CSS craft and open-source tooling.";
 const countClass = "text-base font-medium text-fg-muted";
 ---
 
 <MainLayout
   title={withBrand(title)}
-  description="Every Topic Zero article from Hella Labs: Web3 and Ethereum engineering, smart contract testing, reactive dApps, CSS craft and open-source tooling."
+  description={description}
+  jsonLd={webPageJsonLd({
+    title,
+    description,
+    path: "/blog/",
+    type: "CollectionPage",
+    mainEntity: itemListJsonLd(posts.map((p) => ({ name: p.data.title, url: postPath(p) }))),
+  })}
 >
   <Container as="section" class="mb-15 sm:mb-20">
     <div class="mx-auto max-w-6xl">

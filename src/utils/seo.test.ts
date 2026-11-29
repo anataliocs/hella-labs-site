@@ -4,9 +4,13 @@ import {
   absoluteUrl,
   breadcrumbJsonLd,
   clip,
+  itemListJsonLd,
+  linkedProjectMentions,
   techArticleJsonLd,
+  techMentions,
   webPageJsonLd,
   withBrand,
+  youTubeVideoJsonLd,
 } from "@src/utils/seo";
 
 const site = import.meta.env.SITE.replace(/\/$/, "");
@@ -40,6 +44,81 @@ describe("JSON-LD builders", () => {
   it("builds a WebPage with an absolute URL", () => {
     const ld = webPageJsonLd({ title: "Team", description: "d", path: "/team" });
     expect(ld).toMatchObject({ "@type": "WebPage", name: "Team", url: `${site}/team/` });
+  });
+
+  it("uses the given WebPage subtype and drops empty mentions", () => {
+    const ld = webPageJsonLd({
+      title: "Blog",
+      description: "d",
+      path: "/blog",
+      type: "CollectionPage",
+      mentions: [],
+    });
+    expect(ld).toMatchObject({ "@type": "CollectionPage", "@id": `${site}/blog/#webpage` });
+    expect(ld.mentions).toBeUndefined();
+  });
+
+  it("lists items with absolute URLs, keeping external ones as is", () => {
+    const ld = itemListJsonLd([
+      { name: "A", url: "/a" },
+      { name: "B", url: "https://example.com/b" },
+    ]);
+    expect(ld).toMatchObject({
+      numberOfItems: 2,
+      itemListElement: [
+        { position: 1, url: `${site}/a/` },
+        { position: 2, url: "https://example.com/b" },
+      ],
+    });
+  });
+
+  it("types languages as ComputerLanguage and tools as Thing in tech mentions", () => {
+    expect(techMentions(["solidity", "foundry"])).toEqual([
+      expect.objectContaining({ "@type": "ComputerLanguage", name: "Solidity" }),
+      expect.objectContaining({
+        "@type": "Thing",
+        name: "Foundry",
+        sameAs: "https://getfoundry.sh/",
+      }),
+    ]);
+  });
+
+  it("mentions only the projects a body links to", () => {
+    const projects = [
+      {
+        id: "a",
+        data: { title: "A", description: "d", github: "https://github.com/x/a", npm: "n" },
+      },
+      {
+        id: "b",
+        data: { title: "B", description: "d", github: "https://github.com/x/b", npm: "n" },
+      },
+    ];
+    const ld = linkedProjectMentions("see https://github.com/x/b and more", projects);
+    expect(ld).toEqual([
+      expect.objectContaining({
+        "@type": "SoftwareSourceCode",
+        "@id": `${site}/open-source/b/#software`,
+      }),
+    ]);
+  });
+
+  it("builds a VideoObject with the fields Google requires", () => {
+    const ld = youTubeVideoJsonLd({
+      id: "abc",
+      title: "T",
+      description: "D",
+      uploadDate: "2026-11-24",
+      duration: "PT3M4S",
+    });
+    expect(ld).toMatchObject({
+      "@type": "VideoObject",
+      name: "T",
+      uploadDate: "2026-11-24",
+      duration: "PT3M4S",
+      thumbnailUrl: ["https://i.ytimg.com/vi/abc/hqdefault.jpg"],
+      embedUrl: "https://www.youtube-nocookie.com/embed/abc",
+    });
   });
 
   it("numbers breadcrumb positions from 1", () => {
@@ -84,7 +163,7 @@ describe("JSON-LD builders", () => {
       image: { "@type": "ImageObject", width: 1200, height: 630, caption: "Alt" },
       author: { "@type": "Person", image: { "@type": "ImageObject" } },
       publisher: { "@type": "Organization", logo: { "@type": "ImageObject", width: 512 } },
-      mainEntityOfPage: { "@type": "WebPage", "@id": `${site}/post/` },
+      mainEntityOfPage: { "@type": "WebPage", "@id": `${site}/post/#webpage` },
       isPartOf: { "@id": `${site}/#website` },
     });
   });

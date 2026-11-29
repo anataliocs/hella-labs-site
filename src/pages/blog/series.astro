@@ -6,15 +6,39 @@ import OptimizedImage from "@src/components/OptimizedImage.astro";
 import { siteData } from "@src/data/siteData";
 import { url } from "@src/utils/path";
 import { formatDate, getAllSeries, getPosts, postPath, readingTime } from "@src/utils/posts";
-import { withBrand } from "@src/utils/seo";
+import { absoluteUrl, organizationRef, webPageJsonLd, withBrand } from "@src/utils/seo";
 
 const allSeries = getAllSeries(await getPosts());
 const title = "Blog Series";
+const description = `Multi-part article series from the ${siteData.blog.title}: follow a topic from first steps to production, one part at a time.`;
+// Same @id as each post's isPartOf, so the series and its parts link up
+const seriesUrl = absoluteUrl("/blog/series/");
 ---
 
 <MainLayout
   title={withBrand(title)}
-  description={`Multi-part article series from the ${siteData.blog.title}: follow a topic from first steps to production, one part at a time.`}
+  description={description}
+  jsonLd={webPageJsonLd({
+    title,
+    description,
+    path: "/blog/series/",
+    type: "CollectionPage",
+    hasPart: allSeries.map((s) => ({
+      "@type": "CreativeWorkSeries",
+      "@id": `${seriesUrl}#${s.id}`,
+      name: s.name,
+      description: s.description,
+      url: `${seriesUrl}#${s.id}`,
+      publisher: organizationRef,
+      hasPart: s.posts.map((p) => ({
+        "@type": "TechArticle",
+        "@id": `${absoluteUrl(postPath(p))}#article`,
+        headline: p.data.title,
+        url: absoluteUrl(postPath(p)),
+        position: p.data.series?.part,
+      })),
+    })),
+  })}
 >
   <Container as="section" class="mb-15 sm:mb-20">
     <div class="mx-auto max-w-195">

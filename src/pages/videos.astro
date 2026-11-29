@@ -6,7 +6,13 @@ import PageHeader from "@src/components/page/PageHeader.astro";
 import YouTube from "@src/components/content/YouTube.astro";
 import { videos, youtubeChannelUrl } from "@src/data/videoData";
 import image from "@src/assets/images/videos-page-hero.jpg";
-import { webPageJsonLd, withBrand } from "@src/utils/seo";
+import {
+  itemListJsonLd,
+  mentionJsonLd,
+  webPageJsonLd,
+  withBrand,
+  youTubeVideoJsonLd,
+} from "@src/utils/seo";
 
 const title = "Videos";
 const description =
@@ -20,7 +26,20 @@ const imageAlt =
   description={description}
   image={image}
   imageAlt={imageAlt}
-  jsonLd={webPageJsonLd({ title, description, path: "/videos/" })}
+  jsonLd={webPageJsonLd({
+    title,
+    description,
+    path: "/videos/",
+    type: "CollectionPage",
+    mainEntity: itemListJsonLd(
+      videos.map((v) => ({
+        name: v.title,
+        url: `https://www.youtube.com/watch?v=${v.id}`,
+        item: youTubeVideoJsonLd(v),
+      })),
+    ),
+    mentions: [mentionJsonLd({ name: "Hella Labs on YouTube", url: youtubeChannelUrl })],
+  })}
 >
   <PageShell>
     <article>

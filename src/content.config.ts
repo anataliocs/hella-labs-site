@@ -54,6 +54,9 @@ const services = defineCollection({
       type: z.enum(["Build", "Launch"]),
       order: z.number(),
       cta,
+      // Technologies the page covers (keys from src/data/techStackData.ts), output as JSON-LD
+      // `mentions`. Not rendered.
+      techStack: z.array(z.enum(techKeys)).default([]),
     }),
 });
 
@@ -74,6 +77,9 @@ const projects = defineCollection({
       highlights: z.array(z.string()),
       github: z.url(),
       npm: z.url(),
+      // Technologies the project builds on (keys from src/data/techStackData.ts), output as
+      // JSON-LD `mentions`. Not rendered.
+      techStack: z.array(z.enum(techKeys)).default([]),
     }),
 });
 
@@ -88,6 +94,17 @@ const pages = defineCollection({
       imageAlt: z.string(),
       // Shown above the title in the icon header style
       icon: z.string().optional(),
+      // Organizations the page names (employers, schools, conferences, platforms), output as
+      // JSON-LD `mentions` so search engines can link them to known entities
+      mentions: z
+        .array(
+          z.object({
+            name: z.string(),
+            url: z.url(),
+            type: z.enum(["Organization", "EducationalOrganization"]).default("Organization"),
+          }),
+        )
+        .default([]),
     }),
 });
 

@@ -1,16 +1,24 @@
 ---
 // Team page (content in src/content/pages/team.mdx)
-import { getEntry, render } from "astro:content";
+import { getCollection, getEntry, render } from "astro:content";
 import MainLayout from "@src/layouts/MainLayout.astro";
 import PageShell from "@src/components/PageShell.astro";
 import PageHeader from "@src/components/page/PageHeader.astro";
 import ContentSection from "@src/components/page/ContentSection.astro";
-import { webPageJsonLd, withBrand } from "@src/utils/seo";
+import { teamMembers } from "@src/data/teamData";
+import {
+  linkedProjectMentions,
+  mentionJsonLd,
+  organizationRef,
+  personJsonLd,
+  webPageJsonLd,
+  withBrand,
+} from "@src/utils/seo";
 
 const page = await getEntry("pages", "team");
 if (!page) throw new Error("Missing src/content/pages/team.mdx");
 const { Content } = await render(page);
-const { title, description, image, imageAlt, icon } = page.data;
+const { title, description, image, imageAlt, icon, mentions } = page.data;
 ---
 
 <MainLayout
@@ -18,7 +26,22 @@ const { title, description, image, imageAlt, icon } = page.data;
   description={description}
   image={image}
   imageAlt={imageAlt}
-  jsonLd={webPageJsonLd({ title, description, path: "/team/" })}
+  jsonLd={webPageJsonLd({
+    title,
+    description,
+    path: "/team/",
+    type: "AboutPage",
+    about: organizationRef,
+    mainEntity: {
+      ...organizationRef,
+      "@type": "Organization",
+      member: teamMembers.map(personJsonLd),
+    },
+    mentions: [
+      ...mentions.map(mentionJsonLd),
+      ...linkedProjectMentions(page.body ?? "", await getCollection("projects")),
+    ],
+  })}
 >
   <PageShell>
     <article>

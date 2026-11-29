@@ -5,7 +5,7 @@ import MainLayout from "@src/layouts/MainLayout.astro";
 import PageShell from "@src/components/PageShell.astro";
 import PageHeader from "@src/components/page/PageHeader.astro";
 import ContentSection from "@src/components/page/ContentSection.astro";
-import { webPageJsonLd, withBrand } from "@src/utils/seo";
+import { organizationRef, webPageJsonLd, withBrand } from "@src/utils/seo";
 
 const page = await getEntry("pages", "careers");
 if (!page) throw new Error("Missing src/content/pages/careers.mdx");
@@ -18,7 +18,7 @@ const { title, description, image, imageAlt, icon } = page.data;
   description={description}
   image={image}
   imageAlt={imageAlt}
-  jsonLd={webPageJsonLd({ title, description, path: "/careers/" })}
+  jsonLd={webPageJsonLd({ title, description, path: "/careers/", about: organizationRef })}
 >
   <PageShell>
     <article>

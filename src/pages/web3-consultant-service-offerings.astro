@@ -11,7 +11,7 @@ import FeatureGrid from "@src/components/content/FeatureGrid.astro";
 import FeatureCard from "@src/components/content/FeatureCard.astro";
 import defaultImage from "@src/assets/images/hella-bg-1.jpg";
 import { globalTeamData } from "@src/data/globalTeamData";
-import { webPageJsonLd, withBrand } from "@src/utils/seo";
+import { itemListJsonLd, organizationRef, webPageJsonLd, withBrand } from "@src/utils/seo";
 
 const services = (await getCollection("services")).sort((a, b) => a.data.order - b.data.order);
 const description =
@@ -27,6 +27,11 @@ const description =
     title: "Web3 Consulting Services",
     description,
     path: "/web3-consultant-service-offerings/",
+    type: "CollectionPage",
+    about: organizationRef,
+    mainEntity: itemListJsonLd(
+      services.map((s) => ({ name: s.data.title, url: `/services/${s.id}/` })),
+    ),
   })}
 >
   <Container as="section" class="mb-15 text-center sm:mb-17.5">

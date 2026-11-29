@@ -5,8 +5,8 @@ import MainLayout from "@src/layouts/MainLayout.astro";
 import PageShell from "@src/components/PageShell.astro";
 import PostFeed from "@src/components/blog/PostFeed.astro";
 import { siteData } from "@src/data/siteData";
-import { getPosts } from "@src/utils/posts";
-import { withBrand } from "@src/utils/seo";
+import { getPosts, postPath } from "@src/utils/posts";
+import { itemListJsonLd, webPageJsonLd, withBrand } from "@src/utils/seo";
 
 export const getStaticPaths = (async ({ paginate }) => {
   const posts = await getPosts();
@@ -18,11 +18,19 @@ export const getStaticPaths = (async ({ paginate }) => {
 const { page } = Astro.props;
 const n = page.currentPage;
 const title = `${siteData.blog.title}, Page ${n}`;
+const description = `Page ${n} of the ${siteData.blog.title}: articles on Web3, Ethereum, test automation and developer tooling from Hella Labs.`;
 ---
 
 <MainLayout
   title={withBrand(title)}
-  description={`Page ${n} of the ${siteData.blog.title}: articles on Web3, Ethereum, test automation and developer tooling from Hella Labs.`}
+  description={description}
+  jsonLd={webPageJsonLd({
+    title,
+    description,
+    path: `/page/${n}/`,
+    type: "CollectionPage",
+    mainEntity: itemListJsonLd(page.data.map((p) => ({ name: p.data.title, url: postPath(p) }))),
+  })}
 >
   <PageShell>
     <PostFeed

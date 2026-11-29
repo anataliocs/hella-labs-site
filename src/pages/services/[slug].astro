@@ -6,7 +6,14 @@ import PageShell from "@src/components/PageShell.astro";
 import ContentSection from "@src/components/page/ContentSection.astro";
 import ServiceHeader from "@src/components/services/ServiceHeader.astro";
 import CtaSection from "@src/components/content/CtaSection.astro";
-import { breadcrumbJsonLd, webPageJsonLd, withBrand } from "@src/utils/seo";
+import { getShareImage } from "@src/utils/images";
+import {
+  breadcrumbJsonLd,
+  serviceJsonLd,
+  techMentions,
+  webPageJsonLd,
+  withBrand,
+} from "@src/utils/seo";
 
 export async function getStaticPaths() {
   const services = await getCollection("services");
@@ -15,7 +22,7 @@ export async function getStaticPaths() {
 
 const { service } = Astro.props;
 const { Content } = await render(service);
-const { title, description, image, imageAlt, cta } = service.data;
+const { title, description, image, imageAlt, cta, type, techStack } = service.data;
 const path = `/services/${service.id}/`;
 ---
 
@@ -25,7 +32,20 @@ const path = `/services/${service.id}/`;
   image={image}
   imageAlt={imageAlt}
   jsonLd={[
-    webPageJsonLd({ title, description, path }),
+    webPageJsonLd({
+      title,
+      description,
+      path,
+      type: "ItemPage",
+      mainEntity: serviceJsonLd({
+        name: title,
+        description,
+        path,
+        category: type,
+        image: (await getShareImage(image)).url,
+      }),
+      mentions: techMentions(techStack),
+    }),
     breadcrumbJsonLd([
       { name: "Home", path: "/" },
       { name: "Services", path: "/web3-consultant-service-offerings/" },
