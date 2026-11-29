@@ -1,7 +1,7 @@
 // SEO helpers: absolute URLs, title/description builders and JSON-LD.
 import { siteData } from "@src/data/siteData";
 import { footerSocialLinks, telegramLink } from "@src/data/socialData";
-import { teamMembers, type TeamMember } from "@src/data/teamData";
+import { teamMembers, type TeamMember, type TeamOrganization } from "@src/data/teamData";
 import { techStack, type TechKey } from "@src/data/techStackData";
 import { url } from "@src/utils/path";
 import { tagSlug } from "@src/utils/text";
@@ -147,16 +147,40 @@ export function youTubeVideoJsonLd(video: {
 
 const teamUrl = absoluteUrl(siteData.author.href);
 
-// A team member, with the same @id everywhere (team page and blog bylines)
+function teamOrganizationJsonLd({ name, url: href, type = "Organization" }: TeamOrganization) {
+  return { "@type": type, name, url: href, sameAs: href };
+}
+
+// Undefined for an empty list, so the property is left out of the JSON
+function nonEmpty<T>(items: T[] | undefined): T[] | undefined {
+  return items?.length ? items : undefined;
+}
+
+// A team member, with the same @id everywhere (team page and blog bylines). Carries the E-E-A-T
+// signals search engines and AI assistants look for: role, expertise, education, credentials,
+// affiliations and the external profiles that confirm who the person is.
 export function personJsonLd(member: TeamMember): JsonLd {
   return {
     "@type": "Person",
     "@id": `${teamUrl}#${tagSlug(member.name)}`,
     name: member.name,
     jobTitle: member.jobTitle || undefined,
+    description: member.description,
     url: teamUrl,
     sameAs: member.sameAs,
-    worksFor: organizationRef,
+    worksFor: [organizationRef, ...(member.worksFor ?? []).map(teamOrganizationJsonLd)],
+    knowsAbout: nonEmpty(member.knowsAbout),
+    alumniOf: nonEmpty(member.alumniOf?.map(teamOrganizationJsonLd)),
+    memberOf: nonEmpty(member.memberOf?.map(teamOrganizationJsonLd)),
+    hasCredential: nonEmpty(
+      member.hasCredential?.map((c) => ({
+        "@type": "EducationalOccupationalCredential",
+        name: c.name,
+        credentialCategory: c.category,
+        recognizedBy: teamOrganizationJsonLd(c.recognizedBy),
+        url: c.url,
+      })),
+    ),
   };
 }
 
@@ -303,6 +327,21 @@ function imageObject(image: JsonLdImage, caption: string, id?: string): JsonLd {
 
 // TechArticle for a blog post. Nested nodes (author, publisher, image, page, series) are written
 // out in full rather than as bare @id references, so each is valid on its own.
+// The links a post's Markdown/MDX body points readers to (sources, docs, repos, related posts),
+// as absolute URLs without duplicates. Images, on-page anchors and links inside code are skipped.
+export function significantLinks(body: string): string[] {
+  const prose = body.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
+  const hrefs = [
+    ...prose.matchAll(/(?<!!)\[[^\]]*\]\(\s*<?([^\s)>]+)/g),
+    ...prose.matchAll(/\bhref=\{?["']([^"']+)["']/g),
+  ].map((m) => m[1] ?? "");
+  const links = hrefs
+    .filter((href) => /^(https?:\/\/|\/(?!\/))/.test(href))
+    .filter((href) => !/\.(png|jpe?g|gif|webp|avif|svg)([?#]|$)/i.test(href))
+    .map((href) => (href.startsWith("/") ? absoluteUrl(href) : href));
+  return [...new Set(links)];
+}
+
 export function techArticleJsonLd(post: {
   title: string;
   description: string;
@@ -322,6 +361,8 @@ export function techArticleJsonLd(post: {
   series?: { id: string; name: string; description: string; part: number };
   // Entities the post names beyond its tags (technologies, our open-source projects, …)
   mentions?: JsonLd[];
+  // Absolute URLs of the key links in the post (see significantLinks)
+  significantLinks?: string[];
 }): JsonLd {
   const pageUrl = absoluteUrl(post.path);
   const modified = post.updated ?? post.date;
@@ -384,6 +425,7 @@ export function techArticleJsonLd(post: {
       primaryImageOfPage: { "@id": `${pageUrl}#primaryimage` },
       isPartOf: website,
       speakable,
+      significantLink: nonEmpty(post.significantLinks),
     },
     isPartOf: post.series
       ? {

@@ -6,6 +6,8 @@ import {
   clip,
   itemListJsonLd,
   linkedProjectMentions,
+  personJsonLd,
+  significantLinks,
   techArticleJsonLd,
   techMentions,
   webPageJsonLd,
@@ -186,5 +188,57 @@ describe("JSON-LD builders", () => {
       isPartOf: { "@type": "CreativeWorkSeries", name: "Series" },
       position: 2,
     });
+  });
+});
+
+describe("personJsonLd", () => {
+  it("outputs E-E-A-T fields and drops empty ones", () => {
+    const ld = personJsonLd({
+      name: "Ada Lovelace",
+      jobTitle: "Engineer",
+      sameAs: ["https://github.com/ada"],
+      knowsAbout: ["Solidity"],
+      alumniOf: [
+        { name: "Academy", url: "https://academy.example/", type: "EducationalOrganization" },
+      ],
+      worksFor: [{ name: "Acme", url: "https://acme.example/" }],
+      hasCredential: [
+        {
+          name: "Graduate",
+          category: "certificate",
+          recognizedBy: { name: "Academy", url: "https://academy.example/" },
+        },
+      ],
+    });
+    expect(ld).toMatchObject({
+      "@type": "Person",
+      knowsAbout: ["Solidity"],
+      alumniOf: [{ "@type": "EducationalOrganization", name: "Academy" }],
+      worksFor: [{ "@id": `${site}/#organization` }, { "@type": "Organization", name: "Acme" }],
+      hasCredential: [
+        {
+          "@type": "EducationalOccupationalCredential",
+          credentialCategory: "certificate",
+          recognizedBy: { name: "Academy" },
+        },
+      ],
+    });
+    expect(ld.memberOf).toBeUndefined();
+  });
+});
+
+describe("significantLinks", () => {
+  it("collects body links as absolute URLs, skipping images, anchors, code and duplicates", () => {
+    const body = [
+      "See [docs](https://book.getfoundry.sh/) and [part 1](/solidity-testing/).",
+      "![diagram](/images/a.png) [jump](#setup) [docs again](https://book.getfoundry.sh/)",
+      '<a href="https://github.com/hella-labs">repo</a>',
+      '```html\n<a href="https://in-code.example/">x</a>\n```',
+    ].join("\n");
+    expect(significantLinks(body)).toEqual([
+      "https://book.getfoundry.sh/",
+      `${site}/solidity-testing/`,
+      "https://github.com/hella-labs",
+    ]);
   });
 });
