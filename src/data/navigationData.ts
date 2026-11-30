@@ -66,6 +66,11 @@ export const mainNav: NavItem[] = [
         href: "/open-source/wiremock-testcontainers/",
         icon: "fa6-solid:network-wired",
       },
+      {
+        title: "Etherscan TUI",
+        href: "/open-source/etherscan-tui-go/",
+        icon: "fa6-solid:terminal",
+      },
     ],
   },
   {

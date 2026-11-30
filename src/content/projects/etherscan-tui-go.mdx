@@ -1,0 +1,174 @@
+---
+title: "Etherscan TUI: Ethereum Transaction Explorer"
+description: "A terminal (TUI) Ethereum transaction explorer built with Go and Bubble Tea. Fetch, display and explore any Ethereum transaction hash with the Etherscan API V2, all in your terminal."
+updated: 2026-11-30
+image: ../../assets/images/projects/etherscan-tui-go.jpg
+imageAlt: "Etherscan TUI in a terminal window: transaction details such as status, hash, block, gas usage, fees and burnt fees on the left, and the transaction's raw input data as a scrollable hex dump on the right"
+icon: fa6-solid:terminal
+order: 3
+tagline: "Explore any Ethereum transaction without leaving your terminal."
+summary: "A terminal (TUI) Ethereum transaction explorer built with Go and the Bubble Tea TUI framework, part of Charm. Fetch, display and explore details for any Ethereum transaction hash using the Etherscan API V2, all in your terminal."
+highlights:
+  - "**Full transaction details**: status, gas, fees, burnt fees and EIP-1559 savings"
+  - "Scrollable **raw input data** hex view"
+  - "**Ethereum mainnet and Sepolia** via the Etherscan API V2"
+github: https://github.com/hella-labs/etherscan-tui-go
+version: "0.0.2"
+license: MIT
+language: "Go"
+techStack: ["go", "ethereum"]
+---
+
+## Overview
+
+**Etherscan TUI** is a terminal (TUI) Ethereum transaction explorer built with Go and the [Bubble Tea](https://github.com/charmbracelet/bubbletea) TUI framework, part of [Charm](https://charm.land/). Fetch, display and explore details for any Ethereum transaction hash using the [Etherscan API V2](https://docs.etherscan.io/), all in your terminal.
+
+<BadgeRow>
+  <a href="https://github.com/hella-labs/etherscan-tui-go">
+    <img
+      src="https://img.shields.io/github/stars/hella-labs/etherscan-tui-go?style=social"
+      alt="GitHub Stars"
+      height="20"
+    />
+  </a>
+  <a href="https://github.com/hella-labs/etherscan-tui-go/releases">
+    <img
+      src="https://img.shields.io/github/v/release/hella-labs/etherscan-tui-go"
+      alt="Latest Release"
+      height="20"
+    />
+  </a>
+  <img src="https://img.shields.io/badge/License-MIT-yellow" alt="MIT License" height="20" />
+</BadgeRow>
+
+### Key Features
+
+- **Transaction Details at a Glance** - Status, type, timestamp, block and confirmations, from/to (with smart-contract detection), value and nonce
+- **Gas & Fee Breakdown** - Gas limit and usage, gas price, transaction fee, EIP-1559 base/max/priority fees, savings and burnt fees
+- **Raw Input Data** - A scrollable hex dump of the transaction's calldata
+- **Keyboard Navigation** - Refresh, step to the previous or next transaction in the block, or search for a new hash
+- **Mainnet and Sepolia** - Works against Ethereum mainnet and the Sepolia testnet
+- **Resilient API Client** - Etherscan V2 client with retries and exponential backoff
+- **Built with Charm** - [Bubble Tea](https://github.com/charmbracelet/bubbletea), [Bubbles](https://github.com/charmbracelet/bubbles) and [Lip Gloss](https://github.com/charmbracelet/lipgloss) power the Model-View-Update UI
+
+---
+
+## Why This Matters
+
+Block explorers are essential, but switching to a browser tab breaks your flow when you're deploying contracts, debugging a failed transaction or watching a testnet. Etherscan TUI brings the explorer to where developers already work:
+
+- **Stay in Flow** - Inspect a transaction right next to your build, deploy and test output
+- **Keyboard First** - Every action is a keystroke away
+- **Lightweight** - A single compiled Go binary with no runtime to install
+
+---
+
+## Getting Started
+
+You'll need **Go 1.26 or later** and an [Etherscan API key](https://etherscan.io/apis).
+
+Create a `.env` file in the project root with your API key:
+
+```bash
+ETHERSCAN_API_KEY=your_etherscan_api_key_here
+```
+
+Then build and run the explorer:
+
+```bash
+git clone https://github.com/hella-labs/etherscan-tui-go.git
+cd etherscan-tui-go
+go build -o ethereum-explorer ./cmd/ethereum-explorer
+./ethereum-explorer
+```
+
+Or run it directly:
+
+```bash
+go run ./cmd/ethereum-explorer
+```
+
+### Keybindings
+
+| Key                           | Action                                   |
+| ----------------------------- | ---------------------------------------- |
+| `r`                           | Refresh the transaction                  |
+| `p` / `n`                     | Previous / next transaction in the block |
+| `backspace` / `enter` / `esc` | Search for another transaction hash      |
+| `ctrl+c`                      | Quit                                     |
+
+---
+
+## Engineering Excellence
+
+- **Model-View-Update Architecture** - Clean separation of state, update logic and rendering with Bubble Tea
+- **Tested End to End** - Unit tests plus end-to-end TUI tests with Charm's `teatest`
+- **Linted in CI** - `golangci-lint` and the full test suite run on every push with GitHub Actions
+- **Signed Releases** - Cross-platform binaries built with GoReleaser from GPG-signed tags
+
+---
+
+## Resources & Documentation
+
+<FeatureGrid>
+  <FeatureCard
+    icon="fa6-brands:github"
+    title="GitHub Repository"
+    as="h4"
+    align="center"
+    bordered
+    cta={{
+      label: "View on GitHub →",
+      href: "https://github.com/hella-labs/etherscan-tui-go",
+    }}
+  >
+    Source code, build instructions and contribution guidelines. PRs welcome!
+  </FeatureCard>
+  <FeatureCard
+    icon="fa6-solid:box-open"
+    title="Releases"
+    as="h4"
+    align="center"
+    bordered
+    cta={{
+      label: "View Releases →",
+      href: "https://github.com/hella-labs/etherscan-tui-go/releases",
+    }}
+  >
+    Prebuilt binaries for each tagged release, built with GoReleaser. MIT licensed.
+  </FeatureCard>
+  <FeatureCard
+    icon="fa6-solid:circle-exclamation"
+    title="Issues & Support"
+    as="h4"
+    align="center"
+    bordered
+    cta={{
+      label: "Open an Issue →",
+      href: "https://github.com/hella-labs/etherscan-tui-go/issues",
+    }}
+  >
+    Report bugs, request features, or get help with setup and the Etherscan API.
+  </FeatureCard>
+</FeatureGrid>
+
+**Additional Resources:**
+
+- [Charm](https://charm.land/) - The Bubble Tea, Bubbles and Lip Gloss libraries behind the TUI
+- [Etherscan API V2 Documentation](https://docs.etherscan.io/) - Endpoints, chains and rate limits
+
+---
+
+<CtaSection
+  title="Need developer tooling for your protocol?"
+  button={{ label: "Contact Us for a Consultation", href: "/contact/" }}
+>
+  <p>
+    From CLIs and TUIs to test infrastructure and CI/CD, we build the tools that make Web3 teams
+    faster. This open-source project is just a glimpse of what we can deliver for your team.
+  </p>
+</CtaSection>
+
+---
+
+_Part of the Hella Labs commitment to open-source excellence and Web3 infrastructure._

@@ -273,7 +273,7 @@ export function linkedProjectMentions(
       title: string;
       description: string;
       github: string;
-      npm: string;
+      npm?: string;
       version: string;
       license: string;
     };
@@ -300,7 +300,7 @@ export function softwareSourceCodeJsonLd(project: {
   description: string;
   path: string;
   github: string;
-  npm: string;
+  npm?: string;
   // Latest published release (semver) and SPDX license id, e.g. "MIT"
   version: string;
   license: string;
@@ -317,7 +317,7 @@ export function softwareSourceCodeJsonLd(project: {
     url: pageUrl,
     image: project.image,
     codeRepository: project.github,
-    sameAs: [project.github, project.npm],
+    sameAs: project.npm ? [project.github, project.npm] : [project.github],
     version: project.version,
     license: `https://spdx.org/licenses/${project.license}.html`,
     programmingLanguage: project.language && {

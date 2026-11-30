@@ -81,7 +81,11 @@ const projects = defineCollection({
       // Short wins for the listing card; **bold** is supported
       highlights: z.array(z.string()),
       github: z.url(),
-      npm: z.url(),
+      // npm package page; omit for projects not published to npm (e.g. Go binaries)
+      npm: z.url().optional(),
+      // Output as JSON-LD `programmingLanguage` / `runtimePlatform`
+      language: z.string().default("TypeScript"),
+      runtime: z.string().optional(),
       // Latest release published to npm, and its SPDX license id. Output as JSON-LD
       // `version`/`license`, so bump `version` with each release.
       version: z.string().regex(/^\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/, "Use a semver version"),

@@ -123,6 +123,7 @@ export default defineConfig({
           "rss",
           "shield-halved",
           "sun",
+          "terminal",
           "triangle-exclamation",
           "vault",
           "users",
