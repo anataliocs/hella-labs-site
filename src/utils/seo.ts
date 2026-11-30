@@ -269,7 +269,14 @@ export function linkedProjectMentions(
   body: string,
   projects: {
     id: string;
-    data: { title: string; description: string; github: string; npm: string };
+    data: {
+      title: string;
+      description: string;
+      github: string;
+      npm: string;
+      version: string;
+      license: string;
+    };
   }[],
 ): JsonLd[] {
   return projects
@@ -281,6 +288,8 @@ export function linkedProjectMentions(
         path: `/open-source/${p.id}/`,
         github: p.data.github,
         npm: p.data.npm,
+        version: p.data.version,
+        license: p.data.license,
       }),
     );
 }
@@ -292,6 +301,9 @@ export function softwareSourceCodeJsonLd(project: {
   path: string;
   github: string;
   npm: string;
+  // Latest published release (semver) and SPDX license id, e.g. "MIT"
+  version: string;
+  license: string;
   image?: string;
   language?: string;
   runtime?: string;
@@ -306,6 +318,8 @@ export function softwareSourceCodeJsonLd(project: {
     image: project.image,
     codeRepository: project.github,
     sameAs: [project.github, project.npm],
+    version: project.version,
+    license: `https://spdx.org/licenses/${project.license}.html`,
     programmingLanguage: project.language && {
       "@type": "ComputerLanguage",
       name: project.language,
@@ -402,6 +416,26 @@ export function withPrimaryImage(node: JsonLd, image: JsonLdImage, caption: stri
       representativeOfPage: true,
     }),
   };
+}
+
+// A content date for dateModified. Date-only frontmatter (`updated: 2026-11-24`) parses to UTC
+// midnight, which isoDateTime would shift to the previous day in the site time zone, so those
+// stay plain dates; real timestamps keep their time and offset.
+export function contentDate(date: Date): string {
+  const midnightUtc =
+    date.getUTCHours() === 0 &&
+    date.getUTCMinutes() === 0 &&
+    date.getUTCSeconds() === 0 &&
+    date.getUTCMilliseconds() === 0;
+  return midnightUtc ? date.toISOString().slice(0, 10) : isoDateTime(date);
+}
+
+// Adds dateModified to a WebPage node (recognised by its "#webpage" @id) that doesn't set its
+// own. The date comes from the same content dates as the sitemap's <lastmod>.
+export function withDateModified(node: JsonLd, date: Date | undefined): JsonLd {
+  const id = typeof node["@id"] === "string" ? node["@id"] : "";
+  if (!date || !id.endsWith("#webpage") || node.dateModified) return node;
+  return { ...node, dateModified: contentDate(date) };
 }
 
 // TechArticle for a blog post. Nested nodes (author, publisher, image, page, series) are written

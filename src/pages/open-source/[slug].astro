@@ -21,7 +21,8 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const { title, description, image, imageAlt, icon, github, npm, techStack } = project.data;
+const { title, description, image, imageAlt, icon, github, npm, version, license, techStack } =
+  project.data;
 const path = `/open-source/${project.id}/`;
 ---
 
@@ -42,6 +43,8 @@ const path = `/open-source/${project.id}/`;
         path,
         github,
         npm,
+        version,
+        license,
         image: (await getShareImage(image)).url,
         language: "TypeScript",
         runtime: "Node.js",

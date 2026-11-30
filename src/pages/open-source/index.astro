@@ -5,7 +5,7 @@ import MainLayout from "@src/layouts/MainLayout.astro";
 import PageShell from "@src/components/PageShell.astro";
 import PageHeader from "@src/components/page/PageHeader.astro";
 import ContentSection from "@src/components/page/ContentSection.astro";
-import { itemListJsonLd, webPageJsonLd, withBrand } from "@src/utils/seo";
+import { breadcrumbJsonLd, itemListJsonLd, webPageJsonLd, withBrand } from "@src/utils/seo";
 
 const page = await getEntry("pages", "open-source");
 if (!page) throw new Error("Missing src/content/pages/open-source.mdx");
@@ -19,15 +19,21 @@ const projects = (await getCollection("projects")).sort((a, b) => a.data.order -
   description={description}
   image={image}
   imageAlt={imageAlt}
-  jsonLd={webPageJsonLd({
-    title,
-    description,
-    path: "/open-source/",
-    type: "CollectionPage",
-    mainEntity: itemListJsonLd(
-      projects.map((p) => ({ name: p.data.title, url: `/open-source/${p.id}/` })),
-    ),
-  })}
+  jsonLd={[
+    webPageJsonLd({
+      title,
+      description,
+      path: "/open-source/",
+      type: "CollectionPage",
+      mainEntity: itemListJsonLd(
+        projects.map((p) => ({ name: p.data.title, url: `/open-source/${p.id}/` })),
+      ),
+    }),
+    breadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Open Source", path: "/open-source/" },
+    ]),
+  ]}
 >
   <PageShell>
     <article>

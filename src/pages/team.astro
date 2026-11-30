@@ -7,6 +7,7 @@ import PageHeader from "@src/components/page/PageHeader.astro";
 import ContentSection from "@src/components/page/ContentSection.astro";
 import { teamMembers } from "@src/data/teamData";
 import {
+  breadcrumbJsonLd,
   linkedProjectMentions,
   mentionJsonLd,
   organizationRef,
@@ -26,22 +27,28 @@ const { title, description, image, imageAlt, icon, mentions } = page.data;
   description={description}
   image={image}
   imageAlt={imageAlt}
-  jsonLd={webPageJsonLd({
-    title,
-    description,
-    path: "/team/",
-    type: "AboutPage",
-    about: organizationRef,
-    mainEntity: {
-      ...organizationRef,
-      "@type": "Organization",
-      member: teamMembers.map(personJsonLd),
-    },
-    mentions: [
-      ...mentions.map(mentionJsonLd),
-      ...linkedProjectMentions(page.body ?? "", await getCollection("projects")),
-    ],
-  })}
+  jsonLd={[
+    webPageJsonLd({
+      title,
+      description,
+      path: "/team/",
+      type: "AboutPage",
+      about: organizationRef,
+      mainEntity: {
+        ...organizationRef,
+        "@type": "Organization",
+        member: teamMembers.map(personJsonLd),
+      },
+      mentions: [
+        ...mentions.map(mentionJsonLd),
+        ...linkedProjectMentions(page.body ?? "", await getCollection("projects")),
+      ],
+    }),
+    breadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: title, path: "/team/" },
+    ]),
+  ]}
 >
   <PageShell>
     <article>

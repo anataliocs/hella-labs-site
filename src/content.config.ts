@@ -39,6 +39,10 @@ const blog = defineCollection({
     }),
 });
 
+// Last significant content revision (YYYY-MM-DD) of a page with no publish date. Drives the
+// sitemap <lastmod>, so bump it on real content edits, not on SEO/markup-only changes.
+const updated = z.coerce.date();
+
 // Service offerings (/services/<id>/), ordered by `order` on the services index
 const services = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/services" }),
@@ -53,6 +57,7 @@ const services = defineCollection({
       icon: z.string(),
       type: z.enum(["Build", "Launch"]),
       order: z.number(),
+      updated,
       cta,
       // Technologies the page covers (keys from src/data/techStackData.ts), output as JSON-LD
       // `mentions`. Not rendered.
@@ -77,6 +82,11 @@ const projects = defineCollection({
       highlights: z.array(z.string()),
       github: z.url(),
       npm: z.url(),
+      // Latest release published to npm, and its SPDX license id. Output as JSON-LD
+      // `version`/`license`, so bump `version` with each release.
+      version: z.string().regex(/^\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/, "Use a semver version"),
+      license: z.string(),
+      updated,
       // Technologies the project builds on (keys from src/data/techStackData.ts), output as
       // JSON-LD `mentions`. Not rendered.
       techStack: z.array(z.enum(techKeys)).default([]),
@@ -94,6 +104,7 @@ const pages = defineCollection({
       imageAlt: z.string(),
       // Shown above the title in the icon header style
       icon: z.string().optional(),
+      updated,
       // Organizations the page names (employers, schools, conferences, platforms), output as
       // JSON-LD `mentions` so search engines can link them to known entities
       mentions: z

@@ -4,15 +4,18 @@ import {
   absoluteUrl,
   breadcrumbJsonLd,
   clip,
+  contentDate,
   isoDateTime,
   itemListJsonLd,
   linkedProjectMentions,
   personJsonLd,
   significantLinks,
+  softwareSourceCodeJsonLd,
   techArticleJsonLd,
   techMentions,
   webPageJsonLd,
   withBrand,
+  withDateModified,
   withPrimaryImage,
   youTubeVideoJsonLd,
 } from "@src/utils/seo";
@@ -99,11 +102,25 @@ describe("JSON-LD builders", () => {
     const projects = [
       {
         id: "a",
-        data: { title: "A", description: "d", github: "https://github.com/x/a", npm: "n" },
+        data: {
+          title: "A",
+          description: "d",
+          github: "https://github.com/x/a",
+          npm: "n",
+          version: "1.0.0",
+          license: "MIT",
+        },
       },
       {
         id: "b",
-        data: { title: "B", description: "d", github: "https://github.com/x/b", npm: "n" },
+        data: {
+          title: "B",
+          description: "d",
+          github: "https://github.com/x/b",
+          npm: "n",
+          version: "1.0.0",
+          license: "MIT",
+        },
       },
     ];
     const ld = linkedProjectMentions("see https://github.com/x/b and more", projects);
@@ -287,5 +304,49 @@ describe("withPrimaryImage", () => {
   it("leaves other nodes alone", () => {
     const crumbs = breadcrumbJsonLd([{ name: "Home", path: "/" }]);
     expect(withPrimaryImage(crumbs, image, "x")).toBe(crumbs);
+  });
+});
+
+describe("contentDate", () => {
+  it("keeps date-only frontmatter on its own day", () => {
+    expect(contentDate(new Date("2026-11-24"))).toBe("2026-11-24");
+  });
+
+  it("writes real timestamps with the site offset", () => {
+    expect(contentDate(new Date("2025-08-05T06:29:35Z"))).toBe("2025-08-05T02:29:35-04:00");
+  });
+});
+
+describe("withDateModified", () => {
+  const page = webPageJsonLd({ title: "Team", description: "d", path: "/team/" });
+
+  it("adds dateModified to a WebPage node", () => {
+    expect(withDateModified(page, new Date("2026-11-29")).dateModified).toBe("2026-11-29");
+  });
+
+  it("keeps a page's own dateModified, and skips other nodes or a missing date", () => {
+    const dated = { ...page, dateModified: "2025-01-01" };
+    expect(withDateModified(dated, new Date("2026-11-29"))).toBe(dated);
+    expect(withDateModified(page, undefined)).toBe(page);
+    const crumbs = breadcrumbJsonLd([{ name: "Home", path: "/" }]);
+    expect(withDateModified(crumbs, new Date("2026-11-29"))).toBe(crumbs);
+  });
+});
+
+describe("softwareSourceCodeJsonLd", () => {
+  it("outputs the release version and an SPDX license URL", () => {
+    const ld = softwareSourceCodeJsonLd({
+      name: "Lib",
+      description: "d",
+      path: "/open-source/lib/",
+      github: "https://github.com/x/lib",
+      npm: "https://www.npmjs.com/package/lib",
+      version: "1.2.3",
+      license: "MIT",
+    });
+    expect(ld).toMatchObject({
+      version: "1.2.3",
+      license: "https://spdx.org/licenses/MIT.html",
+    });
   });
 });

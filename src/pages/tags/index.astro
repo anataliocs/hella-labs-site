@@ -4,7 +4,7 @@ import MainLayout from "@src/layouts/MainLayout.astro";
 import PageShell from "@src/components/PageShell.astro";
 import { url } from "@src/utils/path";
 import { getPosts, getTags, tagPath } from "@src/utils/posts";
-import { itemListJsonLd, webPageJsonLd, withBrand } from "@src/utils/seo";
+import { breadcrumbJsonLd, itemListJsonLd, webPageJsonLd, withBrand } from "@src/utils/seo";
 
 const tags = getTags(await getPosts());
 const description =
@@ -14,13 +14,19 @@ const description =
 <MainLayout
   title={withBrand("Topics")}
   description={description}
-  jsonLd={webPageJsonLd({
-    title: "Topics",
-    description,
-    path: "/tags/",
-    type: "CollectionPage",
-    mainEntity: itemListJsonLd(tags.map((t) => ({ name: t.name, url: tagPath(t.name) }))),
-  })}
+  jsonLd={[
+    webPageJsonLd({
+      title: "Topics",
+      description,
+      path: "/tags/",
+      type: "CollectionPage",
+      mainEntity: itemListJsonLd(tags.map((t) => ({ name: t.name, url: tagPath(t.name) }))),
+    }),
+    breadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Topics", path: "/tags/" },
+    ]),
+  ]}
 >
   <PageShell>
     <div class="mb-8 rounded-2xl border border-line bg-surface-muted p-8">

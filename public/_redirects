@@ -1,0 +1,2 @@
+# Cloudflare Workers Static Assets redirects (copied to dist/ as-is)
+/sitemap.xml /sitemap-index.xml 301

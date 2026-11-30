@@ -15,7 +15,7 @@ import {
 import { siteData } from "@src/data/siteData";
 import { renderInline } from "@src/utils/text";
 import { url } from "@src/utils/path";
-import { organizationRef, webPageJsonLd, withBrand } from "@src/utils/seo";
+import { breadcrumbJsonLd, organizationRef, webPageJsonLd, withBrand } from "@src/utils/seo";
 
 const title = "Brand Kit";
 const description =
@@ -35,7 +35,13 @@ const downloadClass =
   description={description}
   image={image}
   imageAlt={imageAlt}
-  jsonLd={webPageJsonLd({ title, description, path: "/brand-kit/", about: organizationRef })}
+  jsonLd={[
+    webPageJsonLd({ title, description, path: "/brand-kit/", about: organizationRef }),
+    breadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: title, path: "/brand-kit/" },
+    ]),
+  ]}
 >
   <PageShell>
     <article>

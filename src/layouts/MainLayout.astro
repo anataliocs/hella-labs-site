@@ -8,7 +8,8 @@ import "@src/styles/style.css";
 import { siteData } from "@src/data/siteData";
 import { url } from "@src/utils/path";
 import { getShareImage } from "@src/utils/images";
-import { clip, isoDateTime, siteJsonLd, withPrimaryImage } from "@src/utils/seo";
+import { clip, isoDateTime, siteJsonLd, withDateModified, withPrimaryImage } from "@src/utils/seo";
+import { lastmodFor } from "@src/utils/sitemap";
 
 interface Props {
   // Full <title>, unique per URL (≤ ~60 chars). Use withBrand() from utils/seo for most pages.
@@ -57,7 +58,13 @@ const structuredData = [
     width: Number(logo.attributes.width),
     height: Number(logo.attributes.height),
   }),
-  ...(jsonLd ? [jsonLd].flat().map((node) => withPrimaryImage(node, ogImage, ogImageAlt)) : []),
+  ...(jsonLd
+    ? [jsonLd]
+        .flat()
+        .map((node) =>
+          withDateModified(withPrimaryImage(node, ogImage, ogImageAlt), lastmodFor(canonicalURL)),
+        )
+    : []),
 ];
 ---
 
