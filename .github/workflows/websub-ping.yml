@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      FEED_URL: https://www.hellalabs.dev/feed.xml
+      FEED_URL: https://hellalabs.dev/feed.xml
       HUB_URL: https://pubsubhubbub.appspot.com/
     steps:
       - name: Checkout

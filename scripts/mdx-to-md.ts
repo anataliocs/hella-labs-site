@@ -18,7 +18,7 @@ import {
 } from "../src/utils/mdxToMarkdown.ts";
 
 // Same as `site` in astro.config.mjs
-const DEFAULT_SITE = "https://www.hellalabs.dev";
+const DEFAULT_SITE = "https://hellalabs.dev";
 const BLOG_DIR = "src/content/blog";
 const DIST_DIR = "dist";
 

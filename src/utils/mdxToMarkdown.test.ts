@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { convertMdxToMarkdown } from "@src/utils/mdxToMarkdown";
 
-const site = "https://www.hellalabs.dev";
+const site = "https://hellalabs.dev";
 
 async function body(mdx: string) {
   const { markdown, warnings } = await convertMdxToMarkdown(mdx, { slug: "post", siteUrl: site });

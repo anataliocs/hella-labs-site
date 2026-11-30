@@ -24,20 +24,13 @@ const minifyCss = (/** @type {string} */ css) =>
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://www.hellalabs.dev",
+  site: "https://hellalabs.dev",
 
-  // Every page URL ends in "/" (pages build to <route>/index.html). url() in src/utils/path.ts
-  // adds the slash to internal links, so canonicals, sitemap and links all agree.
   trailingSlash: "always",
   // Inline the CSS into each page's <head> so first paint doesn't wait on a render-blocking
-  // stylesheet request. A "critical CSS + load the rest async" split isn't used: the dark theme
-  // (the default) hangs off a .dark class that JS adds, so extraction tools would drop those rules
-  // and the page would flash the light theme; deferring the whole sheet would flash unstyled HTML.
   build: { format: "directory", inlineStylesheets: "always" },
 
   // Prefetch a page's HTML when its link is hovered/focused, so the click is served from cache.
-  // Used instead of Cloudflare Speed Brain: works in all browsers and can be tuned per link with
-  // data-astro-prefetch ("viewport", "load", "false").
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
 
   // Global image defaults so <Image>/<Picture> (including MDX images) share responsive breakpoints

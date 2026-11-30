@@ -22,7 +22,7 @@ function post(fields: Record<string, string | string[]>, json = true): Request {
   for (const [key, value] of Object.entries(fields)) {
     for (const item of [value].flat()) body.append(key, item);
   }
-  return new Request("https://www.hellalabs.dev/api/contact", {
+  return new Request("https://hellalabs.dev/api/contact", {
     method: "POST",
     body,
     headers: json ? { Accept: "application/json" } : {},
@@ -38,13 +38,13 @@ beforeEach(() => {
 
 describe("worker routing", () => {
   it("passes non-API requests to static assets", async () => {
-    const res = await call(new Request("https://www.hellalabs.dev/team/"));
+    const res = await call(new Request("https://hellalabs.dev/team/"));
     expect(assetsFetch).toHaveBeenCalledOnce();
     expect(await res.text()).toBe("asset");
   });
 
   it("rejects non-POST requests to the contact endpoint", async () => {
-    const res = await call(new Request("https://www.hellalabs.dev/api/contact/"));
+    const res = await call(new Request("https://hellalabs.dev/api/contact/"));
     expect(res.status).toBe(405);
     expect(res.headers.get("Allow")).toBe("POST");
   });
@@ -78,7 +78,7 @@ describe("POST /api/contact", () => {
   it("redirects plain form posts to the thanks page", async () => {
     const res = await call(post(validFields, false));
     expect(res.status).toBe(303);
-    expect(res.headers.get("Location")).toBe("https://www.hellalabs.dev/contact/thanks/");
+    expect(res.headers.get("Location")).toBe("https://hellalabs.dev/contact/thanks/");
   });
 
   it("pretends to succeed for honeypot submissions without sending", async () => {

@@ -86,7 +86,7 @@ output and `exports/markdown/<format>/` for `hashnode` or `devto`. `exports/` is
 - **Frontmatter** depends on `--format` (site-only fields like `techStack`, `featured` and
   `series` are always dropped):
   - `generic` (default): `title`, `description`, `date`, `tags`, `canonical_url`
-    (`https://www.hellalabs.dev/<slug>/`) and `cover_image`, which most platforms accept.
+    (`https://hellalabs.dev/<slug>/`) and `cover_image`, which most platforms accept.
   - `hashnode`: `title`, `slug`, `tags` (comma-separated slugs, max 5), `cover`, `canonical`,
     `seoDescription`, `ogImage`, `publishedAt` (UTC), `enableToc: true`, `disableComments: false`
     and `saveAsDraft` (`true` with `--draft`).
@@ -130,8 +130,8 @@ import { convertMdxToMarkdown } from "@src/utils/mdxToMarkdown";
 
 const { markdown, warnings } = await convertMdxToMarkdown(mdxSource, {
   slug: "my-post",
-  siteUrl: "https://www.hellalabs.dev",
-  coverImage: "https://www.hellalabs.dev/_astro/cover.jpg", // optional
+  siteUrl: "https://hellalabs.dev",
+  coverImage: "https://hellalabs.dev/_astro/cover.jpg", // optional
 });
 ```
 

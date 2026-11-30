@@ -40,7 +40,7 @@ export const frontmatterFormats: readonly FrontmatterFormat[] = ["generic", "has
 export interface ConvertOptions {
   // Post slug; the canonical URL is `${siteUrl}/${slug}/` (posts are served at the site root)
   slug: string;
-  // Absolute site origin, e.g. "https://www.hellalabs.dev" (no trailing slash needed)
+  // Absolute site origin, e.g. "https://hellalabs.dev" (no trailing slash needed)
   siteUrl: string;
   // Absolute URL of the cover image. The frontmatter `image` is a src/assets path whose built URL
   // is hashed, so the caller resolves it (e.g. from the built page's og:image).

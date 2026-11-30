@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { createLastmodResolver } from "@src/utils/sitemap";
 
-const site = "https://www.hellalabs.dev";
+const site = "https://hellalabs.dev";
 const lastmod = createLastmodResolver();
 
 describe("createLastmodResolver", () => {
