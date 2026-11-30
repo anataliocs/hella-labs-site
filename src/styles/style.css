@@ -142,7 +142,6 @@
   --shadow-focus-glow: 0 0 14px 2px color-mix(in srgb, var(--color-primary) 35%, transparent);
 
   --animate-hue: hue 3s ease-in-out infinite;
-  --animate-hue-slow: hue 5s linear infinite;
   --animate-rise: rise 0.5s cubic-bezier(0.3, 0.45, 0.45, 0.95);
   --animate-marquee: marquee 30s linear infinite;
   --animate-pulse-glow: pulse-glow 2s ease-in-out infinite alternate;
@@ -801,6 +800,144 @@
     color: var(--ink);
     text-shadow: none;
     filter: brightness(1);
+  }
+}
+
+@layer components {
+  /* Datastream: matrix-like data bands flow through clipped letterforms, with a faint binary code
+     line drifting below. Font size can be overridden with a text-* utility (utilities win over
+     this layer). */
+  .fx-datastream {
+    position: relative;
+    font:
+      600 30px/1.1 var(--font-jetbrains-mono, "JetBrains Mono"),
+      monospace;
+    letter-spacing: 0.12em;
+    color: transparent;
+    background: var(--fx-datastream-bands);
+    background-size:
+      100% 32px,
+      240% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: fx-datastream 1.6s linear infinite;
+
+    &::after {
+      content: "0101 1100 0011" / "";
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 170%;
+      color: color-mix(in srgb, var(--ink-3) 42%, transparent);
+      font-size: 0.42em;
+      letter-spacing: 0.16em;
+      transform: translateX(-50%);
+      animation: fx-datastream-code 1.6s linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+
+      &::after {
+        animation: none;
+      }
+    }
+  }
+
+  /* The data bands: bright/dim scanlines over an --ink-2 → --ink-3 → --ink sweep */
+  :where(.fx-datastream, .fx-datastream-icon) {
+    --fx-datastream-bands:
+      repeating-linear-gradient(
+        0deg,
+        var(--ink-3) 0 2px,
+        color-mix(in srgb, var(--ink-3) 35%, transparent) 2px 4px,
+        transparent 4px 8px
+      ),
+      linear-gradient(90deg, var(--ink-2), var(--ink-3), var(--ink));
+  }
+
+  /* Datastream for icons: background-clip: text can't clip to SVG, so the same bands are painted
+     through the icon's shape with a CSS mask. Set --icon to the icon as a url() (see
+     iconDataUri in src/utils/icons.ts) and --icon-ratio to its width / height. Sized by
+     font-size, like an icon. */
+  .fx-datastream-icon {
+    display: block;
+    width: calc(1em * var(--icon-ratio, 1));
+    height: 1em;
+    background: var(--fx-datastream-bands);
+    background-size:
+      100% 32px,
+      240% 100%;
+    mask: var(--icon) center / contain no-repeat;
+    animation: fx-datastream 1.6s linear infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  /* A row of datastream icons, with a drifting line of hex data running the full width under the
+     row (the bytes spell out the Hella Labs tagline). It's clipped at the row's edges and fades
+     out on the right, so it fills the row at any width. */
+  .fx-datastream-row {
+    position: relative;
+
+    &::after {
+      content: "0x48656c6c61204c616273202f2f2044657369676e2e204275696c642e204c61756e63682e205363616c652e202f2f2068656c6c616c6162732e646576" /
+        "";
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 100%;
+      overflow: hidden;
+      mask-image: linear-gradient(90deg, #000 75%, transparent);
+      color: color-mix(in srgb, var(--ink-3) 42%, transparent);
+      font:
+        600 0.42em var(--font-jetbrains-mono, "JetBrains Mono"),
+        monospace;
+      letter-spacing: 0.16em;
+      white-space: nowrap;
+      pointer-events: none;
+      transform: translateX(-50%);
+      animation: fx-datastream-code 1.6s linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &::after {
+        animation: none;
+      }
+    }
+  }
+  /* Datastream colours from the brand kit: the theme's primary accent (Neon Magenta on dark,
+     Hella Purple on light) and Logo Cyan. Logo Cyan washes out on the light theme's pale surface,
+     so light mode uses Deep Cyan to keep ≥ 3:1 contrast. */
+  :where(.fx-datastream, .fx-datastream-icon, .fx-datastream-row) {
+    --ink-2: var(--color-primary);
+    --ink-3: var(--color-secondary);
+  }
+  html:not(.dark) :where(.fx-datastream, .fx-datastream-icon, .fx-datastream-row) {
+    --ink-3: var(--color-secondary-strong);
+  }
+}
+
+@keyframes fx-datastream {
+  to {
+    background-position:
+      0 32px,
+      -120% 0;
+  }
+}
+@keyframes fx-datastream-code {
+  0% {
+    opacity: 0.2;
+    transform: translate(-50%, -2px);
+  }
+  50% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0.2;
+    transform: translate(-50%, 10px);
   }
 }
 

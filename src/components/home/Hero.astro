@@ -6,6 +6,7 @@ import Button from "@src/components/Button.astro";
 import Container from "@src/components/Container.astro";
 import OptimizedImage from "@src/components/OptimizedImage.astro";
 import { heroData } from "@src/data/homeData";
+import { getIcon, iconDataUri } from "@src/utils/icons";
 import { renderInline } from "@src/utils/text";
 
 const { title, subtitle, description, image, pillars, primaryCta, secondaryCta, stack } = heroData;
@@ -94,14 +95,25 @@ const heroImageSizes = [
           <div class="my-5">
             <div class="mt-6 mb-4 h-px bg-brand-gradient opacity-40" aria-hidden="true"></div>
             <ul
-              class="flex flex-wrap justify-center gap-2.5 text-lg text-heading motion-safe:animate-hue-slow sm:text-2xl"
+              class="fx-datastream-row flex flex-wrap justify-center gap-2.5 text-lg text-heading sm:text-2xl"
               aria-label="Technologies we work with"
             >
-              {stack.map((tech) => (
-                <li>
-                  <Icon name={tech.icon} class="icon-glow-sm" aria-label={tech.name} role="img" />
-                </li>
-              ))}
+              {stack.map((tech) => {
+                const { width, height } = getIcon(tech.icon);
+                return (
+                  <li class="flex">
+                    <span
+                      class="fx-datastream-icon"
+                      style={{
+                        "--icon": `url("${iconDataUri(tech.icon)}")`,
+                        "--icon-ratio": width / height,
+                      }}
+                      role="img"
+                      aria-label={tech.name}
+                    />
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </div>

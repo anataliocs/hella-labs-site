@@ -88,6 +88,8 @@ const projects = defineCollection({
       githubPackage: z.url().optional(),
       // pkg.go.dev page, for Go modules
       goPackage: z.url().optional(),
+      // Open Source Insights (deps.dev) page: dependencies, advisories, OpenSSF Scorecard
+      insights: z.url().optional(),
       // Output as JSON-LD `programmingLanguage` / `runtimePlatform`
       language: z.string().default("TypeScript"),
       runtime: z.string().optional(),

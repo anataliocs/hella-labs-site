@@ -137,7 +137,6 @@ export default defineConfig({
         "fa6-brands": [
           "aws",
           "chrome",
-          "css3",
           "css3-alt",
           "dev",
           "discord",
@@ -159,7 +158,6 @@ export default defineConfig({
           "python",
           "react",
           "rust",
-          "sass",
           "space-awesome",
           "stack-overflow",
           "telegram",

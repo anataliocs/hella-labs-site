@@ -12,8 +12,19 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { title, image, tagline, summary, highlights, github, npm, docs, githubPackage, goPackage } =
-  project.data;
+const {
+  title,
+  image,
+  tagline,
+  summary,
+  highlights,
+  github,
+  npm,
+  docs,
+  githubPackage,
+  goPackage,
+  insights,
+} = project.data;
 const href = url(`/open-source/${project.id}/`);
 const externalLink = "inline-flex items-center gap-1.5 border-0! font-semibold hover:text-primary";
 ---
@@ -71,6 +82,11 @@ const externalLink = "inline-flex items-center gap-1.5 border-0! font-semibold h
     {goPackage && (
       <a href={goPackage} target="_blank" rel="noopener" class={externalLink}>
         <Icon name="fa6-brands:golang" aria-hidden="true" /> Go Reference
+      </a>
+    )}
+    {insights && (
+      <a href={insights} target="_blank" rel="noopener" class={externalLink}>
+        <Icon name="fa6-solid:chart-line" aria-hidden="true" /> Open Source Insights
       </a>
     )}
     <Button href={href} size="sm" variant="secondary">
