@@ -11,7 +11,7 @@ export const heroData = {
   title: "Hella Labs",
   subtitle: "Specialized Fintech+Blockchain Fractional Engineering, DevRel & Consulting",
   description:
-    "Creators of **industry-standard Web3 test automation** tools. We provide **fractional engineering** to accelerate your transition to a decentralized future.",
+    "Global team with deep **blockchain domain expertise**. We will accelerate your path to an **on-chain future**.",
   image: {
     src: heroImage,
     alt: "Neon-tinted street at sunset with a person walking past a car, overlaid with blockchain network nodes and currency tickers",
@@ -42,6 +42,8 @@ export const heroData = {
     { name: "Discord", icon: "fa6-brands:discord" },
     { name: "Java", icon: "fa6-brands:java" },
     { name: "Docker", icon: "fa6-brands:docker" },
+    { name: "Kubernetes", icon: "simple-icons:kubernetes" },
+    { name: "GitHub", icon: "fa6-brands:github" },
   ],
 };
 
