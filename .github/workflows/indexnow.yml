@@ -1,0 +1,99 @@
+name: IndexNow
+
+# After a push to main passes CI and the deploy is live, submits the URLs whose sitemap entry is
+# new or has a new <lastmod> to IndexNow (scripts/indexnow.ts). The sitemap submitted last time is
+# kept in the Actions cache to diff against; with no cache (first run) every URL is submitted.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write # save the submitted sitemap to the Actions cache
+
+jobs:
+  submit:
+    name: Submit changed URLs
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      SITE_URL: https://hellalabs.dev
+      KEY_URL: https://hellalabs.dev/71b3ba34c6714c479fa9ac878631d8e6.txt
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10.6.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Restore optimized image cache
+        uses: actions/cache@v6
+        with:
+          path: node_modules/.astro/assets
+          key: astro-images-${{ runner.os }}-${{ hashFiles('src/assets/images/**', 'astro.config.mjs', 'pnpm-lock.yaml') }}
+          restore-keys: astro-images-${{ runner.os }}-
+
+      - name: Build
+        run: pnpm build
+
+      - name: Wait for the deployed sitemap and key file to match this build
+        id: wait
+        run: |
+          expected=$(sha256sum dist/sitemap-0.xml | cut -d' ' -f1)
+          for _ in $(seq 1 60); do
+            live=$(curl -fsSL "$SITE_URL/sitemap-0.xml" | sha256sum | cut -d' ' -f1 || true)
+            key=$(curl -fsSL "$KEY_URL" || true)
+            if [ "$live" = "$expected" ] && [ -n "$key" ]; then
+              echo "matched=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::notice::Live sitemap never matched this build (not deployed yet); skipping IndexNow."
+
+      - name: Restore the last submitted sitemap
+        if: steps.wait.outputs.matched == 'true'
+        uses: actions/cache/restore@v6
+        with:
+          path: .indexnow
+          key: indexnow-sitemap-${{ github.run_id }}
+          restore-keys: indexnow-sitemap-
+
+      - name: Submit changed URLs
+        if: steps.wait.outputs.matched == 'true'
+        run: pnpm indexnow --previous .indexnow --site "$SITE_URL"
+
+      - name: Remember the submitted sitemap
+        if: steps.wait.outputs.matched == 'true'
+        run: rm -rf .indexnow && mkdir .indexnow && cp dist/sitemap-*.xml .indexnow/ && rm -f .indexnow/sitemap-index.xml
+
+      - name: Save the submitted sitemap
+        if: steps.wait.outputs.matched == 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .indexnow
+          key: indexnow-sitemap-${{ github.run_id }}

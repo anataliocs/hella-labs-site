@@ -16,6 +16,7 @@ pnpm test              # Vitest unit tests (src/**/*.test.ts, worker/**/*.test.t
 pnpm build             # Production static build to dist/
 pnpm links             # Broken internal links/anchors in dist/ (linkinator.config.json; run after build)
 pnpm test:e2e          # Playwright smoke tests (e2e/) against `astro preview` of dist/ (run after build)
+pnpm indexnow          # Submit changed sitemap URLs to IndexNow (CI runs it after deploy; --dry-run to preview)
 pnpm validate          # check + lint + format:check + knip + test + build + links + test:e2e
 ```
 

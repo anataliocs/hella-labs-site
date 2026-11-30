@@ -31,6 +31,9 @@ exports/
 
 /tmp
 
+# IndexNow: last submitted sitemap (pnpm indexnow --previous, CI cache)
+.indexnow/
+
 # Playwright
 test-results/
 playwright-report/

@@ -28,7 +28,8 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "validate": "pnpm run check && pnpm run lint && pnpm run format:check && pnpm run knip && pnpm run test && pnpm run build && pnpm run links && pnpm run test:e2e",
-    "mdx-to-md": "node scripts/mdx-to-md.ts"
+    "mdx-to-md": "node scripts/mdx-to-md.ts",
+    "indexnow": "node scripts/indexnow.ts"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
