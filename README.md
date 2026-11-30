@@ -1,5 +1,8 @@
 # Hella Labs Website
 
+<img width="1456" height="720" alt="hella-labs-banner" src="https://github.com/user-attachments/assets/f499f2db-550c-4987-b989-f13974773cd1" />
+
+
 [![CI](https://github.com/anataliocs/hella-labs-site/actions/workflows/ci.yml/badge.svg)](https://github.com/anataliocs/hella-labs-site/actions/workflows/ci.yml)
 [![Lighthouse](https://img.shields.io/badge/Lighthouse-report-F44B21?logo=lighthouse&logoColor=white)](https://anataliocs.github.io/hella-labs-site/)
 
