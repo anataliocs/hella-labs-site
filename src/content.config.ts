@@ -83,6 +83,11 @@ const projects = defineCollection({
       github: z.url(),
       // npm package page; omit for projects not published to npm (e.g. Go binaries)
       npm: z.url().optional(),
+      // Documentation site, and the GitHub Packages mirror of the npm package (listing card links)
+      docs: z.url().optional(),
+      githubPackage: z.url().optional(),
+      // pkg.go.dev page, for Go modules
+      goPackage: z.url().optional(),
       // Output as JSON-LD `programmingLanguage` / `runtimePlatform`
       language: z.string().default("TypeScript"),
       runtime: z.string().optional(),

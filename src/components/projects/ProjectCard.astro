@@ -12,7 +12,8 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { title, image, tagline, summary, highlights, github, npm } = project.data;
+const { title, image, tagline, summary, highlights, github, npm, docs, githubPackage, goPackage } =
+  project.data;
 const href = url(`/open-source/${project.id}/`);
 const externalLink = "inline-flex items-center gap-1.5 border-0! font-semibold hover:text-primary";
 ---
@@ -49,12 +50,27 @@ const externalLink = "inline-flex items-center gap-1.5 border-0! font-semibold h
     ))}
   </ul>
   <div class="mt-6 flex flex-wrap items-center gap-4">
+    {docs && (
+      <a href={docs} target="_blank" rel="noopener" class={externalLink}>
+        <Icon name="fa6-solid:book" aria-hidden="true" /> Docs
+      </a>
+    )}
     <a href={github} target="_blank" rel="noopener" class={externalLink}>
       <Icon name="fa6-brands:github" aria-hidden="true" /> GitHub
     </a>
     {npm && (
       <a href={npm} target="_blank" rel="noopener" class={externalLink}>
         <Icon name="fa6-brands:npm" aria-hidden="true" /> NPM
+      </a>
+    )}
+    {githubPackage && (
+      <a href={githubPackage} target="_blank" rel="noopener" class={externalLink}>
+        <Icon name="fa6-solid:box-open" aria-hidden="true" /> GitHub Packages
+      </a>
+    )}
+    {goPackage && (
+      <a href={goPackage} target="_blank" rel="noopener" class={externalLink}>
+        <Icon name="fa6-brands:golang" aria-hidden="true" /> Go Reference
       </a>
     )}
     <Button href={href} size="sm" variant="secondary">
