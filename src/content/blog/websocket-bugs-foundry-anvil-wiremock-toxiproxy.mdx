@@ -1,0 +1,392 @@
+---
+title: "Real Life Production WebSocket Bugs Untangled with Foundry Anvil, WireMock and Toxiproxy Testcontainers"
+description: "Five bugs the unit tests missed in a Nest.js + ethers v6 WebSocket price feed, and how a Testcontainers e2e suite with Foundry Anvil, WireMock and Toxiproxy found the root cause of each one."
+date: 2026-11-30T10:00:00+03:00
+image: ../../assets/images/blog/squashing-bugs-with-testcontainers.jpg
+imageAlt: "A developer debugging code on a laptop at sunset, with a row of connected status lights below"
+tags: ["Testing", "Chaos Engineering", "WebSockets", "Ethereum", "Anvil", "WireMock", "Toxiproxy"]
+techStack:
+  [
+    "typescript",
+    "nestjs",
+    "ethers",
+    "ethereum",
+    "websockets",
+    "rxjs",
+    "anvil",
+    "wiremock",
+    "testcontainers",
+    "jest",
+  ]
+proficiencyLevel: "Expert"
+---
+
+## The Unit Tests Were Green. The Feed Was Broken.
+
+Every bug in this article got past a passing unit test suite. The SDK was faked, the timers were faked, and every assertion held. Then the same code met a real WebSocket, a real Ethereum node and real Nest.js lifecycle hooks, and the first e2e run came back with **5 of 9 tests failing**. Jest didn't even exit; it was killed after 300 seconds.
+
+None of these bugs could be seen with mocks. Each one needed:
+
+- a **real WebSocket** carrying `eth_subscribe` notifications,
+- a **real EVM node** ([Foundry Anvil](https://getfoundry.sh/anvil/overview)) mining real transactions with real gas accounting,
+- **real faults on the wire**: latency, resets and errors injected by [WireMock](https://wiremock.org/) (HTTP) and [Toxiproxy](https://github.com/Shopify/toxiproxy) (TCP), all running as [Testcontainers](https://testcontainers.com/).
+
+This is the debugging log, written up: what each bug looked like, what actually caused it, how the suite caught it and how it was fixed. Everything comes from the project's own [`failure-state.md`](https://github.com/anataliocs/rules-engine-svc/blob/main/failure-state.md).
+
+<Callout type="tip">
+  This builds on [Survive the Outage: On-Chain Chaos Engineering with WireMock and
+  Anvil](/on-chain-chaos-engineering-ethereum-wiremock-anvil/). Read that first if you haven't set
+  up a WireMock proxy in front of Anvil before.
+</Callout>
+
+---
+
+<IconDivider icon="fa6-solid:diagram-project" />
+
+## The Service: rules-engine-svc
+
+[rules-engine-svc](https://github.com/anataliocs/rules-engine-svc) is a Nest.js 11 service that collects market data from centralized and decentralized exchanges and pushes it to clients as [RxJS](https://rxjs.dev/) streams over [Server-Sent Events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events):
+
+| Feed                                   | Upstream                                                               | Emits when                                         |
+| -------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------- |
+| ETH-USDC price                         | Coinbase Advanced Trade API (polled)                                   | the price changes                                  |
+| ETH-USD 1-minute candles               | Coinbase Exchange API (polled)                                         | any OHLCV value of the newest candle changes       |
+| ETH/USDC on-chain spot price           | Uniswap V2 USDC/WETH pair `Sync` events over WebSocket `eth_subscribe` | the pool's reserve ratio changes (pushed)          |
+| Uniswap V3 spot price, range and quote | Uniswap V3 0.05% pool `slot0()`, ticks and `Swap`/`Mint`/`Burn` events | price, in-range liquidity or liquidity range moves |
+
+The on-chain feeds are where the bugs lived. They use an [ethers v6](https://docs.ethers.org/v6/) `WebSocketProvider` and have no polling at all:
+
+1. **SDK layer** (`EthersSdkService`): owns the WebSocket and the pair/pool `Contract`s. ethers v6 never reconnects a dropped socket, so the service watches it and reconnects with exponential backoff (1 s doubling up to 30 s).
+2. **Domain layer** (`EthersService`): on subscribe, it registers the `Sync` listener **first**, then reads a `getReserves` snapshot pinned to the latest block. A client gets a price immediately, and no `Sync` should be able to slip in between. Anything at or before the last emitted (block, log index) is dropped, so a slow snapshot can't roll the price back.
+3. **SSE controller**: one shared stream built with `retry` (backoff), `distinctUntilChanged` and `shareReplay({ bufferSize: 1, refCount: true })`. However many clients connect, there's one `eth_subscribe`, and it's removed when the last client leaves.
+
+Each event also carries execution quotes for $10 to $1,000 tickets, computed in bigint with Uniswap's own math (V3 crosses ticks exactly as the contract would).
+
+### The Test Rig
+
+The e2e suite boots the full `AppModule` against a real HTTP server and reads real `text/event-stream` frames. Instead of mainnet, it deploys mock Uniswap contracts (the real pair's `token0`/`token1`/`getReserves`/`Sync` surface, seeded with recorded mainnet reserves) to an Anvil container. Each `setReserves` transaction mines a real `Sync` log to the app's subscription.
+
+The chaos suite (`test/ethers-chaos.e2e-spec.ts`) puts fault-injecting proxies in front of Anvil, all on one Docker network:
+
+```text
+                ┌──HTTP reads──▶ WireMock /rpc ──proxy──┐
+  app (Nest) ───┤                                       ├──▶ anvil:8545
+                └──WebSocket───▶ Toxiproxy :8666 ──tcp──┘
+```
+
+WireMock only proxies HTTP, so the app's reads (`eth_call`, `eth_blockNumber`, `eth_gasPrice`) go through it, and Toxiproxy carries the WebSocket. Every response is real Anvil data until a test injects a fault for one JSON-RPC method, one contract function (matched by its `eth_call` selector) or a toxic on the live socket.
+
+<FeatureGrid>
+  <FeatureCard title="Foundry Anvil" icon="fa6-brands:ethereum" bordered>
+    Real EVM execution, gas and logs. Every expected value comes from the node, not a fixture.
+  </FeatureCard>
+  <FeatureCard title="WireMock" icon="fa6-solid:wand-magic-sparkles" bordered>
+    Proxies HTTP JSON-RPC to Anvil and injects 503s, resets, truncated bodies, latency and 429s.
+  </FeatureCard>
+  <FeatureCard title="Toxiproxy" icon="fa6-solid:network-wired" bordered>
+    Sits on the WebSocket's TCP stream to add latency, cut frames mid-flight or reset the peer.
+  </FeatureCard>
+  <FeatureCard title="Testcontainers" icon="fa6-brands:docker" bordered>
+    Starts all three on one Docker network per spec file, so CI runs exactly what a laptop runs.
+  </FeatureCard>
+</FeatureGrid>
+
+Anvil and WireMock run through Hella Labs' open-source modules, [`@hellaweb3/foundryanvil-testcontainers-nodejs`](/open-source/foundry-anvil-testcontainers/) and [`@hellaweb3/wiremock-testcontainers-nodejs`](/open-source/wiremock-testcontainers/).
+
+---
+
+<IconDivider icon="fa6-solid:triangle-exclamation" />
+
+## The Five Bugs at a Glance
+
+| #   | Symptom                                                                        | Kind                                          |
+| --- | ------------------------------------------------------------------------------ | --------------------------------------------- |
+| 1   | `provider destroyed; cancelled request (operation="eth_unsubscribe")` on close | **App bug** (ethers internals)                |
+| 2   | `setReserves` transaction intermittently reverts, out of gas                   | Test bug (gas estimate depends on block time) |
+| 3   | Jest doesn't exit after a fully green run                                      | Test bug (socket leaked on a failed boot)     |
+| 4   | Under 1.5 s of HTTP latency, the first `Sync` after subscribing is missed      | **App bug** (subscription not live yet)       |
+| 5   | Chaos tests pass or fail depending on timing                                   | Test bugs (stale journal, polling in a race)  |
+
+Two are bugs that would have shipped. Three are bugs in the tests themselves, and they're worth just as much attention: a flaky e2e suite gets ignored, and then it stops catching the real ones.
+
+---
+
+<IconDivider icon="fa6-solid:plug" />
+
+## Bug 1: An Unhandled `eth_unsubscribe` Rejection at Shutdown
+
+### Symptom
+
+Four tests failed during teardown, all with the same error:
+
+```text
+provider destroyed; cancelled request (operation="eth_unsubscribe", code=UNSUPPORTED_OPERATION, version=6.17.0)
+
+  > 192 |     await this._rpcServer.destroy();
+    at WebSocketProvider.destroy (ethers/src.ts/providers/provider-jsonrpc.ts:1180:29)
+    at EthersSdkService.onApplicationShutdown (src/etherssdk/ethers.sdk.service.ts:192:27)
+    at Proxy.close (@nestjs/core/nest-application-context.js:131:9)
+```
+
+### Root cause
+
+Follow the chain of events when the last SSE client disconnects:
+
+1. `shareReplay({ refCount: true })` sees zero subscribers and tears down the stream.
+2. The domain service calls `offSync`, which calls `contract.off('Sync')`.
+3. ethers drops its subscriber, and `SocketSubscriber.stop()` sends `eth_unsubscribe` **fire-and-forget**. It never handles the promise it gets back.
+4. If the provider is destroyed before the node replies, ethers rejects that pending request ("cancelled request"), and nothing catches the rejection.
+
+In the tests, `app.close()` runs milliseconds after the last client leaves, so the rejection hit nearly every test.
+
+### How it was detected
+
+The e2e tests do what production does: subscribe over real SSE, disconnect, then shut the app down through Nest's real lifecycle. With a faked SDK, `off('Sync')` was just a spy, and there was no ethers-internal `eth_unsubscribe` to cancel.
+
+### Production impact
+
+It happens on **every shutdown that follows a client disconnect**. Worse, the same `provider.destroy()` runs in `handleClose()` when the socket drops, so a network blip with open subscriptions could raise the same unhandled rejection. Under Node's default `--unhandled-rejections=throw`, that crashes the process. (That second path was inferred from the code, not reproduced on its own.)
+
+### Fix
+
+You can't change how ethers calls `send` internally, but you can make sure every promise it returns has a handler. `GuardedWebSocketProvider` subclasses the provider:
+
+```ts
+class GuardedWebSocketProvider extends WebSocketProvider {
+  override send(method: string, params: Array<unknown> | Record<string, unknown>): Promise<any> {
+    const result = super.send(method, params);
+    result.catch(() => undefined); // ethers' own fire-and-forget calls can't go unhandled
+    return result;
+  }
+}
+```
+
+Callers that `await` the result, which is every SDK method, still get the rejection. The only change is that no rejected promise is ever left without a handler. The SDK builds every provider, on boot and on each reconnect, from this class.
+
+<HighlightBox>
+  **Regression coverage:** every e2e test that subscribes and then closes the app, most directly
+  "removes its Sync listener once the last client disconnects" and "shares one Sync subscription
+  between clients and drops it after the last one leaves".
+</HighlightBox>
+
+---
+
+<IconDivider icon="fa6-solid:gauge-high" />
+
+## Bug 2: `setReserves` Runs Out of Gas, Half the Time
+
+### Symptom
+
+A test failed in its `afterEach`, while resetting the pair to the recorded reserves. It failed in about 2 of 4 runs, always on whichever test hadn't changed the reserves:
+
+```text
+AnvilTransactionRevertedError: Transaction 0x42a7…f034 reverted in block 12 (no revert reason available).
+  > 119 |       await setReserves(
+    at Object.<anonymous> (ethers.e2e-spec.ts:119:7)
+```
+
+It first showed up next to Bug 1 and looked like a knock-on effect. It came back after Bug 1 was fixed. It was its own bug.
+
+### How it was detected
+
+"No revert reason available" doesn't tell you much. Because Anvil is a real node, the transaction could be traced. `setReserves` was instrumented to re-fetch the failed transaction and run `debug_traceTransaction` with the `callTracer`:
+
+```text
+gas (limit): 27220   gasUsed: 27220   error: "out of gas"
+input: setReserves(8305330471917, 4981797943927775195160)  ← the values already stored
+```
+
+The gas limit was the estimate, all of it was used, and the input was the value already in storage.
+
+### Root cause
+
+Like the real Uniswap V2 pair, `MockUniswapV2Pair` packs `reserve0`, `reserve1` and `blockTimestampLast` into **one storage slot**, and `_update` rewrites all three. viem estimates gas by simulating against the latest block:
+
+- If the simulation runs in the **same second** as the last block and the reserves are unchanged, the slot's value doesn't change. The `SSTORE` is a cheap no-op, and the estimate comes back at 27,220.
+- When the transaction is mined, the new block's timestamp is **a second later**. `blockTimestampLast` changes, the slot really is written, the cost goes up, and the transaction runs out of gas at its limit.
+
+Whether it failed depended on where the wall-clock second boundary fell. That's why it was intermittent.
+
+### Fix
+
+`setReserves` in `test/support/ethers-anvil.ts` now sends a fixed `gas: 100_000n` (it needs about 30k at most) instead of the estimate. After the fix, the spec passed 6 runs in a row, 9/9 each.
+
+<Callout type="important">
+  The app only reads the chain, so this never touched production. But any client estimating gas for
+  a real Uniswap pair can hit the same trap. **Gas estimates for state-dependent writes need
+  headroom**, because the state at simulation time isn't the state at execution time.
+</Callout>
+
+---
+
+<IconDivider icon="fa6-solid:clock" />
+
+## Bug 3: Jest Won't Exit Because a Socket Leaked on a Failed Boot
+
+### Symptom
+
+Every test passed, and the run still hung:
+
+```text
+Tests:       9 passed, 9 total
+Jest did not exit one second after the test run has completed.
+```
+
+### How it was detected
+
+`--detectOpenHandles` reported nothing, because Node's global (undici) `WebSocket` isn't tracked by it. The leak was found the slow way: running the tests one at a time until the hang showed up on "refuses to boot against a pair that does not hold USDC/WETH".
+
+### Root cause
+
+That test boots `AppModule` against a pair with swapped tokens, and `EthersService.onModuleInit` rejects as intended. But `EthersSdkService` initializes first, and by then it has already opened its WebSocket. **When `app.init()` fails, Nest doesn't run `onApplicationShutdown`**, so nothing closed the socket, and the open socket kept the Jest worker alive.
+
+In production this can't happen: `NestFactory.create` aborts the process on a failed init (`abortOnError` defaults to `true`), and the socket dies with it.
+
+### Fix
+
+The test keeps the app handle and closes it even though `init()` failed:
+
+```ts
+const app = await create();
+try {
+  await expect(app.init()).rejects.toThrow(`Pair ${swapped} holds …, expected USDC/WETH`);
+} finally {
+  await app.close(); // a failed init() skips shutdown hooks; close() runs them
+  process.env.ETHERS_PAIR_ADDRESS = pair;
+}
+```
+
+The project's `CLAUDE.md` now requires this pattern for any test that expects `app.init()` to fail.
+
+---
+
+<IconDivider icon="fa6-solid:network-wired" />
+
+## Bug 4: A `Sync` Mined Right After Subscribing Falls Into a Gap
+
+This is the most interesting one, and the reason the chaos suite exists. It only appeared after reads moved from the WebSocket to a separate HTTP transport (`ETHERS_HTTP_RPC_URL`), and only under latency.
+
+### Symptom
+
+"1500 ms of latency on eth_blockNumber" failed about 4 runs in 6. The test:
+
+1. adds a WireMock stub that proxies `eth_blockNumber` to Anvil with a 1.5 s delay,
+2. subscribes, so the snapshot's `eth_blockNumber` is now stuck in flight,
+3. mines a `Sync` and expects it to be pushed **at once**.
+
+Instead, the first event arrived about 1.5 s later: the delayed snapshot, already carrying the new reserves. Timing each step showed `syncListenerCount() === 1` at 0 ms, the transaction sent at 2 ms, and **no `Sync` notification ever arriving**.
+
+### Root cause
+
+`contract.on('Sync')` resolves once ethers has **sent** `eth_subscribe`, and ethers' listener count is local bookkeeping. The node delivers logs only once it has **processed** the subscription.
+
+While reads shared the WebSocket, the snapshot read went over the same socket after `eth_subscribe`, so the node saw them in order. With reads over HTTP, there's no ordering between the two connections:
+
+```mermaid
+sequenceDiagram
+    participant App as Nest app
+    participant WS as WebSocket (Toxiproxy)
+    participant HTTP as HTTP (WireMock)
+    participant Node as anvil
+
+    App->>WS: eth_subscribe (logs, Sync)
+    Note over App: contract.on() resolves here,<br/>on send, not on confirmation
+    App->>HTTP: eth_blockNumber (snapshot)
+    HTTP->>Node: eth_blockNumber
+    Note over Node: Sync mined here
+    WS->>Node: eth_subscribe arrives
+    Note over Node: subscription live, but<br/>the Sync is already past
+    Node-->>App: snapshot (block before the Sync)
+```
+
+A `Sync` mined in between is in neither: not in the snapshot (read before it) and not delivered (subscription not yet live). In the test, the slow snapshot happened to cover it. With a fast snapshot, **the price update would be lost** until the next `Sync`, which on mainnet can be a minute away.
+
+### How it was detected
+
+Only a real node, a real socket and a real second transport could show this. The WireMock latency stub slowed the HTTP read while Toxiproxy carried the subscription, and Anvil mined the `Sync` at exactly the wrong moment. A faked SDK would resolve `on('Sync')` and deliver events in whatever order the test chose.
+
+### Fix
+
+`GuardedWebSocketProvider` (the same class from Bug 1) now tracks in-flight `eth_subscribe` requests, and `listen()`, which sits behind `onSync`, `onSwap` and `onLiquidityChange`, resolves only once they're **confirmed by the node**. The streams already took their snapshot after `listen()` resolved, so the snapshot is now always read after the subscription is live.
+
+The tests changed too. Anything that must know the subscription is live now waits for the first snapshot (or its `eth_blockNumber` in the WireMock journal), never for `syncListenerCount()`.
+
+<Callout type="warning">
+  "Subscribe, then snapshot" is only safe if "subscribed" means the **node** has the subscription.
+  If your reads and subscriptions travel over different connections, wait for the `eth_subscribe`
+  response before you take the snapshot.
+</Callout>
+
+---
+
+<IconDivider icon="fa6-solid:wrench" />
+
+## Bug 5: Chaos Tests That Depended on Timing
+
+Two chaos tests passed or failed depending on how fast the machine was. Neither was an app bug, but both would have made the suite flaky enough to ignore.
+
+### Stale journal entries
+
+"V3 tick reads get … after a Mint" waited for a `tickBitmap` request to appear in the WireMock journal, then removed the fault stub. But the journal still held the **start-up** tick reads, so the wait returned at once, and the stub was gone before the `Mint` was even processed.
+
+It was confirmed by calling the endpoint directly under the stub, which proved the fault itself worked (`socket hang up` × 3). The fix: call `wiremock.resetRequests()` after the first event, so the journal only holds requests caused by the `Mint`.
+
+### Receipt polling inside a timed race
+
+The latency test asserted the first event within 1.5 s of subscribing, but that window also included viem's receipt polling in `anvil.confirm`. The fix had two parts:
+
+- Send the transaction with `sendSetReserves`. Anvil mines on submission, so there's no receipt to poll.
+- Assert on the WireMock journal (no `getReserves` call yet) instead of the wall clock.
+
+The general rule: **assert on what happened, not on how long it took.** The request journal is a deterministic record; a stopwatch is not.
+
+---
+
+<IconDivider icon="fa6-solid:lightbulb" />
+
+## What the Suite Still Doesn't Cover
+
+Being honest about the gaps is part of the job. These are documented, not fixed:
+
+- **Chain reorgs.** A `Sync` log later removed by a reorg (`removed: true`) isn't retracted. The stream only accepts positions newer than the last one it emitted, so a replacement log at a lower position is dropped until the chain moves past it.
+- **A silent, half-open socket.** A connection that stays open but stops delivering messages isn't detected; only a `close` triggers a reconnect. A heartbeat (a periodic `eth_blockNumber` with a timeout) would cover it, and Toxiproxy's `timeout` toxic (`attributes: { timeout: 0 }`) already reproduces it in the chaos spec's setup.
+- **Pending requests on a dropped socket** never settle, because ethers doesn't reject them. The stream doesn't wait on them: it errors via `onDisconnect` and resubscribes on the new socket.
+
+## Lessons
+
+<CheckList>
+
+- **Fakes test your assumptions, not your dependencies.** Bugs 1 and 4 lived entirely inside
+  ethers' real behavior: a fire-and-forget promise and the gap between sending and confirming a
+  subscription.
+- **Use the real node as a debugger.** `debug_traceTransaction` on Anvil turned a "no revert
+  reason" flake into a one-line root cause.
+- **Loop your e2e specs.** Bug 2 was hidden behind Bug 1 and only pinned down by running the spec
+  in a loop.
+- **Test the failure paths of your lifecycle.** A failed `init()` skips shutdown hooks, so your
+  tests have to close the app themselves.
+- **Split transports deserve chaos tests.** Moving reads to HTTP was a reasonable change that broke
+  an ordering guarantee nobody had written down.
+
+</CheckList>
+
+---
+
+<CtaSection
+  variant="banner"
+  title="Find the bugs your unit tests can't see."
+  button={{ label: "Book a Resilience Audit", href: "/contact/" }}
+  link={{ label: "Explore All Service Offerings →", href: "/web3-consultant-service-offerings/" }}
+>
+  <p>
+    We stand up a Testcontainers suite with Foundry Anvil, WireMock and Toxiproxy against{" "}
+    <strong>your</strong> backend, run it through latency, resets and dropped sockets, and hand you
+    every root cause we find, plus the regression tests that keep it fixed.
+  </p>
+</CtaSection>
+
+---
+
+**Thanks for reading!** The full service and test suite are on GitHub at [anataliocs/rules-engine-svc](https://github.com/anataliocs/rules-engine-svc). If this helped, star [WireMock Testcontainers](https://github.com/hella-labs/wiremock-testcontainers-nodejs) and [Foundry Anvil Testcontainers](https://github.com/hella-labs/foundryanvil-testcontainers-nodejs) and share the article with your team.
+
+_Part of the Hella Labs commitment to open-source excellence and Web3 infrastructure._
