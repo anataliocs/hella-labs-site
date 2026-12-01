@@ -166,13 +166,14 @@
     }
   }
   @keyframes pulse-glow {
+    /* Kept soft so the halo frames the icon without washing out its shape */
     from {
-      filter: drop-shadow(0 0 6px var(--glow-from, #667eea))
-        drop-shadow(0 0 14px var(--glow-from, #667eea));
+      filter: drop-shadow(0 0 2px var(--glow-from, #667eea))
+        drop-shadow(0 0 6px color-mix(in srgb, var(--glow-from, #667eea) 50%, transparent));
     }
     to {
-      filter: drop-shadow(0 0 10px var(--glow-from, #667eea))
-        drop-shadow(0 0 20px var(--glow-to, #764ba2));
+      filter: drop-shadow(0 0 4px var(--glow-from, #667eea))
+        drop-shadow(0 0 10px color-mix(in srgb, var(--glow-to, #764ba2) 50%, transparent));
     }
   }
 }
@@ -722,10 +723,17 @@
     --fx-from: color-mix(in srgb, var(--hl-gradient-from) 70%, white);
     --fx-to: color-mix(in srgb, var(--hl-gradient-to) 65%, white);
   }
-  /* Tint an icon's pulse-glow with the brand gradient (pairs with GradientIcon) */
+  /* Logo gradient tokens from the brand kit: Vibrant Orange → Hella Pink → Logo Cyan, the colors
+     of the rock-on hand logo (lower left → top right). Used by GradientIcon variant="logo". */
+  .fx-logo-tokens {
+    --fx-from: var(--color-tertiary);
+    --fx-via: #f70077;
+    --fx-to: var(--color-secondary);
+  }
+  /* Tint an icon's pulse-glow with its own gradient (pairs with GradientIcon) */
   .fx-icon-brand {
-    --glow-from: color-mix(in srgb, var(--fx-from) 70%, transparent);
-    --glow-to: color-mix(in srgb, var(--fx-to) 70%, transparent);
+    --glow-from: color-mix(in srgb, var(--fx-from) 60%, transparent);
+    --glow-to: color-mix(in srgb, var(--fx-to) 60%, transparent);
   }
 }
 @layer components {
