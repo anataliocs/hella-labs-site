@@ -73,7 +73,7 @@ export const siteData = {
     formAction: "/api/contact",
     buttonText: "LFG!",
     sendingText: "Sending…",
-    successMessage: "Thanks! Your message is on its way. We'll get back to you soon.",
+    successMessage: "Thanks! We'll get back to you soon.",
     errorMessage: "Sorry, your message couldn't be sent. Please try again or reach us on Telegram.",
     inquiryTypes: ["Consulting", "Fractional Engineering", "Questions", "OSS", "Events"],
     telegram: "https://t.me/hella_web3",
@@ -85,7 +85,7 @@ export const siteData = {
       ctaLabel: "Need answers sooner?",
       blogLink: { label: "Check out our blog", href: "/blog/" },
       steps: [
-        { icon: "fa6-solid:clock", text: "We respond within 24 hours." },
+        { icon: "fa6-solid:clock", text: "We respond within 48 hours." },
         {
           icon: "fa6-solid:calendar-check",
           text: "We reach out to schedule a free 30 min consultation.",

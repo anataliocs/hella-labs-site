@@ -91,6 +91,7 @@ export const mainNav: NavItem[] = [
     href: "/team/",
     icon: "fa6-solid:circle-info",
     children: [
+      { title: "How We Work", href: "/how-we-work/", icon: "fa6-solid:list-check" },
       { title: "Team", href: "/team/", icon: "fa6-solid:people-group" },
       { title: "Brand Kit", href: "/brand-kit/", icon: "fa6-solid:palette" },
       { title: "Careers", href: "/careers/", icon: "fa6-solid:user-tie" },

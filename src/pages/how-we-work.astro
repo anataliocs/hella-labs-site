@@ -1,0 +1,35 @@
+---
+// How We Work page (content in src/content/pages/how-we-work.mdx)
+import { getEntry, render } from "astro:content";
+import MainLayout from "@src/layouts/MainLayout.astro";
+import PageShell from "@src/components/PageShell.astro";
+import PageHeader from "@src/components/page/PageHeader.astro";
+import ContentSection from "@src/components/page/ContentSection.astro";
+import { breadcrumbJsonLd, organizationRef, webPageJsonLd, withBrand } from "@src/utils/seo";
+
+const page = await getEntry("pages", "how-we-work");
+if (!page) throw new Error("Missing src/content/pages/how-we-work.mdx");
+const { Content } = await render(page);
+const { title, description, image, imageAlt, icon } = page.data;
+---
+
+<MainLayout
+  title={withBrand(title)}
+  description={description}
+  image={image}
+  imageAlt={imageAlt}
+  jsonLd={[
+    webPageJsonLd({ title, description, path: "/how-we-work/", about: organizationRef }),
+    breadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: title, path: "/how-we-work/" },
+    ]),
+  ]}
+>
+  <PageShell>
+    <article>
+      <PageHeader title={title} image={image} imageAlt={imageAlt} icon={icon} />
+      <ContentSection content={Content} />
+    </article>
+  </PageShell>
+</MainLayout>

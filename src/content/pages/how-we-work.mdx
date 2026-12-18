@@ -1,0 +1,154 @@
+---
+title: "How We Work"
+description: "How Hella Labs engagements work: share your docs, a free 30-minute consult, then a milestone-based fixed-cost proposal, so you pay for delivered, tested work, not promises."
+updated: 2026-12-18
+image: ../../assets/images/hella-bg-1.jpg
+imageAlt: "Glowing neon Hella logo, a rock-on hand sign above the word Hella"
+icon: fa6-solid:list-check
+---
+
+## Getting Started
+
+Every engagement at Hella Labs starts the same way: we learn your vision first, talk it through, then put a concrete plan in writing. No sales funnel, no vague retainers.
+
+<FeatureGrid>
+  <FeatureCard icon="fa6-solid:file-lines" title="Step 1: Background Info" bordered>
+    Share any project docs, specs, repos or website links you have so we can get up to speed on your
+    vision before we ever get on a call.
+  </FeatureCard>
+  <FeatureCard icon="fa6-solid:calendar-check" title="Step 2: 30-Min Free Consult" bordered>
+    We jump on a 30-minute call to discuss technical requirements, timeline and next steps. You
+    leave with a clear read on what it takes, whether or not we work together.
+  </FeatureCard>
+  <FeatureCard icon="fa6-solid:file-contract" title="Step 3: Proposal" bordered>
+    If we're a good fit and aligned on the vision, we draft a tailored, milestone-based proposal to
+    kick off a paid engagement.
+  </FeatureCard>
+  <FeatureCard icon="fa6-solid:rocket" title="Step 4: Build & Ship" bordered>
+    We deliver milestone by milestone, each one demoed, tested and handed over before the next one
+    starts.
+  </FeatureCard>
+</FeatureGrid>
+
+---
+
+## Milestone-Based, Fixed-Cost Proposals
+
+<HighlightBox>
+
+**You pay for actual deliverables, not vaporware and promises.**
+
+Our proposals break the work into milestones, each with a fixed cost and a clear definition of done:
+
+<CheckList>
+
+- **Scoped deliverables**: every milestone names what ships, from contracts and APIs to front-ends, test suites and docs.
+- **Fixed cost per milestone**: no open-ended hourly billing and no surprise invoices.
+- **Acceptance you can verify**: working code in your repo, passing CI and a demo, before the milestone is closed.
+- **You own the code**: everything we build lands in your repositories as we go.
+- **Room to steer**: re-prioritize between milestones as your product and market evolve.
+
+</CheckList>
+
+</HighlightBox>
+
+We spin up tightly integrated US and Manila teams to keep a continuous development cadence, which is how we keep rates competitive without cutting corners.
+
+---
+
+## Why Choose Us?
+
+On-chain, there's no "we'll patch it in prod." A stalled RPC, a reorg, a depegged oracle or a gas spike can drain funds or freeze users in minutes. We build for that day **before it happens**.
+
+<FeatureGrid>
+  <FeatureCard icon="fa6-solid:flask" title="Testing Is the Product">
+    Unit, integration, end-to-end and invariant tests ship with every milestone, running in CI
+    against real nodes in Docker, not hand-written mocks. Coverage is a deliverable, not an
+    afterthought.
+  </FeatureCard>
+  <FeatureCard icon="fa6-solid:network-wired" title="Chaos Engineering">
+    We inject real faults on the wire with WireMock and Toxiproxy: latency, dropped sockets, RPC
+    errors and half-open connections. Your app's reconnects, retries and fallbacks get proven, not
+    assumed.
+  </FeatureCard>
+  <FeatureCard icon="fa6-brands:ethereum" title="Simulated On-Chain Faults">
+    With Foundry Anvil we mine, reorg, time-travel and roll back the chain inside the test suite,
+    and fuzz whole-stack invariants with seeded, replayable sequences that shrink to the minimal
+    failing case.
+  </FeatureCard>
+  <FeatureCard icon="fa6-solid:triangle-exclamation" title="Black Swan Rehearsals">
+    We fork mainnet at historical blocks to replay black swan conditions such as stablecoin depegs,
+    liquidation cascades, gas spikes and provider outages, so your protocol has already survived the
+    on-chain emergency before it hits.
+  </FeatureCard>
+</FeatureGrid>
+
+### Built on Our Own Open Source
+
+We don't just talk about quality; we build the tools that make it practical. Our [open-source projects](/open-source/) are the same infrastructure we bring to client work:
+
+<ProjectCards exclude={["etherscan-tui-go"]} />
+
+### Proven in Public
+
+Our [blog](/blog/) documents the techniques we use on real engagements, with working code:
+
+- [Real Life On-Chain Chaos Engineering for Ethereum Apps](/on-chain-chaos-engineering-ethereum-wiremock-anvil/)
+- [Production WebSocket Bugs Untangled with Foundry Anvil, WireMock and Toxiproxy](/websocket-bugs-foundry-anvil-wiremock-toxiproxy/)
+- [End-to-End Invariant Testing for Solidity](/e2e-invariant-testing-solidity-anvil-wiremock/)
+- [Solidity Lifecycle Testing with Foundry Anvil Testcontainers](/solidity-lifecycle-testing-foundry-anvil/)
+- The [Real-Time On-chain Data with Nest.js](/blog/series/) series
+
+---
+
+## What We Build
+
+The same quality bar applies across every [service we offer](/web3-consultant-service-offerings/):
+
+<FeatureGrid>
+  <FeatureCard
+    icon="fa6-solid:mobile-screen"
+    title="On-chain Web/Mobile Apps"
+    cta={{ label: "Learn more", href: "/services/dapp-web-front-end/" }}
+  >
+    dApp front-ends and back-ends with wallet flows, live on-chain data and end-to-end tests.
+  </FeatureCard>
+  <FeatureCard
+    icon="fa6-brands:docker"
+    title="DevOps & Test Automation"
+    cta={{ label: "Learn more", href: "/services/devops-test-automation/" }}
+  >
+    CI/CD pipelines, containerized test environments and chaos suites that scale with your team.
+  </FeatureCard>
+  <FeatureCard
+    icon="fa6-solid:microchip"
+    title="Web3 Tooling & SDKs"
+    cta={{ label: "Learn more", href: "/services/web3-tooling-sdks/" }}
+  >
+    Developer tools, SDKs and integrations your users can rely on.
+  </FeatureCard>
+  <FeatureCard
+    icon="fa6-solid:pen-to-square"
+    title="DevRel & Technical Content"
+    cta={{ label: "Learn more", href: "/services/technical-articles/" }}
+  >
+    Technical articles, docs and launch content written by engineers who build the stack.
+  </FeatureCard>
+</FeatureGrid>
+
+---
+
+## Who You'll Work With
+
+You work directly with senior engineers who've shipped production code at **ConsenSys**, **Stellar** and **Uphold**, speak at ETHDenver, Devcon and EthCC, and teach on LinkedIn Learning and Pluralsight. Our NYC and Manila offices work as one team, so progress keeps moving around the clock. [Meet the team](/team/).
+
+<CtaSection
+  title="Ready to get started?"
+  button={{ label: "Book a Free Consult", href: "/contact/" }}
+  link={{ label: "Explore our services", href: "/web3-consultant-service-offerings/" }}
+>
+  <p>
+    Let's schedule a free 30-minute consultation to map out
+    your first milestones.
+  </p>
+</CtaSection>

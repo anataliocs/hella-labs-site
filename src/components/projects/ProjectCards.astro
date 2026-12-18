@@ -1,9 +1,18 @@
 ---
-// All open-source projects, in `order`
+// All open-source projects, in `order`, minus any ids in `exclude`
 import { getCollection } from "astro:content";
 import ProjectCard from "@src/components/projects/ProjectCard.astro";
 
-const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+interface Props {
+  // Project ids (file names in src/content/projects/) to leave out
+  exclude?: string[];
+}
+
+const { exclude = [] } = Astro.props;
+
+const projects = (await getCollection("projects", ({ id }) => !exclude.includes(id))).sort(
+  (a, b) => a.data.order - b.data.order,
+);
 ---
 
 {projects.map((project) => (
