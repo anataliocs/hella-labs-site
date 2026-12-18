@@ -1,7 +1,7 @@
 ---
 title: "Foundry Anvil Testcontainers for Node.js"
 description: "Enterprise-grade test automation for Web3 development. Simplify your Ethereum smart contract testing with containerized Foundry Anvil instances."
-updated: 2026-11-23
+updated: 2026-12-18
 image: ../../assets/images/projects/foundry-anvil.jpg
 imageAlt: "Foundry Anvil Testcontainers architecture: a Node.js test suite sends JSON-RPC to an Anvil Docker container with local EVM state and optional mainnet forking"
 icon: fa6-brands:ethereum
@@ -9,6 +9,7 @@ order: 1
 tagline: "Enterprise-grade test automation for Ethereum smart contract development."
 summary: "Spin up isolated Foundry Anvil instances in seconds for truly reproducible blockchain testing. Zero configuration, full Testcontainers integration, and CI/CD ready out of the box."
 highlights:
+  - "Listed on **ethereum.org** as an official developer tool"
   - "**80% reduction** in test setup time"
   - "Near-zero flaky tests from environment drift"
   - "Full TypeScript support with Viem integration"
@@ -26,6 +27,8 @@ techStack: ["typescript", "nodejs", "docker", "testcontainers", "foundry", "anvi
 ## Overview
 
 The **Foundry Anvil Testcontainers NodeJS Module** brings enterprise-grade test automation to Web3 development. This powerful module provides seamless integration between Testcontainers and Foundry's Anvil local Ethereum node, enabling developers to run isolated, reproducible integration tests for smart contracts and decentralized applications.
+
+It is an officially supported developer tool on **ethereum.org**, listed in the [Ethereum developer tools directory](https://ethereum.org/developers/tools/foundry-anvil-testcontainers/).
 
 <BadgeRow>
   <a href="https://github.com/hella-labs/foundryanvil-testcontainers-nodejs">
@@ -338,6 +341,7 @@ await anvil.cheats.setCode(contractAddress, mockBytecode).mine();
 
 **Additional Resources:**
 
+- [ethereum.org: Foundry Anvil Testcontainers](https://ethereum.org/developers/tools/foundry-anvil-testcontainers/) - The official ethereum.org developer tools listing for this module
 - [Foundry Book: Anvil](https://book.getfoundry.sh/anvil/) - Learn about Anvil's local node and cheatcode capabilities
 - [Testcontainers for Node.js](https://node.testcontainers.org/) - Understand the underlying container framework
 
