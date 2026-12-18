@@ -5,7 +5,7 @@ interface __BaseEnv_Env {
 	SEND_EMAIL: SendEmail;
 	ASSETS: Fetcher;
 	CONTACT_FROM: "noreply@hellalabs.dev";
-	CONTACT_TO: "hello@hellalabs.dev";
+	CONTACT_TO: "chris@hellalabs.dev";
 }
 declare namespace Cloudflare {
 	interface GlobalProps {

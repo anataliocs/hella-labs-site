@@ -1,6 +1,6 @@
 // Site-wide settings (ported from the Jekyll _config.yml + _data/settings.yml)
 import defaultImage from "@src/assets/images/hella-bg-1.jpg";
-import authorAvatar from "@src/assets/images/team/chris-anatalio.png";
+import authorAvatar from "@src/assets/images/team/chris-anatalio.jpg";
 import logoLight from "@src/assets/images/brand/hella-logo-4.jpg";
 import logoDark from "@src/assets/images/brand/hella-logo-3.jpg";
 
@@ -88,7 +88,7 @@ export const siteData = {
         { icon: "fa6-solid:clock", text: "We respond within 24 hours." },
         {
           icon: "fa6-solid:calendar-check",
-          text: "We reach out to schedule a free 1-hour consultation.",
+          text: "We reach out to schedule a free 30 min consultation.",
         },
         {
           icon: "fa6-solid:file-lines",
