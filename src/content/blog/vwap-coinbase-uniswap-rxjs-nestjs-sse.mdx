@@ -1,0 +1,1185 @@
+---
+title: "A Real-Time VWAP Feed Across Coinbase and Uniswap V2, V3 and V4 with RxJS and Nest.js"
+description: "Combine a centralized exchange and three generations of Uniswap pools into one composite ETH/USDC price. Stream per-venue trade volume, weight it in an exact bigint sliding window with RxJS, and serve it over shared SSE and WebSocket endpoints."
+date: 2026-12-17T10:00:00+03:00
+image: ../../assets/images/blog/onchain-data-4.jpg
+imageAlt: "Illustrated developer in glasses and a hoodie coding on a laptop beside a window overlooking a city at sunset"
+tags: ["Nestjs", "RxJS", "Ethereum", "Uniswap", "Coinbase", "VWAP", "Server-Sent Events"]
+techStack: ["typescript", "nestjs", "rxjs", "ethers", "ethereum", "websockets", "jest"]
+proficiencyLevel: "Expert"
+featured: true
+series:
+  id: real-time-onchain-data-nestjs
+  part: 4
+---
+
+## One Price for ETH/USDC, From Four Venues
+
+Here's a question every on-chain app needs to know.
+
+**"What's the price of ETH right now?"**
+
+You get a different answer from every venue.
+- Coinbase quotes its order book mid-market price.
+- A Uniswap V2 pair quotes its reserve ratio.
+- A Uniswap V3 pool quotes the square of `sqrtPriceX96`
+- Uniswap V4 pool quotes the same thing from inside a singleton contract that holds every pool at once.
+
+*They're all right, they're all slightly different, and none of them on its own is _the_ market price.*
+
+How to navigate the pricing world? **volume-weighted average price (VWAP)**: average the prices trades
+actually executed at, giving each trade a weight equal to its size.
+
+In this article we build that composite on top of
+[rules-engine-svc](https://github.com/anataliocs/rules-engine-svc), the Nest.js service that already streams
+ETH/USDC prices from Coinbase and Uniswap V2, V3 and V4 as [RxJS](https://rxjs.dev/) Observables. We add a new
+`vwap` domain module that:
+
+- turns each venue's trades into a **real-time volume stream**,
+- merges the four streams into one **sliding window** of exact, bigint sums,
+- emits the **rolling VWAP** on every trade and every expiry,
+- serves it over **one shared SSE endpoint** (and a WebSocket gateway), however many clients connect.
+
+<Callout type="note">
+
+Part 4 of the [Real-Time On-chain Data with Nest.js](/blog/series/) series. [Part
+1](/websocket-sse-graphql-nestjs-thinclient/) and [Part 2](/sse-graphql-ethereum-nestjs-thinclient/) demonstrate how to set up SDK modules, domain services and transport layers that
+underpin the foundation of this approach. [Production WebSocket Bugs Untangled](/websocket-bugs-foundry-anvil-wiremock-toxiproxy/)
+covers how the on-chain feeds were hardened against dropped sockets and RPC faults.
+
+</Callout>
+
+---
+
+<IconDivider icon="fa6-solid:chart-line" />
+
+## The Concepts
+
+Before any code, four ideas: what VWAP is, how it differs from a liquidity-weighted price, where real-time volume
+comes from, and how a sliding window keeps the average current.
+
+### Volume-Weighted Average Price (VWAP)
+
+VWAP is the average price of every trade in a period, with each trade weighted by how much it traded:
+
+```text
+        Σ (priceᵢ × volumeᵢ)       Σ quoteVolumeᵢ        (USDC)
+VWAP = ──────────────────────  =  ────────────────  =  ────────
+           Σ volumeᵢ               Σ baseVolumeᵢ          (ETH)
+```
+
+The second form is the one that matters for implementation. `priceᵢ × volumeᵢ` is just the USDC side of the trade,
+so you never need to multiply prices at all: **sum the USDC traded, sum the ETH traded, divide once.** Every trade
+contributes both sides, and the division happens only when you read the price.
+
+A worked example, straight from the module's tests:
+
+| Trade | Venue      | ETH | Price (USDC) | USDC  |
+| ----- | ---------- | --- | ------------ | ----- |
+| 1     | Coinbase   | 1   | 2,000        | 2,000 |
+| 2     | Uniswap V4 | 3   | 2,100        | 6,300 |
+
+`VWAP = (2,000 + 6,300) / (1 + 3) = 2,075`. A plain average of the two prices would say 2,050. The bigger trade
+pulls the composite toward its price, which is the point.
+
+<Callout type="warning">
+
+**Weight by the base token, not the quote.** Weighting prices by _USDC_ volume computes a different average that
+leans toward higher prices. Two 1 ETH trades at 1,000 and 3,000 have an ETH-weighted VWAP of
+`(1,000 + 3,000) / 2 = 2,000`. Weighted by USDC it would be `(1,000·1,000 + 3,000·3,000) / 4,000 = 2,500`. The
+`volume-math.spec.ts` tests pin the two apart.
+
+</Callout>
+
+VWAP is a **trade-based** price. It only moves when someone trades, it reflects prices people actually paid
+(fees and slippage included), and it's naturally resistant to a single quote being off: a venue only counts in
+proportion to the business it does.
+
+### Liquidity-Weighted Composite Price
+
+The other common way to blend venues is to weight each venue's **current mid price** by how much **liquidity**
+it has, rather than by how much it traded:
+
+```text
+          Σ (midᵢ × depthᵢ)
+LWCP = ───────────────────────
+             Σ depthᵢ
+```
+
+`depthᵢ` is "how much can I trade here before the price moves by δ?" For Coinbase that's the order book within δ
+of the touch. For a Uniswap pool it falls straight out of the curve. On any constant-product segment
+(`x · y = L²`), the virtual reserves are `x = L / √P` and `y = L · √P`, and moving the price by a factor of `(1 + δ)`
+takes:
+
+```text
+Δy = y · (√(1 + δ) − 1)   ≈   y · δ / 2
+```
+
+The `δ` factor is the same for every pool, so it cancels when the weights are normalized: **a pool's depth weight is
+just its virtual USDC reserve.** That's `reserve0` for V2 (full range, so `L = √(reserve0 · reserve1)`), and
+`L / √P` or `L · √P` for V3 and V4, depending on which token is USDC. It only holds while the price stays inside
+the pool's active liquidity range, which the V3 and V4 feeds already report as `liquidityRange`.
+
+The two composites answer different questions:
+
+|                     | VWAP                               | Liquidity-weighted composite                     |
+| ------------------- | ---------------------------------- | ------------------------------------------------ |
+| Input               | Trades (increments)                | Pool and book state (snapshots)                  |
+| Weight              | ETH each trade traded              | Depth each venue holds near its mid              |
+| Moves when          | someone trades                     | any price or liquidity changes                   |
+| Reads               | prices people paid, fees included  | mid prices, before fees                          |
+| Over a quiet market | goes stale, then empty             | always has a value                               |
+| RxJS shape          | `merge` + a time window (stateful) | `combineLatest` of the latest states (stateless) |
+| Answers             | "where has ETH been trading?"      | "where would ETH trade right now?"               |
+
+`rules-engine-svc` implements VWAP: a mid isn't a price anyone traded at, and volume is the honest weight for "the
+market's price". We sketch the liquidity-weighted version near the end, because the price feeds already carry
+everything it needs on chain.
+
+### Real-Time Trade Volume
+
+A VWAP is only as good as its volume, and each venue reports volume differently:
+
+- **On chain, every swap is an event.** Uniswap pools emit a `Swap` log with the exact amounts that moved. Subscribe
+  to the logs and you have a perfect, trade-by-trade tape: exact amounts, block numbers and transaction hashes.
+- **Off chain, you see what the API shows you.** Coinbase's public market data gives a product's last price and
+  its candles, and a candle's `volume` is the running total of its time bucket. Polling the forming candle and
+  taking the **difference** between polls gives the volume traded in between.
+
+Volume is an **increment**, not a state, and that changes how the stream must behave:
+
+- **Nothing is replayed.** A late subscriber must not receive a trade that happened before it arrived, or it would
+  count it twice.
+- **Nothing is deduplicated.** Two identical swaps are two trades. `distinctUntilChanged` would silently drop one.
+- **Counting starts at subscription.** There's no snapshot of "volume so far" to hydrate from, unlike a price.
+
+### Sliding Windows
+
+A VWAP over "all time" stops reacting to anything. A VWAP over a **window** only counts recent trades: the last
+five minutes, say. There are two classic shapes:
+
+```text
+Tumbling (fixed buckets)       Sliding (moves with now)
+|── 5m ──|── 5m ──|── 5m ──|        |──────── 5m ────────| ← now
+  resets at each boundary        trades enter on the right, expire on the left
+```
+
+A tumbling window resets at each boundary, so its VWAP jumps from "five minutes of trades" to "nothing" every five
+minutes. A **sliding window** always covers exactly the last `windowMs`: each new trade enters on the right, and
+each trade older than `now − windowMs` leaves on the left.
+
+Done naively, a sliding window re-sums every trade on every update: O(n) per tick. Done right, it keeps **running
+sums**: add a trade's ETH and USDC when it enters, subtract them when it leaves. Each trade is added once and
+evicted once, so updates are O(1) amortized however busy the market gets.
+
+There's one more subtlety: **time passes even when nothing trades.** If trading stops for ten minutes, a five-minute
+window has to empty on its own. The window needs a timer for its oldest trade's expiry, not just a reaction to new
+ticks.
+
+---
+
+<IconDivider icon="fa6-solid:coins" />
+
+## The Four Price Feeds
+
+`rules-engine-svc` already streams ETH/USDC from four venues. Each is a shared RxJS stream on a domain service, and
+each emits the same `PriceUpdate` shape, so they can be merged and told apart by `source`:
+
+| Source       | Venue                                                | Price is                                | Delivered by                  | Fee                  |
+| ------------ | ---------------------------------------------------- | --------------------------------------- | ----------------------------- | -------------------- |
+| `coinbase`   | Coinbase Advanced Trade, `ETH-USDC`                  | the last trade                          | REST, polled every 5 s        | maker/taker          |
+| `uniswap-v2` | V2 USDC/WETH pair `0xB4e1…C9Dc`                      | the reserve ratio                       | `Sync` logs, `eth_subscribe`  | 0.3%                 |
+| `uniswap-v3` | V3 USDC/WETH 0.05% pool `0x88e6…5640`                | `sqrtPriceX96`², concentrated liquidity | `Swap`/`Mint`/`Burn` logs     | 0.05%                |
+| `uniswap-v4` | V4 `PoolManager` `0x0000…8A90`, ETH/USDC by `PoolId` | `sqrtPriceX96`², native ETH             | `Swap`/`ModifyLiquidity` logs | 0.05% + protocol fee |
+
+### Coinbase: a polled, centralized order book
+
+`CoinbaseService` wraps the Advanced Trade API's public product endpoint. Every 5 seconds it reads the `ETH-USDC`
+product, maps it to a `TokenPrice` DTO and wraps it as a `PriceUpdate`. `sharedPollingStream` turns that into one
+shared stream: `timer(0, 5000)`, a `catchError` per poll so one failed request doesn't end the stream,
+`distinctUntilChanged` on the price, and `shareReplay({ bufferSize: 1, refCount: true })`, so Coinbase sees one
+request every 5 seconds however many consumers there are.
+
+The price is the **last trade** on a central limit order book. It's the only feed with no block number, and the
+only one guarded at startup by config instead of on chain: `COINBASE_PRODUCT_ID` must be `ETH-USDC`, and any poll
+that comes back as another pair is logged and skipped.
+
+### Uniswap V2: constant product, pushed by `Sync`
+
+The V2 USDC/WETH pair is the original constant-product AMM: `reserve0 · reserve1 = k`, with USDC as `token0` and
+WETH as `token1` (tokens sort by address). The spot price is the reserve ratio:
+
+```text
+price = (reserve0 / 10⁶) / (reserve1 / 10¹⁸)        USDC per ETH, before the 0.3% fee
+```
+
+`EthersService.ethUsdcV2Price$` has no polling. It subscribes to the pair's `Sync` event (emitted after every swap,
+mint and burn with the new reserves), then reads a `getReserves` snapshot pinned to the latest block so a client
+gets a price immediately. Everything is bigint and rounded down to USDC's 6 decimals. Each update also carries
+execution quotes for $10 to $1,000 tickets, using V2's own `getAmountOut`.
+
+### Uniswap V3: concentrated liquidity, tick by tick
+
+The V3 USDC/WETH 0.05% pool is the deepest ETH/USDC pool on mainnet. Liquidity providers concentrate capital in
+price ranges, so the pool's state is a square-root price and the liquidity `L` active at that price:
+
+```text
+price = 2¹⁹² / sqrtPriceX96² · 10^(18 − 6)        USDC is token0, so the ratio is inverted
+```
+
+`ethUsdcV3Price$` subscribes to `Swap` (each log carries the new `sqrtPriceX96`, `tick` and in-range `liquidity`),
+plus `Mint` and `Burn`, which re-read `slot0()` because they can change liquidity without moving the price. Each
+update reports the `liquidityRange` (the nearest initialized ticks around the price, where `L` is constant) and
+execution quotes simulated through the pool's own swap loop, crossing ticks exactly as the contract would.
+
+### Uniswap V4: one PoolManager, pools by `PoolId`
+
+V4 has no per-pool contract. Every pool lives in the singleton `PoolManager`, identified by
+`PoolId = keccak256(abi.encode(poolKey))` over `currency0`, `currency1`, `fee`, `tickSpacing` and `hooks`. V4 pools
+can hold **native ETH**, and the zero address sorts first, so in the ETH/USDC pool **ETH is `currency0` and USDC is
+`currency1`**: the opposite of V2 and V3. A higher tick is a higher ETH price.
+
+`ethUsdcV4Price$` subscribes to the `PoolManager`'s `Swap`, `ModifyLiquidity` and `ProtocolFeeUpdated` logs,
+filtered by `PoolId` as the first indexed topic, and reads state through the `StateView` lens (`getSlot0`,
+`getLiquidity`). At startup it refuses pools it can't price exactly: a dynamic fee, or a hook with swap
+permissions. Swaps pay the 0.05% LP fee plus a per-direction protocol fee.
+
+<Callout type="important">
+
+The token order matters twice: once for the price, and again for volume. **USDC is `amount0` in the V2 and V3 pools
+but `amount1` in the V4 pool.** Hard-coding `amount0` as USDC across all three would silently price V4 volume
+upside down. The service reads which side is which from each pool's `PairSpec` and checks it at startup.
+
+</Callout>
+
+### One shape for every source
+
+Every feed emits a `PriceUpdate`, so another service can merge them without knowing where each came from:
+
+**price-update.ts excerpt**
+
+```typescript
+/** The upstreams that price ETH/USDC. */
+export const PRICE_SOURCES = ["coinbase", "uniswap-v2", "uniswap-v3", "uniswap-v4"] as const;
+
+export type PriceSource = (typeof PRICE_SOURCES)[number];
+
+export class PriceUpdate<Source extends PriceSource = PriceSource, Detail = unknown> {
+  source: Source;
+  /** Always `ETH/USDC`. A feed that reads any other pair is refused */
+  pair: typeof ETH_USDC_PAIR;
+  baseToken: "ETH";
+  quoteToken: "USDC";
+  /** USDC per 1 ETH. Coinbase: the last trade price. Uniswap: the pool's mid price, before fees */
+  price: string;
+  timestamp: string;
+  /** Block the price is from. `null` for off-chain sources (Coinbase) */
+  blockNumber: number | null;
+  /** The source's own DTO, with everything it knows about this price */
+  detail: Detail;
+}
+```
+
+`PRICE_SOURCES` is the one list the new module iterates over: the SSE routes, the WebSocket topics and the window's
+per-source sums are all built from it.
+
+---
+
+<IconDivider icon="fa6-solid:diagram-project" />
+
+## The VWAP Module
+
+You can follow along in the [GitHub repo](https://github.com/anataliocs/rules-engine-svc). The module lives in
+[`src/vwap/`](https://github.com/anataliocs/rules-engine-svc/tree/main/src/vwap) and follows the same layers as
+every other feed: a domain service owns a shared stream, and the transports are thin adapters on top.
+
+```text
+ CoinbaseService ──candles──┐
+                            ├─▶ VolumeService ──4 × VolumeTick──▶ VwapService ──RollingVwap──┐
+ EthersService ──Swap logs──┘     (per source)        merge()     (sliding window)          │
+                                                                                            ├─▶ VwapSseController  (SSE)
+                                                                                            └─▶ VwapGateway        (WebSocket)
+```
+
+| File                     | Layer     | Job                                                              |
+| ------------------------ | --------- | ---------------------------------------------------------------- |
+| `volume.service.ts`      | Domain    | One real-time `VolumeTick` stream per source                     |
+| `volume-math.ts`         | Pure math | Swap amounts → volume, candle deltas, bigint ↔ decimal, `vwap()` |
+| `rolling-vwap.ts`        | Pure RxJS | The sliding window and the `rollingVwap()` operator              |
+| `vwap.service.ts`        | Domain    | Merges the four volume streams into one shared rolling VWAP      |
+| `vwap.sse.controller.ts` | Transport | `GET /vwap/sse/eth-usdc-vwap` and per-source volume              |
+| `vwap.gateway.ts`        | Transport | The same streams over a plain WebSocket at `/vwap/ws`            |
+
+### VWAP Module Definition
+
+The module imports the two existing price modules and injects their services. It doesn't open a second WebSocket
+or poll Coinbase on its own schedule: ethers shares one `eth_subscribe` per event between the price and volume
+streams.
+
+**vwap.module.ts**
+
+```typescript
+@Module({
+  imports: [CoinbaseModule, EthersModule],
+  controllers: [VwapSseController],
+  providers: [VolumeService, VwapService, VwapGateway],
+  exports: [VolumeService, VwapService],
+})
+export class VwapModule {}
+```
+
+Exporting both services means any other module can consume the volume or the VWAP directly, with the bigints, and
+share the same window.
+
+---
+
+<IconDivider icon="fa6-solid:rss" />
+
+## Step 1: Real-Time Volume per Source
+
+**Full example:**
+[volume.service.ts](https://github.com/anataliocs/rules-engine-svc/blob/main/src/vwap/volume.service.ts)
+
+### The VolumeTick DTO
+
+Every source emits the same tick: the ETH and USDC traded since its previous tick, as decimal strings with the
+token's full precision (18 digits for ETH, 6 for USDC), so they convert back to raw units exactly.
+
+**volume-tick.ts excerpt**
+
+```typescript
+export class VolumeTick {
+  source: PriceSource;
+  pair: typeof ETH_USDC_PAIR;
+  event: VolumeEvent; // 'Swap' | 'Candle' | 'Mint' | 'Burn' | 'ModifyLiquidity' | 'ProtocolFeeUpdated'
+  /** ETH traded: the VWAP weight */
+  baseVolume: string;
+  /** USDC traded: price × weight. Exact for Uniswap; estimated for Coinbase */
+  quoteVolume: string;
+  /** `quoteVolume / baseVolume`, USDC per ETH. `null` when nothing traded */
+  price: string | null;
+  /** `true` when `quoteVolume` is estimated rather than read from a trade */
+  estimated: boolean;
+  blockNumber: number | null;
+  transactionHash: string | null;
+  logIndex: number | null;
+  candleStart: string | null;
+  timestamp: string;
+}
+```
+
+Liquidity events (`Mint`, `Burn`, `ModifyLiquidity`, `ProtocolFeeUpdated`) still produce a tick, with zero volume.
+They weigh nothing in the VWAP, but a consumer watching a single venue's tape sees every event the pool emitted.
+
+### Uniswap volume from swap amounts
+
+A V3 or V4 `Swap` log carries signed balance deltas: positive for what went into the pool, negative for what came
+out. The volume is the **absolute** delta of each token, put on the ETH or USDC side by the pool's token order:
+
+**volume-math.ts excerpt**
+
+```typescript
+const abs = (n: bigint) => (n < 0n ? -n : n);
+
+/**
+ * A V3 or V4 swap's volume: the absolute balance delta of each token, put on the base (ETH)
+ * and quote (USDC) side by the pool's token order. USDC is `amount0` in the V3 USDC/WETH pool
+ * but `amount1` in the V4 ETH/USDC pool. The input side includes the swap fee.
+ */
+export function swapVolume(amount0: bigint, amount1: bigint, spec: PairSpec): RawVolume {
+  const { base, quote } = orient(abs(amount0), abs(amount1), spec);
+  return { base: base.reserve, quote: quote.reserve };
+}
+
+/** A V2 swap's volume: what went in plus what came out of each token, as the V2 subgraph counts it. */
+export function v2SwapVolume(swap: V2SwapAmounts, spec: PairSpec): RawVolume {
+  return swapVolume(swap.amount0In + swap.amount0Out, swap.amount1In + swap.amount1Out, spec);
+}
+```
+
+`orient()` is the same helper the price feeds use to decide which reserve is the base and which is the quote, so
+price and volume can never disagree about which side is USDC.
+
+V2 volume comes from `Swap` rather than `Sync`. `Sync` carries the reserves after _any_ change (swap, mint or burn)
+but no amounts. `Swap` has the amounts in and out, and `Mint`/`Burn` mark the liquidity changes.
+
+### Coinbase volume from candle deltas
+
+Coinbase's public candles for `ETH-USDC` report each one-minute bucket's volume **so far**. Polling them every 5
+seconds and taking the growth of each bucket since it was last seen gives the volume traded between polls:
+
+**volume-math.ts excerpt**
+
+```typescript
+export class CandleVolumeTracker {
+  /** ETH volume (wei) last seen per bucket start. */
+  private readonly seen = new Map<string, bigint>();
+  private baselined = false;
+
+  update(candles: TradeCandle[]): CandleVolume[] {
+    const traded: CandleVolume[] = [];
+    for (const candle of candles) {
+      const volume = toRaw(candle.volume, ETH.decimals);
+      const previous = this.seen.get(candle.start);
+      if (previous !== undefined && volume <= previous) continue; // no growth, or a revision down
+      this.seen.set(candle.start, volume);
+      if (!this.baselined) continue; // the first poll is a baseline
+      const base = volume - (previous ?? 0n);
+      const close = toRaw(candle.close, USDC.decimals);
+      const quote = (base * close) / 10n ** BigInt(ETH.decimals);
+      traded.push({ candle, base, quote, close });
+    }
+    this.baselined = true;
+    // ... forget buckets older than the response
+    return traded;
+  }
+}
+```
+
+Three details keep it honest:
+
+- **The first poll is a baseline.** Volume already in a candle when the stream starts isn't counted, matching the
+  on-chain sources, which only see swaps mined after they subscribe.
+- **Revisions down are ignored**, so a bucket that shrinks and regrows is never counted twice.
+- **The USDC side is an estimate**: the ETH delta times the candle's close, the last trade a few seconds ago. Each
+  Coinbase tick is flagged `estimated: true`, so a consumer can tell exact on-chain notional from approximated
+  off-chain notional.
+
+### The VolumeService streams
+
+`VolumeService` builds one stream per source in its constructor. The on-chain ones share a single helper:
+
+**volume.service.ts excerpt**
+
+```typescript
+@Injectable()
+export class VolumeService {
+  readonly coinbaseVolume$: Observable<VolumeTick>;
+  readonly uniswapV2Volume$: Observable<VolumeTick>;
+  readonly uniswapV3Volume$: Observable<VolumeTick>;
+  readonly uniswapV4Volume$: Observable<VolumeTick>;
+
+  constructor(
+    private readonly coinbaseService: CoinbaseService,
+    private readonly ethersService: EthersService,
+  ) {
+    const { pair, v4Pair } = ethersService;
+    this.coinbaseVolume$ = this.coinbaseVolume();
+    this.uniswapV2Volume$ = this.onChainVolume(
+      "uniswap-v2",
+      pair,
+      ethersService.v2PoolEvents(),
+      (swap) => v2SwapVolume(swap, pair),
+    );
+    this.uniswapV3Volume$ = this.onChainVolume(
+      "uniswap-v3",
+      pair,
+      ethersService.v3PoolEvents(),
+      ({ amount0, amount1 }) => swapVolume(amount0, amount1, pair),
+    );
+    this.uniswapV4Volume$ = this.onChainVolume(
+      "uniswap-v4",
+      v4Pair, // ETH is currency0 here
+      ethersService.v4PoolEvents(),
+      ({ amount0, amount1 }) => swapVolume(amount0, amount1, v4Pair),
+    );
+  }
+  // ...
+}
+```
+
+The Coinbase stream polls the candles with `exhaustMap`, so a slow request is never overlapped by the next tick,
+and fans each candle's growth out into its own tick:
+
+**volume.service.ts excerpt**
+
+```typescript
+private coinbaseVolume(): Observable<VolumeTick> {
+  return defer(() => {
+    const tracker = new CandleVolumeTracker(); // a fresh baseline per subscription
+    return timer(0, VOLUME_POLL_INTERVAL_MS).pipe(
+      exhaustMap((n) =>
+        defer(() => this.coinbaseService._getEthUsdcTradeCandles()).pipe(
+          catchError((err: Error) => {
+            this.logger.warn(`Volume poll ${n} failed: ${err.message}`);
+            return EMPTY;
+          }),
+        ),
+      ),
+      mergeMap((candles) => from(tracker.update(candles))),
+      map((traded) => this.candleTick(traded)),
+    );
+  }).pipe(share());
+}
+```
+
+The on-chain streams map each decoded pool event to a tick and share it with `sharedLiveStream`:
+
+**volume.service.ts excerpt**
+
+```typescript
+private onChainVolume<Swap, NonSwap extends Exclude<VolumeEvent, "Swap" | "Candle">>(
+  source: PriceSource,
+  spec: PairSpec,
+  events: Observable<PoolEvent<Swap, NonSwap>>,
+  volumeOf: (swap: Swap) => RawVolume,
+): Observable<VolumeTick> {
+  const { base, quote } = sidesOf(spec);
+  assertEthUsdc(source, base, quote); // refuse anything that isn't ETH/USDC
+  return sharedLiveStream(
+    events.pipe(
+      map((e) => this.poolTick(source, e.event, "swap" in e ? volumeOf(e.swap) : NO_VOLUME, e.log)),
+    ),
+    SPOT_PRICE_RETRY_BASE_MS,
+    SPOT_PRICE_RETRY_MAX_MS,
+    this.logger,
+  );
+}
+```
+
+### sharedLiveStream: shared, but never replayed
+
+The price feeds use `sharedEventStream`: `retry` with backoff, `distinctUntilChanged`, and
+`shareReplay({ bufferSize: 1 })` so a late subscriber gets the current price. That's exactly wrong for volume. The
+new helper in `stream-utils.ts` keeps the retry and the sharing and drops the rest:
+
+**stream-utils.ts excerpt**
+
+```typescript
+/**
+ * A push stream of increments (e.g. trade volume) that every consumer shares, where every
+ * value counts once: no change detection (two identical trades are two trades) and nothing
+ * is replayed (a late consumer gets only what happens after it subscribes).
+ */
+export function sharedLiveStream<DataType>(
+  source: Observable<DataType>,
+  retryBaseMs: number,
+  retryMaxMs: number,
+  logger: Logger,
+): Observable<DataType> {
+  return source.pipe(retryWithBackoff(retryBaseMs, retryMaxMs, logger), share());
+}
+```
+
+| Helper                | For                   | `distinctUntilChanged` | Sharing                           |
+| --------------------- | --------------------- | ---------------------- | --------------------------------- |
+| `sharedPollingStream` | polled states (price) | yes                    | `shareReplay(1)`: latest replayed |
+| `sharedEventStream`   | pushed states (price) | yes                    | `shareReplay(1)`: latest replayed |
+| `sharedLiveStream`    | increments (volume)   | **no**                 | `share()`: nothing replayed       |
+
+<Callout type="warning">
+
+Swaps mined while the WebSocket is down are missed. A price stream can refill the gap from a fresh snapshot on
+reconnect; a volume stream has no snapshot of "volume so far". To backfill, you'd query `eth_getLogs` for the
+blocks between the last tick and the reconnect, and that's a good next step for a production deployment.
+
+</Callout>
+
+---
+
+<IconDivider icon="fa6-solid:clock" />
+
+## Step 2: The Sliding Window
+
+**Full example:**
+[rolling-vwap.ts](https://github.com/anataliocs/rules-engine-svc/blob/main/src/vwap/rolling-vwap.ts)
+
+### Why not bufferTime or windowTime?
+
+RxJS has `bufferTime(windowMs, stepMs)` and `windowTime`, and they look tempting. They don't fit:
+
+- They emit **on a schedule**, not on each trade, so the VWAP lags every trade by up to a step.
+- Overlapping buffers hold **every trade in every buffer**, and each emission re-sums them: O(n) per step.
+- They don't know a trade's weight, so you'd still need a `reduce` over every buffer.
+
+Instead, the window is a small class with running sums, and a custom operator drives it.
+
+### RollingVwapWindow: O(1) add and evict
+
+The window keeps an array of trades with a moving `head` index (a cheap queue) and running bigint sums, overall and
+per source:
+
+**rolling-vwap.ts excerpt**
+
+```typescript
+export class RollingVwapWindow {
+  private readonly entries: Entry[] = [];
+  private head = 0;
+  private readonly total = emptySums();
+  private readonly bySource = Object.fromEntries(
+    PRICE_SOURCES.map((s) => [s, emptySums()]),
+  ) as Record<PriceSource, Sums>;
+
+  constructor(readonly windowMs: number) {}
+
+  /** Adds `tick`'s volume, seen at `now`, after evicting what expired by then. */
+  add(tick: VolumeTick, now: number): void {
+    this.evict(now);
+    const base = toRaw(tick.baseVolume, ETH.decimals);
+    const quote = toRaw(tick.quoteVolume, USDC.decimals);
+    if (base === 0n && quote === 0n) return; // liquidity events weigh nothing
+    this.entries.push({ at: now, source: tick.source, base, quote });
+    this.apply(tick.source, base, quote, 1);
+  }
+
+  /** Drops the trades seen at or before `now - windowMs`. */
+  evict(now: number): void {
+    const cutoff = now - this.windowMs;
+    while (this.head < this.entries.length) {
+      const entry = this.entries[this.head];
+      if (entry.at > cutoff) break;
+      this.apply(entry.source, entry.base, entry.quote, -1);
+      this.head++;
+    }
+    // Compact once the dropped prefix is most of the array.
+    if (this.head > 1024 && this.head * 2 > this.entries.length) {
+      this.entries.splice(0, this.head);
+      this.head = 0;
+    }
+  }
+
+  /** Epoch ms at which the oldest trade leaves the window; `undefined` when empty. */
+  nextExpiry(): number | undefined {
+    const oldest = this.entries[this.head];
+    return oldest && oldest.at + this.windowMs;
+  }
+  // ...
+}
+```
+
+Trades arrive in time order, so the oldest is always at `head`. Eviction just walks forward, subtracting, until it
+reaches a trade still inside the window. `Array.shift()` would be O(n) per eviction; advancing `head` and
+compacting occasionally keeps both operations O(1) amortized.
+
+Times are **passed in**, never read inside the class, so the window is a pure function of its inputs and trivial to
+unit test.
+
+A trade's time is **when the app saw it**, not its block timestamp: Coinbase candle deltas have no block, and one
+clock for every venue keeps the window consistent across them. A trade seen at `t` counts until `t + windowMs`,
+excluded.
+
+### Exact math: no floating point anywhere
+
+ETH has 18 decimals. A JavaScript `number` has about 15 to 17 significant digits. Summing thousands of wei amounts
+as floats, then subtracting them as trades leave, would drift. The window sums **bigints** in raw units (wei and
+10⁻⁶ USDC), and the price is one integer division:
+
+**volume-math.ts excerpt**
+
+```typescript
+/**
+ * The volume-weighted average price of a total volume, as a bigint: raw USDC (10⁻⁶ USDC) per
+ * 1 ETH, rounded down. `Σ quote / Σ base` is every trade's price weighted by the ETH it traded.
+ */
+export function vwapPrice(base: bigint, quote: bigint): bigint | null {
+  return base === 0n ? null : (quote * 10n ** BigInt(ETH.decimals)) / base;
+}
+```
+
+`1670243590n` is 1,670.243590 USDC. Because the sums go up and down by exactly what went in, the window returns to
+exactly zero when it empties, and the tests check that after thousands of trades come and go.
+
+### The rollingVwap operator
+
+`rollingVwap(windowMs)` is a custom RxJS operator: a function from `Observable<VolumeTick>` to
+`Observable<RollingVwap>`. Each subscription gets its own window and its own expiry timer:
+
+**rolling-vwap.ts excerpt**
+
+```typescript
+export function rollingVwap(
+  windowMs: number,
+  clock: () => number = Date.now,
+): OperatorFunction<VolumeTick, RollingVwap> {
+  return (ticks) =>
+    new Observable<RollingVwap>((subscriber) => {
+      const window = new RollingVwapWindow(windowMs);
+      const startedAt = clock();
+      let timer: ReturnType<typeof setTimeout> | undefined;
+
+      const emit = (trigger: VwapTrigger, tick: VolumeTick | null) => {
+        const now = clock();
+        subscriber.next({
+          pair: ETH_USDC_PAIR,
+          ...window.volume(),
+          windowMs,
+          windowStart: now - windowMs,
+          windowEnd: now,
+          windowComplete: now - startedAt >= windowMs,
+          trigger,
+          tick,
+        });
+      };
+      const scheduleExpiry = () => {
+        clearTimeout(timer);
+        const expiry = window.nextExpiry();
+        if (expiry === undefined) return;
+        timer = setTimeout(
+          () => {
+            window.evict(clock());
+            emit("expiry", null);
+            scheduleExpiry();
+          },
+          Math.max(0, expiry - clock()),
+        );
+      };
+
+      emit("start", null);
+      const subscription = ticks.subscribe({
+        next: (tick) => {
+          window.add(tick, clock());
+          emit("tick", tick);
+          scheduleExpiry();
+        },
+        error: (err) => subscriber.error(err),
+        complete: () => subscriber.complete(),
+      });
+      return () => {
+        clearTimeout(timer);
+        subscription.unsubscribe();
+      };
+    });
+}
+```
+
+It emits for three reasons, recorded as `trigger`:
+
+| `trigger` | When                                                                      | `tick`           |
+| --------- | ------------------------------------------------------------------------- | ---------------- |
+| `start`   | on subscribe: the empty window, so a consumer always has a value          | `null`           |
+| `tick`    | a volume tick arrived from any source: the VWAP **appended to that tick** | the `VolumeTick` |
+| `expiry`  | the oldest trade left the window with no new tick to trigger an update    | `null`           |
+
+Only **one** timer is ever pending: the expiry of the oldest trade. When it fires, everything expired by then is
+evicted and the timer is rescheduled for the new oldest trade. A quiet market emits a few `expiry` events and then
+goes silent with `price: null`, rather than serving a five-minute-old price as if it were current.
+
+Appending the VWAP to the tick that changed it (`tick`) is what makes the stream auditable. A consumer can see
+exactly which Uniswap swap or Coinbase candle moved the composite, with its transaction hash or candle start.
+
+<Callout type="tip">
+
+`windowComplete` is `false` until the stream has run for one whole window. Volume is only counted from subscription,
+so for the first five minutes the window holds less than five minutes of trades. A trading strategy should ignore
+the VWAP until it's `true`.
+
+</Callout>
+
+---
+
+<IconDivider icon="fa6-solid:gears" />
+
+## Step 3: Composing the Streams with VwapService
+
+**Full example:**
+[vwap.service.ts](https://github.com/anataliocs/rules-engine-svc/blob/main/src/vwap/vwap.service.ts)
+
+With volume and the window in place, the domain service is a few lines of RxJS:
+
+**vwap.service.ts excerpt**
+
+```typescript
+/** Default length of the rolling VWAP window. */
+export const DEFAULT_VWAP_WINDOW_SECONDS = 300;
+
+@Injectable()
+export class VwapService {
+  readonly windowMs: number;
+  readonly ethUsdcVwap$: Observable<RollingVwap>;
+
+  constructor(volumeService: VolumeService, configService: ConfigService) {
+    this.windowMs = parseWindowSeconds(configService.get<string>("VWAP_WINDOW_SECONDS")) * 1000;
+    this.ethUsdcVwap$ = merge(...PRICE_SOURCES.map((source) => volumeService.volume$(source))).pipe(
+      rollingVwap(this.windowMs),
+      shareReplay({ bufferSize: 1, refCount: true }),
+    );
+  }
+}
+```
+
+Three operators, three jobs:
+
+- **`merge`** interleaves the four volume streams in arrival order. Unlike `combineLatest`, it doesn't wait for every
+  source to emit first, and it never re-emits an old value: each trade passes through exactly once.
+- **`rollingVwap`** owns the window.
+- **`shareReplay({ bufferSize: 1, refCount: true })`** makes the whole pipeline a singleton. However many SSE
+  clients, WebSocket clients and services subscribe, there's **one window** and **one subscription per source**. A
+  late subscriber gets the latest VWAP at once (it's a state, unlike the volume feeding it), and when the last one
+  leaves, the window is dropped and every upstream subscription ends.
+
+`VWAP_WINDOW_SECONDS` (default `300`) sets the window. Anything that isn't a whole number of seconds from 1 to 86,400
+stops the app at startup rather than silently falling back.
+
+Every `RollingVwap` also carries `sources`: each venue's own volume, trade count and VWAP inside the window. The
+composite always lies between the lowest and highest of them, and the breakdown shows **why** it's where it is.
+
+---
+
+<IconDivider icon="fa6-solid:network-wired" />
+
+## Step 4: A Shared SSE Endpoint
+
+**Full example:**
+[vwap.sse.controller.ts](https://github.com/anataliocs/rules-engine-svc/blob/main/src/vwap/vwap.sse.controller.ts)
+
+### sharedSseStream with replayLatest
+
+Every SSE controller in the service uses `sharedSseStream` to turn a domain stream into Nest.js `MessageEvent`s. It
+gained one option for this module: `replayLatest`, which is on for states (prices, the VWAP) and off for increments
+(volume).
+
+**sse-utils.ts excerpt**
+
+```typescript
+export function sharedSseStream<DataType>(
+  source: Observable<DataType>,
+  { replayLatest = true }: { replayLatest?: boolean } = {},
+): Observable<MessageEvent<DataType>> {
+  return source.pipe(
+    map((data, n) => toMessageEvent(n, data)),
+    replayLatest ? shareReplay({ bufferSize: 1, refCount: true }) : share(),
+  );
+}
+```
+
+The `id` is the count of events sent, so every client sees the same ids for the same events.
+
+### VWAP SSE Controller
+
+The controller builds each stream **once**, in its constructor, and returns the same Observable from every request:
+
+**vwap.sse.controller.ts excerpt**
+
+```typescript
+@Controller("/vwap/sse")
+class VwapSseController {
+  private readonly volume$: Record<PriceSource, Observable<MessageEvent<VolumeTick>>>;
+  private readonly vwap$: Observable<MessageEvent<RollingVwapDto>>;
+
+  constructor(
+    private readonly volumeService: VolumeService,
+    vwapService: VwapService,
+  ) {
+    this.vwap$ = sharedSseStream(vwapService.ethUsdcVwap$.pipe(map(toRollingVwapDto)));
+    this.volume$ = Object.fromEntries(
+      PRICE_SOURCES.map((source) => [
+        source,
+        sharedSseStream(this.volumeService.volume$(source), { replayLatest: false }),
+      ]),
+    ) as Record<PriceSource, Observable<MessageEvent<VolumeTick>>>;
+  }
+
+  /** The rolling ETH/USDC VWAP across every source. */
+  @Sse("/eth-usdc-vwap")
+  vwap(): Observable<MessageEvent<RollingVwapDto>> {
+    return this.vwap$;
+  }
+
+  /** `source`: `coinbase`, `uniswap-v2`, `uniswap-v3` or `uniswap-v4`. */
+  @Sse("/:source/eth-usdc-volume")
+  volume(@Param("source") source: string): Observable<MessageEvent<VolumeTick>> {
+    if (!isPriceSource(source)) {
+      throw new NotFoundException(`Unknown source "${source}"`);
+    }
+    return this.volume$[source];
+  }
+}
+```
+
+<Callout type="important">
+
+JSON has no bigint. `toRollingVwapDto` serializes every amount as an **exact decimal string** with the token's full
+precision (`"32.282136253064636967"` ETH, `"1670.243590"` USDC per ETH) and the window bounds as ISO-8601. Parse
+them with a decimal library, or `BigInt` after scaling, never `parseFloat`, if the precision matters to you.
+
+</Callout>
+
+### Try It with cURL
+
+Start the service (`pnpm start:local` runs it against local stand-ins for Coinbase and an Ethereum node, with no
+network needed), then:
+
+```bash
+./scripts/vwap/sse-vwap-curl.sh
+```
+
+An event in local mode with a 30 s window (the appended `tick` trimmed). The composite, 1,670.243590, is 53,919.03
+USDC over 32.28 ETH, between the venues' own 1,652.89 and 1,697.40:
+
+```json
+{
+  "pair": "ETH/USDC",
+  "price": "1670.243590",
+  "baseVolume": "32.282136253064636967",
+  "quoteVolume": "53919.031159",
+  "trades": 8,
+  "sources": {
+    "coinbase": { "price": "1667.596546", "baseVolume": "4.961387190000000000", "trades": 3 },
+    "uniswap-v2": { "price": "1652.886606", "baseVolume": "6.230406282557224943", "trades": 1 },
+    "uniswap-v3": { "price": "1655.388605", "baseVolume": "10.745762656597278209", "trades": 2 },
+    "uniswap-v4": { "price": "1697.398121", "baseVolume": "10.344580123910133815", "trades": 2 }
+  },
+  "windowSeconds": 30,
+  "windowStart": "2026-12-04T11:50:58.619Z",
+  "windowEnd": "2026-12-04T11:51:28.619Z",
+  "windowComplete": false,
+  "trigger": "tick",
+  "tick": { "source": "coinbase", "event": "Candle", "...": "..." }
+}
+```
+
+The local stand-ins start each pool from state recorded at different blocks, so the spread between venues here is
+synthetic. On mainnet, arbitrage keeps the venues within roughly their fee tiers of each other.
+
+To watch a single venue's tape:
+
+```bash
+./scripts/vwap/sse-volume-curl.sh uniswap-v3
+```
+
+```text
+data: {"source":"uniswap-v3","pair":"ETH/USDC","event":"Swap","baseVolume":"10.269885103169268500","quoteVolume":"17024.934355","price":"1657.753147","estimated":false,"blockNumber":26531514,...}
+```
+
+### From the browser
+
+The thin client is as small as in [Part 2](/sse-graphql-ethereum-nestjs-thinclient/), with `EventSource` and no
+library:
+
+```javascript
+const source = new EventSource("http://127.0.0.1:3000/vwap/sse/eth-usdc-vwap");
+
+source.onmessage = ({ data }) => {
+  const vwap = JSON.parse(data);
+  if (!vwap.windowComplete) return; // still warming up
+
+  console.log(`ETH/USDC VWAP ${vwap.price} over ${vwap.trades} trades`, vwap.sources);
+};
+```
+
+### And over WebSocket
+
+The same shared streams are also served by `VwapGateway` at `ws://127.0.0.1:3000/vwap/ws`, using Nest's plain `ws`
+adapter. One connection can subscribe to several topics (`vwap`, `volume/coinbase`, `volume/uniswap-v2`, …) and
+unsubscribe without disconnecting:
+
+```javascript
+const ws = new WebSocket("ws://127.0.0.1:3000/vwap/ws");
+ws.onopen = () => ws.send(JSON.stringify({ event: "subscribe", data: { topic: "vwap" } }));
+ws.onmessage = ({ data }) => {
+  const { event, data: vwap } = JSON.parse(data);
+  if (event === "vwap") console.log(vwap.price, vwap.trades);
+};
+```
+
+SSE clients, WebSocket clients and other services all subscribe to the **same** `ethUsdcVwap$`, so they see the same
+events at the same times. Browsers don't apply CORS to WebSockets, so the gateway checks the handshake's `Origin`
+itself against the same allow-list as CORS.
+
+---
+
+<IconDivider icon="fa6-solid:wand-magic-sparkles" />
+
+## Sketch: A Liquidity-Weighted Composite
+
+The repo doesn't ship a liquidity-weighted composite, but the price feeds already carry everything it needs for the
+three Uniswap pools. Because it combines **states**, not increments, it's a `combineLatest` instead of a window: each
+time any pool updates, re-weight the latest mid of every pool by its virtual USDC reserve.
+
+**liquidity-weighted.ts (sketch)**
+
+```typescript
+const Q96 = 2n ** 96n;
+
+type UniswapPriceUpdate = UniswapV2PriceUpdate | UniswapV3PriceUpdate | UniswapV4PriceUpdate;
+
+/** USDC on the pool's active curve segment, in raw 10⁻⁶ USDC: its depth weight. */
+function virtualUsdc(update: UniswapPriceUpdate): bigint {
+  switch (update.source) {
+    case "uniswap-v2": // full range: the real reserve. USDC is token0
+      return BigInt(update.detail.reserve0);
+    case "uniswap-v3": // USDC is token0: L / √P
+      return (BigInt(update.detail.liquidity) * Q96) / BigInt(update.detail.sqrtPriceX96);
+    case "uniswap-v4": // USDC is currency1: L · √P
+      return (BigInt(update.detail.liquidity) * BigInt(update.detail.sqrtPriceX96)) / Q96;
+  }
+}
+
+this.ethUsdcLiquidityWeighted$ = combineLatest([
+  ethers.ethUsdcV2Price$,
+  ethers.ethUsdcV3Price$,
+  ethers.ethUsdcV4Price$,
+]).pipe(
+  map((updates) => {
+    let weight = 0n;
+    let weighted = 0n;
+    for (const update of updates) {
+      const w = virtualUsdc(update);
+      weight += w;
+      weighted += toRaw(update.price, USDC.decimals) * w;
+    }
+    return { price: fromRaw(weighted / weight, USDC), at: new Date().toISOString() };
+  }),
+  shareReplay({ bufferSize: 1, refCount: true }),
+);
+```
+
+A few things to weigh before shipping it:
+
+- **Coinbase needs its order book.** The service only reads Coinbase's last price and candles. Adding it means
+  polling the Advanced Trade product book and summing the bids and asks within δ of the mid.
+- **Virtual reserves are only valid inside the active range.** Past the V3/V4 `liquidityRange`, `L` changes. For a
+  large δ, walk the ticks with the same swap simulator the execution quotes use.
+- **Fees change effective depth.** V2 charges 0.3%; V3 and V4 charge 0.05% (plus V4's protocol fee). Depth at an
+  all-in cost would discount V2.
+- **Mids can be pushed within a block.** A single large swap moves a pool's mid until arbitrage pulls it back, and
+  a liquidity-weighted mid reflects that instantly. VWAP weighs the same swap by its volume, and wash trading can
+  inflate volume too. Neither replaces a manipulation-resistant oracle.
+
+The two streams complement each other: publish both, and the gap between "where ETH has been trading" and "where
+the liquidity says it is" is a signal of its own.
+
+---
+
+<IconDivider icon="fa6-solid:flask" />
+
+## Testing the Window
+
+The window and operator take time as input (`now` for the class, `clock` for the operator), so the tests drive them
+with Jest's fake timers and an RxJS `Subject`, with no network and no waiting:
+
+**rolling-vwap.spec.ts excerpt**
+
+```typescript
+describe("rollingVwap", () => {
+  let ticks: Subject<VolumeTick>;
+  let seen: RollingVwap[];
+  const T0 = Date.parse("2026-12-01T00:00:00.000Z");
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(T0);
+    ticks = new Subject<VolumeTick>();
+    seen = [];
+  });
+
+  afterEach(() => jest.useRealTimers());
+
+  const subscribe = () => ticks.pipe(rollingVwap(WINDOW_MS)).subscribe((v) => seen.push(v));
+
+  it("appends the composite VWAP to every volume tick, from any source", () => {
+    const sub = subscribe();
+    const a = tick("coinbase", 1, 2000);
+    const b = tick("uniswap-v4", 3, 2100);
+    const mint = tick("uniswap-v2", 0, 0, "Mint");
+    ticks.next(a);
+    jest.advanceTimersByTime(1000);
+    ticks.next(b);
+    ticks.next(mint);
+    sub.unsubscribe();
+
+    expect(seen.slice(1).map((v) => [v.trigger, v.tick, v.price, v.trades])).toEqual([
+      ["tick", a, price(2000), 1],
+      ["tick", b, price(2075), 2],
+      ["tick", mint, price(2075), 2], // volume 0: the VWAP is unchanged
+    ]);
+  });
+
+  it("emits as trades leave the window, even with no new tick", () => {
+    const sub = subscribe();
+    ticks.next(tick("uniswap-v2", 1, 1000));
+    jest.advanceTimersByTime(10_000);
+    ticks.next(tick("uniswap-v3", 1, 3000));
+
+    jest.advanceTimersByTime(WINDOW_MS - 10_000 - 1);
+    expect(seen).toHaveLength(3); // nothing expired yet
+    jest.advanceTimersByTime(1); // the first trade leaves
+    jest.advanceTimersByTime(10_000); // and the second
+    sub.unsubscribe();
+
+    expect(seen.slice(3).map((v) => [v.trigger, v.price, v.trades])).toEqual([
+      ["expiry", price(3000), 1],
+      ["expiry", null, 0],
+    ]);
+    expect(jest.getTimerCount()).toBe(0); // no timer leaked
+  });
+});
+```
+
+The rest of the suite covers the other layers:
+
+- **`volume-math.spec.ts`**: V2/V3/V4 token orientation, candle deltas, baselines and revisions, and ETH-weighted
+  versus USDC-weighted averages.
+- **`volume.service.spec.ts`**: each source's ticks from a fake ethers SDK and fake Coinbase candles, including
+  retries after a disconnect.
+- **`vwap.gateway.spec.ts`**: subscribe, unsubscribe, acks and errors over a real WebSocket.
+- **`local/local-mode.spec.ts`**: boots the whole `AppModule` against the local Coinbase and Ethereum stand-ins and
+  reads real events from every SSE endpoint, prices and volume alike.
+
+For e2e coverage against a real EVM, the patterns from [On-Chain Chaos
+Engineering](/on-chain-chaos-engineering-ethereum-wiremock-anvil/) and [Production WebSocket Bugs
+Untangled](/websocket-bugs-foundry-anvil-wiremock-toxiproxy/) apply directly: mine swaps on Foundry Anvil and assert
+the VWAP they produce, then drop the socket with Toxiproxy and check what the window does.
+
+---
+
+<IconDivider icon="fa6-solid:lightbulb" />
+
+## Conclusion
+
+Thanks for reading!
+
+We took four existing price feeds (a centralized exchange and three generations of Uniswap) and, without changing
+how any of them prices ETH, added a composite on top: per-venue volume streams, an exact bigint sliding window, and
+one shared rolling VWAP served over SSE and WebSockets.
+
+### Some Key Takeaways to Consider
+
+**Benefits:**
+
+- **One price, honestly weighted**: each venue counts in proportion to the ETH it actually trades, and `sources`
+  shows each venue's share and its own VWAP
+- **Auditable**: every update carries the trade that moved it, with its transaction hash or candle
+- **Exact**: bigint sums in raw units, so the window never drifts, however long it runs
+- **Cheap to serve**: one window and one upstream subscription per venue, however many clients connect
+
+**Concepts:**
+
+- **States vs. increments**: prices replay the latest value and skip duplicates; volume does neither. Pick
+  `shareReplay` or `share` accordingly
+- **`merge` for events, `combineLatest` for states**: VWAP merges trades as they happen; a liquidity-weighted
+  composite combines the latest pool states
+- **Sliding windows need running sums and a timer**: O(1) add and evict, plus an expiry so the window empties when
+  the market goes quiet
+- **Token order is data, not a constant**: USDC is `amount0` on V2/V3 and `amount1` on V4. Derive it and check it at
+  startup
+
+<Callout type="tip">
+
+**What should we build next on the VWAP feed?** Backfilling missed swaps with `eth_getLogs`, adding Coinbase order
+book depth for a full liquidity-weighted composite, or a TWAP to compare against? [Tell us in the Disqus comments
+below](#comments).
+
+</Callout>
+
+_Thanks again for reading!_
+
+---
+
+<CtaSection
+  variant="banner"
+  as="h2"
+  title="Need a Real-Time Market Data Backend?"
+  button={{ label: "Talk to Hella Labs", href: "/contact/" }}
+  link={{ label: "Explore All Service Offerings →", href: "/web3-consultant-service-offerings/" }}
+>
+  <p>
+    Whether you're aggregating prices across centralized and decentralized exchanges, streaming
+    on-chain events to a trading dashboard, or computing exact composites in real time,{" "}
+    <strong>correct math and a well-tested streaming backend</strong> make the difference.
+  </p>
+  <p>
+    We design and build Nest.js and Web3 backends, reactive market data feeds and the E2E test
+    automation that keeps them reliable when the market, or your RPC provider, gets noisy.
+  </p>
+</CtaSection>
