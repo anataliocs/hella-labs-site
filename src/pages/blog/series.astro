@@ -5,7 +5,14 @@ import Container from "@src/components/Container.astro";
 import OptimizedImage from "@src/components/OptimizedImage.astro";
 import { siteData } from "@src/data/siteData";
 import { url } from "@src/utils/path";
-import { formatDate, getAllSeries, getPosts, postPath, readingTime } from "@src/utils/posts";
+import {
+  formatDate,
+  getAllSeries,
+  getPosts,
+  postPath,
+  readingTime,
+  seriesPartCount,
+} from "@src/utils/posts";
 import {
   absoluteUrl,
   breadcrumbJsonLd,
@@ -71,7 +78,9 @@ const seriesUrl = absoluteUrl("/blog/series/");
           aria-labelledby={`${series.id}-title`}
         >
           <p class="mb-2 font-heading text-xs font-semibold tracking-wide text-primary uppercase">
-            {series.posts.length} {series.posts.length === 1 ? "part" : "parts"}
+            {series.posts.length < seriesPartCount(series.id, series.posts.length)
+              ? `${series.posts.length} of ${seriesPartCount(series.id, series.posts.length)} parts published`
+              : `${series.posts.length} ${series.posts.length === 1 ? "part" : "parts"}`}
           </p>
           <h2 id={`${series.id}-title`} class="mb-3 text-[1.75rem] max-sm:text-2xl">
             {series.name}

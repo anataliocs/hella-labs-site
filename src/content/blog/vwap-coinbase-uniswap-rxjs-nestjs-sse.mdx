@@ -20,12 +20,13 @@ Here's a question every on-chain app needs to know.
 **"What's the price of ETH right now?"**
 
 You get a different answer from every venue.
+
 - Coinbase quotes its order book mid-market price.
 - A Uniswap V2 pair quotes its reserve ratio.
 - A Uniswap V3 pool quotes the square of `sqrtPriceX96`
 - Uniswap V4 pool quotes the same thing from inside a singleton contract that holds every pool at once.
 
-*They're all right, they're all slightly different, and none of them on its own is _the_ market price.*
+_They're all right, they're all slightly different, and none of them on its own is *the* market price._
 
 How to navigate the pricing world? **volume-weighted average price (VWAP)**: average the prices trades
 actually executed at, giving each trade a weight equal to its size.
@@ -42,7 +43,7 @@ ETH/USDC prices from Coinbase and Uniswap V2, V3 and V4 as [RxJS](https://rxjs.d
 
 <Callout type="note">
 
-Part 4 of the [Real-Time On-chain Data with Nest.js](/blog/series/) series. [Part
+Part 4 of 6 in the [Real-Time On-chain Data with Nest.js](/blog/series/#real-time-onchain-data-nestjs) series. [Part
 1](/websocket-sse-graphql-nestjs-thinclient/) and [Part 2](/sse-graphql-ethereum-nestjs-thinclient/) demonstrate how to set up SDK modules, domain services and transport layers that
 underpin the foundation of this approach. [Production WebSocket Bugs Untangled](/websocket-bugs-foundry-anvil-wiremock-toxiproxy/)
 covers how the on-chain feeds were hardened against dropped sockets and RPC faults.

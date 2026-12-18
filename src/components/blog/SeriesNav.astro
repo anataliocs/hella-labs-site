@@ -4,7 +4,7 @@
 import { Icon } from "astro-icon/components";
 import { blogSeries } from "@src/data/seriesData";
 import { url } from "@src/utils/path";
-import { postPath, type Post } from "@src/utils/posts";
+import { postPath, seriesPartCount, type Post } from "@src/utils/posts";
 
 interface Props {
   post: Post;
@@ -15,6 +15,11 @@ interface Props {
 const { post, parts } = Astro.props;
 const series = post.data.series;
 const name = series && blogSeries[series.id].name;
+const total = series ? seriesPartCount(series.id, parts.length) : 0;
+// Planned parts not yet published, listed after the published ones
+const upcoming = Array.from({ length: total }, (_, i) => i + 1).filter(
+  (n) => !parts.some((p) => p.data.series?.part === n),
+);
 ---
 
 {series && parts.length > 1 && (
@@ -24,7 +29,7 @@ const name = series && blogSeries[series.id].name;
   >
     <p class="mb-1 flex items-center gap-2 font-heading text-xs font-semibold tracking-wide text-primary uppercase">
       <Icon name="fa6-solid:list" aria-hidden="true" />
-      Series · Part {series.part} of {parts.length}
+      Series · Part {series.part} of {total}
     </p>
     <p class="mb-4 font-heading text-lg font-semibold">
       <a
@@ -62,6 +67,19 @@ const name = series && blogSeries[series.id].name;
           </li>
         );
       })}
+      {upcoming.map((n) => (
+        <li class="flex gap-3 text-fg-muted">
+          <span
+            class="flex size-6 shrink-0 items-center justify-center rounded-full border border-dashed border-line font-heading text-xs font-semibold"
+            aria-hidden="true"
+          >
+            {n}
+          </span>
+          <span>
+            <span class="sr-only">Part {n}: </span>Coming soon
+          </span>
+        </li>
+      ))}
     </ol>
   </nav>
 )}

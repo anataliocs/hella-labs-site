@@ -8,6 +8,7 @@ import {
   getFeaturedPosts,
   getRelatedPosts,
   getSeriesPosts,
+  seriesPartCount,
   getTags,
   groupByYearAndMonth,
   postPath,
@@ -108,6 +109,11 @@ describe("post lists", () => {
         [realTime, ["p1", "p2"]],
       ]);
       expect(all[1].name).toBe(blogSeries[realTime].name);
+    });
+
+    it("counts a series' planned parts, or its published ones once they outnumber them", () => {
+      expect(seriesPartCount(realTime, 4)).toBe(blogSeries[realTime].plannedParts);
+      expect(seriesPartCount(realTime, 7)).toBe(7);
     });
   });
 

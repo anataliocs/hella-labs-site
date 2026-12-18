@@ -4,6 +4,8 @@
 export interface BlogSeries {
   name: string;
   description: string;
+  // Parts planned in all, published or not: the M of "Part N of M" (defaults to the parts published)
+  plannedParts?: number;
 }
 
 export const blogSeries = {
@@ -11,6 +13,7 @@ export const blogSeries = {
     name: "Real-Time On-chain Data with Nest.js",
     description:
       "Wrap a blockchain SDK in reusable Nest.js modules once, then serve live on-chain data over WebSockets, Server-Sent Events and GraphQL to ultra-thin clients with RxJS.",
+    plannedParts: 6,
   },
 } as const satisfies Record<string, BlogSeries>;
 

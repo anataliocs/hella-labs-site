@@ -88,6 +88,12 @@ export function getSeriesPosts(post: Post, posts: Post[]): Post[] {
   return posts.filter((p) => p.data.series?.id === id).sort(byPart);
 }
 
+// How many parts series `id` has in all: its planned parts, or more if more are published
+export function seriesPartCount(id: SeriesId, published: number): number {
+  const planned: number | undefined = (blogSeries[id] as BlogSeries).plannedParts;
+  return Math.max(planned ?? 0, published);
+}
+
 // Every series with at least one post, the one updated most recently first. `posts` must be
 // newest first (getPosts()), so the first post seen for a series is its latest part.
 export function getAllSeries(posts: Post[]): Series[] {
