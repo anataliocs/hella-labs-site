@@ -7,7 +7,7 @@ export interface SocialLink {
   icon: string;
 }
 
-const profiles: SocialLink[] = [
+export const profileLinks: SocialLink[] = [
   { name: "X (Twitter)", href: "https://x.com/Hella_Web3", icon: "fa6-brands:x-twitter" },
   { name: "GitHub", href: "https://github.com/hella-labs", icon: "fa6-brands:github" },
   {
@@ -27,9 +27,9 @@ const blogPlatforms: SocialLink[] = [
 
 const rss: SocialLink = { name: "RSS feed", href: "/feed.xml", icon: "fa6-solid:rss" };
 
-export const socialLinks: SocialLink[] = [...profiles, rss];
+export const socialLinks: SocialLink[] = [...profileLinks, rss];
 
-export const footerSocialLinks: SocialLink[] = [...profiles, ...blogPlatforms, rss];
+export const footerSocialLinks: SocialLink[] = [...profileLinks, ...blogPlatforms, rss];
 
 export const telegramLink: SocialLink = {
   name: "Telegram",

@@ -21,7 +21,7 @@ const {
   github,
   npm,
   docs,
-  githubPackage,
+  ethereumOrg,
   goPackage,
   insights,
 } = project.data;
@@ -74,9 +74,9 @@ const externalLink = "inline-flex items-center gap-1.5 border-0! font-semibold h
         <Icon name="fa6-brands:npm" aria-hidden="true" /> NPM
       </a>
     )}
-    {githubPackage && (
-      <a href={githubPackage} target="_blank" rel="noopener" class={externalLink}>
-        <Icon name="fa6-solid:box-open" aria-hidden="true" /> GitHub Packages
+    {ethereumOrg && (
+      <a href={ethereumOrg} target="_blank" rel="noopener" class={externalLink}>
+        <Icon name="fa6-brands:ethereum" aria-hidden="true" /> ethereum.org
       </a>
     )}
     {goPackage && (

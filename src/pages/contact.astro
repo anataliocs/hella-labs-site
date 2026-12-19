@@ -7,7 +7,7 @@ import SocialLinks from "@src/components/SocialLinks.astro";
 import ContactForm from "@src/components/contact/ContactForm.astro";
 import contactImage from "@src/assets/images/thinking-girl.jpg";
 import sentImage from "@src/assets/images/thinking-girl-after-send.jpg";
-import { socialLinks, telegramLink } from "@src/data/socialData";
+import { profileLinks, telegramLink } from "@src/data/socialData";
 import { url } from "@src/utils/path";
 import { breadcrumbJsonLd, organizationRef, webPageJsonLd, withBrand } from "@src/utils/seo";
 
@@ -113,7 +113,7 @@ const titleWords = title
 
         <div class="mt-8 border-t border-line pt-8">
           <h2 class="mb-4 text-lg font-semibold">Connect with us</h2>
-          <SocialLinks links={[telegramLink, ...socialLinks]} variant="tile" />
+          <SocialLinks links={[telegramLink, ...profileLinks]} variant="tile" />
         </div>
       </div>
     </div>

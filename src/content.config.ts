@@ -83,9 +83,10 @@ const projects = defineCollection({
       github: z.url(),
       // npm package page; omit for projects not published to npm (e.g. Go binaries)
       npm: z.url().optional(),
-      // Documentation site, and the GitHub Packages mirror of the npm package (listing card links)
+      // Documentation site (listing card link)
       docs: z.url().optional(),
-      githubPackage: z.url().optional(),
+      // ethereum.org developer tools listing (listing card link)
+      ethereumOrg: z.url().optional(),
       // pkg.go.dev page, for Go modules
       goPackage: z.url().optional(),
       // Open Source Insights (deps.dev) page: dependencies, advisories, OpenSSF Scorecard
