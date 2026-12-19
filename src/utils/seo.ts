@@ -393,6 +393,7 @@ function imageObject(
     copyrightHolder: organizationRef,
     copyrightYear: year,
     copyrightNotice: `© ${year} ${siteData.legalName}`,
+    license: siteData.imageLicense,
     acquireLicensePage: absoluteUrl("/contact/"),
   };
 }

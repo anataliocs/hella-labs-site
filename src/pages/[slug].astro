@@ -43,6 +43,7 @@ const { post, posts } = Astro.props;
 const { Content } = await render(post);
 const {
   title,
+  seoTitle,
   description,
   image,
   imageAlt,
@@ -88,7 +89,7 @@ const jsonLd = [
 ---
 
 <MainLayout
-  title={withBrand(title)}
+  title={withBrand(seoTitle ?? title)}
   description={description}
   image={image}
   imageAlt={imageAlt}

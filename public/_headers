@@ -1,0 +1,17 @@
+# Cloudflare Workers Static Assets response headers (copied to dist/ as-is). Applies to the static
+# site only; /api/* responses come from the Worker script and set their own headers.
+#
+# The CSP ships as Report-Only: browsers log violations to the console without blocking anything.
+# Once a few weeks pass with no violations, rename the header to Content-Security-Policy.
+# - script-src needs 'unsafe-inline' (inline JSON-LD and theme scripts) and 'unsafe-eval' (Alpine.js
+#   evaluates x-data/x-on expressions with new Function()).
+# - Disqus (comments, loaded on demand) and Cloudflare Web Analytics are the only third-party
+#   scripts. Embeds: YouTube (nocookie) and CodePen. Images come from several badge/CDN hosts.
+# - frame-ancestors is ignored in Report-Only, so X-Frame-Options blocks framing in the meantime.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com https://*.disqus.com https://*.disquscdn.com; style-src 'self' 'unsafe-inline' https://*.disquscdn.com; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://*.disqus.com; frame-src https://www.youtube-nocookie.com https://codepen.io https://disqus.com https://*.disqus.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests

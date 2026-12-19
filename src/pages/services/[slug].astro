@@ -22,12 +22,12 @@ export async function getStaticPaths() {
 
 const { service } = Astro.props;
 const { Content } = await render(service);
-const { title, description, image, imageAlt, cta, type, techStack } = service.data;
+const { title, seoTitle, description, image, imageAlt, cta, type, techStack } = service.data;
 const path = `/services/${service.id}/`;
 ---
 
 <MainLayout
-  title={withBrand(title)}
+  title={withBrand(seoTitle ?? title)}
   description={description}
   image={image}
   imageAlt={imageAlt}

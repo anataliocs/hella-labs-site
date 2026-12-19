@@ -15,6 +15,7 @@ import {
   postsWithTag,
   readingTime,
   tagPath,
+  upcomingPartLabel,
   type Post,
 } from "@src/utils/posts";
 
@@ -114,6 +115,11 @@ describe("post lists", () => {
     it("counts a series' planned parts, or its published ones once they outnumber them", () => {
       expect(seriesPartCount(realTime, 4)).toBe(blogSeries[realTime].plannedParts);
       expect(seriesPartCount(realTime, 7)).toBe(7);
+    });
+
+    it("labels an upcoming part with its target month, or 'Coming soon' without one", () => {
+      expect(upcomingPartLabel(realTime, 5)).toBe(`Coming ${blogSeries[realTime].upcoming[5]}`);
+      expect(upcomingPartLabel(realTime, 99)).toBe("Coming soon");
     });
   });
 

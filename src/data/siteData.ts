@@ -10,6 +10,9 @@ export const siteData = {
   // Full title, used for the homepage and the footer
   title: "Hella Labs Fintech and Blockchain Fractional Engineering",
   legalName: "Hella Consulting",
+  // Licence for the site's own images (photos, diagrams, article covers), the ImageObject
+  // `license`. Separate from the open-source code, which is MIT.
+  imageLicense: "https://creativecommons.org/licenses/by-nc/4.0/",
   description:
     "Hella Labs: Fintech + Blockchain native fractional engineering, DevRel, digital marketing and strategy. US expertise multiplied by the cost effectiveness of offshore resources.",
   keywords: [

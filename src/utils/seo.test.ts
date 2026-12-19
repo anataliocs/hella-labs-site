@@ -137,13 +137,13 @@ describe("JSON-LD builders", () => {
       id: "abc",
       title: "T",
       description: "D",
-      uploadDate: "2026-11-24",
+      uploadDate: "2026-11-24T00:00:00+00:00",
       duration: "PT3M4S",
     });
     expect(ld).toMatchObject({
       "@type": "VideoObject",
       name: "T",
-      uploadDate: "2026-11-24",
+      uploadDate: "2026-11-24T00:00:00+00:00",
       duration: "PT3M4S",
       thumbnailUrl: ["https://i.ytimg.com/vi/abc/hqdefault.jpg"],
       embedUrl: "https://www.youtube-nocookie.com/embed/abc",
@@ -199,6 +199,7 @@ describe("JSON-LD builders", () => {
         representativeOfPage: true,
         creditText: "Hella Labs",
         copyrightNotice: "© 2025 Hella Consulting",
+        license: "https://creativecommons.org/licenses/by-nc/4.0/",
         acquireLicensePage: `${site}/contact/`,
       },
       author: { "@type": "Person", image: { "@type": "ImageObject" } },

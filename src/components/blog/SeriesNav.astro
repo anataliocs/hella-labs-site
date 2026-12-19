@@ -4,7 +4,7 @@
 import { Icon } from "astro-icon/components";
 import { blogSeries } from "@src/data/seriesData";
 import { url } from "@src/utils/path";
-import { postPath, seriesPartCount, type Post } from "@src/utils/posts";
+import { postPath, seriesPartCount, upcomingPartLabel, type Post } from "@src/utils/posts";
 
 interface Props {
   post: Post;
@@ -76,7 +76,8 @@ const upcoming = Array.from({ length: total }, (_, i) => i + 1).filter(
             {n}
           </span>
           <span>
-            <span class="sr-only">Part {n}: </span>Coming soon
+            <span class="sr-only">Part {n}: </span>
+            {series && upcomingPartLabel(series.id, n)}
           </span>
         </li>
       ))}

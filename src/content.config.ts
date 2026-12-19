@@ -20,6 +20,9 @@ const blog = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      // Shorter title for the <title> tag and share cards, " | Hella Labs" appended (keep it
+      // ≤ 52 chars so the whole tag fits search results). Defaults to `title`; the H1 always uses `title`.
+      seoTitle: z.string().max(52).optional(),
       description: z.string(),
       date: z.coerce.date(),
       // Last significant revision; drives sitemap <lastmod>, dateModified and
@@ -49,6 +52,9 @@ const services = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      // Shorter title for the <title> tag and share cards, " | Hella Labs" appended (keep it
+      // ≤ 52 chars so the whole tag fits search results). Defaults to `title`; the H1 always uses `title`.
+      seoTitle: z.string().max(52).optional(),
       // Shorter title for the services index card (defaults to `title`)
       cardTitle: z.string().optional(),
       description: z.string(),

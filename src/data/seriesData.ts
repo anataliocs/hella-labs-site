@@ -6,6 +6,9 @@ export interface BlogSeries {
   description: string;
   // Parts planned in all, published or not: the M of "Part N of M" (defaults to the parts published)
   plannedParts?: number;
+  // Target month for planned parts not yet published, by part number ("January 2027"), shown as
+  // "Coming January 2027" in the series box. Parts without one read "Coming soon".
+  upcoming?: Partial<Record<number, string>>;
 }
 
 export const blogSeries = {
@@ -14,6 +17,7 @@ export const blogSeries = {
     description:
       "Wrap a blockchain SDK in reusable Nest.js modules once, then serve live on-chain data over WebSockets, Server-Sent Events and GraphQL to ultra-thin clients with RxJS.",
     plannedParts: 6,
+    upcoming: { 5: "January 2027", 6: "February 2027" },
   },
 } as const satisfies Record<string, BlogSeries>;
 

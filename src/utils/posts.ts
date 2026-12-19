@@ -94,6 +94,13 @@ export function seriesPartCount(id: SeriesId, published: number): number {
   return Math.max(planned ?? 0, published);
 }
 
+// Label for a planned part not yet published: "Coming <month>" when the series gives a target
+// month for it, otherwise "Coming soon"
+export function upcomingPartLabel(id: SeriesId, part: number): string {
+  const month = (blogSeries[id] as BlogSeries).upcoming?.[part];
+  return month ? `Coming ${month}` : "Coming soon";
+}
+
 // Every series with at least one post, the one updated most recently first. `posts` must be
 // newest first (getPosts()), so the first post seen for a series is its latest part.
 export function getAllSeries(posts: Post[]): Series[] {
