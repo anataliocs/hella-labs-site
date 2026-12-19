@@ -1,0 +1,125 @@
+---
+title: Ether (ETH)
+description: What is ether (ETH), why does it matter, and why not just use dollars in a bank or app? Explained in plain English for a five-year-old, a teenager, a tech-savvy adult and a CS grad.
+lastUpdated: 2026-12-19
+sidebar:
+  order: 2
+---
+
+import ExplainTier from "@src/components/learn/ExplainTier.astro";
+import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+<ExplainTier tier="kid">
+
+## Explain like I'm 5
+
+<ExplainPoint kind="what">
+  Ether is the name of the special tokens we use to play our fun games, and they can be cut up into smaller tokens.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Every time you write in the notebook, you give a tiny token to the kids who keep it safe, so they keep
+  playing fair and don't let others scribbles junk all over it or cheat.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just use the teacher's gold stars?">
+  The teacher can make as many as she wants, take yours away whenever she likes, and only lets you
+  spend them on her stuff.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="teen">
+
+## Explain like I'm 14
+
+<ExplainPoint kind="what">
+  Ether (ETH) is Ethereum's own money: you use it to pay for anything you do on the network, and you
+  can send it to anyone, anywhere in the world.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  It's yours alone: nobody can freeze it, block a payment or tell you who you're allowed to send it
+  to, and it works the same at 3 a.m. on a Sunday.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just use money in a payment app?">
+  The app can hold your payment, charge you fees, block whole countries and shut your account, and
+  your money is stuck there until they say otherwise.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="adult">
+
+## Explain like I'm a tech-savvy adult
+
+<ExplainPoint kind="what">
+  Ether (ETH) is Ethereum's native currency: it pays the small fee behind every transaction and app,
+  and it's what the network's operators lock up as a deposit to keep everyone honest.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  You can hold and send value anywhere, around the clock, without asking a bank's permission, and
+  its supply follows public rules no company or government can quietly change.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just use dollars in a bank?">
+  Money in a bank is really an IOU: they can freeze it, hold transfers for days and decide who you
+  can pay, and the supply can be expanded whenever someone else decides to.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="grad">
+
+## Explain like I'm a CS grad
+
+<ExplainPoint kind="what">
+  ETH is the protocol's native asset: the unit gas is priced in to meter every EVM computation and
+  storage write, and the collateral validators stake to take part in proof-of-stake consensus.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Pricing every operation in a scarce asset makes spam and infinite loops economically infeasible,
+  and stake that gets slashed for equivocation makes honest validation the profit-maximizing
+  strategy, with no trusted party required.
+</ExplainPoint>
+
+<ExplainPoint
+  kind="alternative"
+  label="Why don't we just make transactions free, or pay fees in a stablecoin?"
+>
+  Free execution invites unbounded denial-of-service, and fees in an issuer-controlled token would
+  hand that issuer the power to freeze accounts and halt the network: the single point of failure
+  Ethereum exists to remove.
+</ExplainPoint>
+
+</ExplainTier>
+
+## Dive deeper
+
+<CardGrid>
+  <LinkCard
+    title="What is ether (ETH)? (ethereum.org)"
+    description="The official guide to ETH: what it is, what it's for and how to get it."
+    href="https://ethereum.org/eth/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="Intro to ether (ethereum.org docs)"
+    description="How ETH works under the hood: denominations, transfers, minting and burning."
+    href="https://ethereum.org/developers/docs/intro-to-ether/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="Gas and fees (ethereum.org docs)"
+    description="How ETH pays for computation, and why every transaction has a fee."
+    href="https://ethereum.org/developers/docs/gas/"
+    target="_blank"
+    rel="noopener"
+  />
+</CardGrid>
