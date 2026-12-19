@@ -83,6 +83,11 @@ describe("createLastmodResolver", () => {
     }
   });
 
+  it("dates Learn pages (Starlight docs) from their `lastUpdated` frontmatter", () => {
+    expect(lastmod(`${site}/learn/`)).toBeInstanceOf(Date);
+    expect(lastmod(`${site}/learn/basics/ethereum/`)).toBeInstanceOf(Date);
+  });
+
   it("omits lastmod for a URL with no content date", () => {
     expect(lastmod(`${site}/services/no-such-service/`)).toBeUndefined();
     expect(lastmod(`${site}/no/such/page/`)).toBeUndefined();

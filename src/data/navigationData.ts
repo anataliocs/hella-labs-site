@@ -74,6 +74,15 @@ export const mainNav: NavItem[] = [
     ],
   },
   {
+    title: "Learn",
+    href: "/learn/",
+    icon: "fa6-solid:graduation-cap",
+    children: [
+      { title: "Overview", href: "/learn/", exact: true, icon: "fa6-solid:lightbulb" },
+      { title: "Basics", href: "/learn/basics/ethereum/", icon: "fa6-brands:ethereum" },
+    ],
+  },
+  {
     title: "Blog",
     href: "/blog/",
     icon: "fa6-solid:pen-nib",
@@ -85,7 +94,6 @@ export const mainNav: NavItem[] = [
       { title: "Series", href: "/blog/series/", icon: "fa6-solid:book-open" },
     ],
   },
-  { title: "Videos", href: "/videos/", icon: "fa6-brands:youtube" },
   {
     title: "About",
     href: "/team/",

@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig, fontProviders } from "astro/config";
 import mdx from "@astrojs/mdx";
+import starlight from "@astrojs/starlight";
 import mermaid from "astro-mermaid";
 import { readFileSync } from "node:fs";
 import { satteri } from "@astrojs/markdown-satteri";
@@ -88,6 +89,7 @@ export default defineConfig({
           "file-contract",
           "desktop",
           "flask",
+          "gamepad",
           "gauge-high",
           "gears",
           "globe",
@@ -97,6 +99,7 @@ export default defineConfig({
           "hand-holding-dollar",
           "handshake",
           "heart",
+          "house",
           "id-badge",
           "laptop-code",
           "lightbulb",
@@ -121,6 +124,7 @@ export default defineConfig({
           "rocket",
           "rotate",
           "rss",
+          "shapes",
           "shield-halved",
           "sun",
           "terminal",
@@ -196,6 +200,37 @@ export default defineConfig({
       },
       // The loader script ships on every page: keep its console logging out of production
       enableLog: false,
+    }),
+    // Learn section (/learn/…) from the `docs` collection, with Starlight's own layout and sidebar.
+    // Expressive Code is off so blog code blocks keep the site's Shiki styling, and the site's own
+    // 404 page is kept. Must come before mdx().
+    starlight({
+      title: "Hella Labs Learn",
+      description:
+        "Ethereum and Web3 concepts explained at four levels, from a five-year-old to a CS grad.",
+      logo: {
+        light: "./src/assets/images/brand/hella-logo-4.jpg",
+        dark: "./src/assets/images/brand/hella-logo-3.jpg",
+        alt: "Hella Labs",
+      },
+      favicon: "/favicon-32x32.png",
+      titleDelimiter: "|",
+      disable404Route: true,
+      expressiveCode: false,
+      customCss: ["./src/styles/starlight.css"],
+      components: {
+        Head: "./src/components/starlight/Head.astro",
+        SocialIcons: "./src/components/starlight/SocialIcons.astro",
+      },
+      social: [
+        { icon: "github", label: "GitHub", href: "https://github.com/hella-labs" },
+        { icon: "youtube", label: "YouTube", href: "https://www.youtube.com/@hella-labs" },
+      ],
+      sidebar: [
+        { label: "Overview", link: "/learn/" },
+        { label: "Basics", items: [{ autogenerate: { directory: "learn/basics" } }] },
+        { label: "Videos", link: "/videos/" },
+      ],
     }),
     mdx(),
     // Writes sitemap-index.xml + sitemap-0.xml at build. The 404 page is excluded.

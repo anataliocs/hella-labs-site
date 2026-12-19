@@ -1,0 +1,73 @@
+---
+// One part of an "Explain like I'm…" card (ExplainTier): a labelled icon row plus its Markdown
+// text. Colors come from the enclosing tier's --tier-from/--tier-to.
+import { Icon } from "astro-icon/components";
+import { learnPoints, type LearnPointId } from "@src/data/learnTierData";
+
+interface Props {
+  kind: LearnPointId;
+  // Overrides the default label, e.g. "Why don't we just let the teacher keep it?"
+  label?: string;
+}
+
+const { kind, label } = Astro.props;
+const point = learnPoints[kind];
+---
+
+<div class:list={["point", kind]}>
+  <p class="label">
+    <span class="icon" aria-hidden="true">
+      <Icon name={point.icon} />
+    </span>
+    {label ?? point.label}
+  </p>
+  <div class="text">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .point {
+    margin-top: 1rem;
+  }
+
+  .label {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 0;
+    color: var(--sl-color-white);
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+  }
+
+  .icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 0.45rem;
+    background: color-mix(in srgb, var(--tier-from) 18%, transparent);
+    color: var(--tier-from);
+    font-size: 0.85rem;
+  }
+
+  .text,
+  .text :global(p) {
+    margin: 0.35rem 0 0;
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-base);
+    line-height: 1.65;
+  }
+
+  .text {
+    padding-left: 2.1rem;
+  }
+
+  /* The centralized alternative: set apart as the "watch out" beat */
+  .alternative {
+    padding-top: 1rem;
+    border-top: 1px dashed color-mix(in srgb, var(--tier-to) 40%, var(--sl-color-hairline));
+  }
+</style>

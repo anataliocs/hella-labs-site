@@ -1,0 +1,150 @@
+---
+// One "Explain like I'm…" card on a Learn page. Wraps the tier's Markdown heading and its
+// ExplainPoint parts (the slot), so the heading still feeds Starlight's table of contents and
+// anchor links. Learn pages render in Starlight without the site's Tailwind build, hence the
+// scoped styles.
+import { Icon } from "astro-icon/components";
+import { learnTierIds, learnTiers, type LearnTierId } from "@src/data/learnTierData";
+
+interface Props {
+  tier: LearnTierId;
+}
+
+const { tier } = Astro.props;
+const { label, icon, from, to } = learnTiers[tier];
+const level = learnTierIds.indexOf(tier) + 1;
+const total = learnTierIds.length;
+---
+
+<section class="tier" style={`--tier-from: ${from}; --tier-to: ${to};`}>
+  <div class="badge" aria-hidden="true">
+    <Icon name={icon} />
+  </div>
+  <div class="body">
+    <p class="meta">
+      <span class="pill">{label}</span>
+      <span class="meter" role="img" aria-label={`Depth: level ${level} of ${total}`}>
+        {learnTierIds.map((_, i) => (
+          <span class:list={["pip", i < level && "on"]} />
+        ))}
+      </span>
+    </p>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .tier {
+    position: relative;
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+    margin-block: 1.5rem;
+    padding: 1.5rem 1.5rem 1.5rem 1.75rem;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--tier-to) 35%, var(--sl-color-hairline));
+    border-radius: 1rem;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--tier-from) 12%, transparent),
+      color-mix(in srgb, var(--tier-to) 6%, transparent) 60%
+    );
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  /* Gradient accent edge */
+  .tier::before {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0.3rem;
+    background: linear-gradient(180deg, var(--tier-from), var(--tier-to));
+    content: "";
+  }
+
+  .tier:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px -12px color-mix(in srgb, var(--tier-to) 60%, transparent);
+  }
+
+  .badge {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 0.9rem;
+    background: linear-gradient(135deg, var(--tier-from), var(--tier-to));
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.15) inset,
+      0 6px 18px -4px color-mix(in srgb, var(--tier-from) 70%, transparent);
+    color: #fff;
+    font-size: 1.6rem;
+  }
+
+  .body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .meta {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    margin: 0;
+  }
+
+  .pill {
+    padding: 0.15rem 0.65rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--tier-from), var(--tier-to));
+    color: #fff;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .meter {
+    display: inline-flex;
+    gap: 0.25rem;
+  }
+
+  .pip {
+    width: 1.1rem;
+    height: 0.35rem;
+    border-radius: 999px;
+    background: var(--sl-color-gray-5);
+  }
+
+  .pip.on {
+    background: linear-gradient(90deg, var(--tier-from), var(--tier-to));
+  }
+
+  /* The tier's Markdown heading and sentence */
+  .body :global(.sl-heading-wrapper),
+  .body :global(h2) {
+    margin-top: 0.6rem !important;
+  }
+
+  .body :global(h2) {
+    font-size: var(--sl-text-h3);
+  }
+
+  @media (max-width: 30rem) {
+    .tier {
+      flex-direction: column;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tier {
+      transition: none;
+    }
+
+    .tier:hover {
+      transform: none;
+    }
+  }
+</style>

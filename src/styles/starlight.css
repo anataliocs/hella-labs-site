@@ -1,0 +1,25 @@
+/* Brand theme for the Starlight-powered Learn section (/learn/). Starlight keeps its own layout
+   and light/dark switch (data-theme on <html>); this maps the Hella palette (style.css) and fonts
+   onto its tokens. This file is unlayered, so it beats Starlight's layered theme rules: scope each
+   palette to its own data-theme or it leaks into the other theme. */
+:root {
+  --sl-font: var(--font-poppins), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --sl-font-mono: var(--font-roboto-mono), "Courier New", "Lucida Console", Monaco, monospace;
+}
+
+/* Dark (default): neon magenta on the site's navy surfaces */
+:root[data-theme="dark"] {
+  --sl-color-accent-low: #3a0f2a;
+  --sl-color-accent: #d60067;
+  --sl-color-accent-high: #ff9fcd;
+  --sl-color-black: #0f172a;
+  --sl-color-gray-6: #1a2334;
+  --sl-color-gray-5: #2d3b4e;
+}
+
+/* Light: the primary purple */
+:root[data-theme="light"] {
+  --sl-color-accent-low: #f3d6fd;
+  --sl-color-accent: #ae00ee;
+  --sl-color-accent-high: #5c007f;
+}

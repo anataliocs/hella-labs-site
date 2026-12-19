@@ -1,0 +1,10 @@
+---
+// Starlight <head> override: Starlight's default tags plus the site's brand fonts (Astro Fonts API),
+// so the Learn section uses the same typefaces as the rest of the site
+import Default from "@astrojs/starlight/components/Head.astro";
+import { Font } from "astro:assets";
+---
+
+<Default />
+<Font cssVariable="--font-poppins" preload={[{ weight: "500" }, { weight: "700" }]} />
+<Font cssVariable="--font-roboto-mono" />

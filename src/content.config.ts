@@ -1,5 +1,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
+import { docsLoader } from "@astrojs/starlight/loaders";
+import { docsSchema } from "@astrojs/starlight/schema";
 import { z } from "astro/zod";
 import { seriesIds } from "@src/data/seriesData";
 import { techKeys } from "@src/data/techStackData";
@@ -163,4 +165,8 @@ const reports = defineCollection({
   }),
 });
 
-export const collections = { blog, services, projects, pages, reports };
+// Learn section (/learn/…), rendered by Starlight with its own layout. Entries live under
+// src/content/docs/learn/ so their URLs sit under /learn/; `lastUpdated` drives the sitemap <lastmod>.
+const docs = defineCollection({ loader: docsLoader(), schema: docsSchema() });
+
+export const collections = { blog, services, projects, pages, reports, docs };

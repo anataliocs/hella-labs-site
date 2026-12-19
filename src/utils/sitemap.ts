@@ -8,6 +8,7 @@
 // - /blog/series/: newest post that belongs to a series
 // - Services, projects, team, careers: the entry's frontmatter `updated`
 // - Listings (/web3-consultant-service-offerings/, /open-source/): newest entry they list
+// - Learn pages (/learn/…, Starlight docs): the entry's frontmatter `lastUpdated`
 // - /videos/: newest video `uploadDate`; /lighthouse-reports/: newest report `fetchTime`
 // - Pages whose content lives in their .astro file: src/data/pageUpdatedData.ts
 // A URL with no content date gets no <lastmod> rather than a misleading one.
@@ -22,6 +23,7 @@ const servicesDir = "src/content/services";
 const projectsDir = "src/content/projects";
 const pagesDir = "src/content/pages";
 const reportsDir = "src/assets/reports";
+const docsDir = "src/content/docs";
 const feedRoutes = ["", "blog", "page"];
 
 interface PostMeta {
@@ -88,6 +90,19 @@ function readUpdated(dir: string): Map<string, Date | undefined> {
   );
 }
 
+// Starlight docs (nested folders, served at their path): `lastUpdated`, keyed by route path
+function readDocs(): [string, Date | undefined][] {
+  if (!existsSync(docsDir)) return [];
+  return readdirSync(docsDir, { recursive: true, encoding: "utf8" })
+    .filter((file) => /\.mdx?$/.test(file))
+    .map((file) => {
+      const route = file.replace(/\.mdx?$/, "").replace(/(^|\/)index$/, "");
+      const frontmatter =
+        /^---\n([\s\S]*?)\n---/.exec(readFileSync(join(docsDir, file), "utf8"))?.[1] ?? "";
+      return [route ? `/${route}/` : "/", parseDate(frontmatter, "lastUpdated")];
+    });
+}
+
 // fetchTime of every saved Lighthouse JSON report
 function readReportDates(): (Date | undefined)[] {
   if (!existsSync(reportsDir)) return [];
@@ -121,6 +136,7 @@ export function createLastmodResolver(base = "/"): (url: string) => Date | undef
     ["/open-source/", newest([pages.get("open-source"), ...projects.values()])],
     ["/videos/", newest(videos.map((v) => toDate(v.uploadDate)))],
     ["/lighthouse-reports/", newest(readReportDates())],
+    ...readDocs(),
     ...Object.entries(pageUpdated).map(([path, date]) => [path, toDate(date)] as const),
   ]);
 

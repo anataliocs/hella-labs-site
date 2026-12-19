@@ -1,0 +1,53 @@
+---
+// Starlight SocialIcons override: an explicit "Home" button back to the main site ahead of the
+// social links. This slot renders in the desktop header and the mobile menu footer, so the way
+// home is visible at every screen size (the logo also links home, but doesn't say so).
+import Default from "@astrojs/starlight/components/SocialIcons.astro";
+import { Icon } from "astro-icon/components";
+import { url } from "@src/utils/path";
+---
+
+<a href={url("/")} class="home">
+  <Icon name="fa6-solid:house" aria-hidden="true" />
+  Home
+</a>
+<Default />
+
+<style>
+  /* Brand neon pink → purple; white text on it meets WCAG AA (see tagColorsData.ts) */
+  .home {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #d60067, #8311c0);
+    box-shadow: 0 4px 14px -6px rgb(214 0 103 / 0.7);
+    color: #fff;
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .home:hover,
+  .home:focus-visible {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px -6px rgb(214 0 103 / 0.9);
+    color: #fff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home {
+      transition: none;
+    }
+
+    .home:hover,
+    .home:focus-visible {
+      transform: none;
+    }
+  }
+</style>

@@ -1,0 +1,121 @@
+---
+title: Ethereum
+description: What is Ethereum, why does it matter, and why not just trust a bank or big company? Explained in plain English for a five-year-old, a teenager, a tech-savvy adult and a CS grad.
+lastUpdated: 2026-12-19
+---
+
+import ExplainTier from "@src/components/learn/ExplainTier.astro";
+import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+<ExplainTier tier="kid">
+
+## Explain like I'm 5
+
+<ExplainPoint kind="what">
+  Ethereum is a notebook everyone shares to keep track of scores and who's borrowing which toy.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  It keeps the bullies from cheating, erasing or changing the scores and toys, so we can play and
+  have fun without needing the teacher to police the bullies.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just let the teacher keep it?">
+  If the teacher has it, she only lets you play her one boring game, she's so slow, and when she's
+  gone we can't play at all… and she has secret favorites.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="teen">
+
+## Explain like I'm 14
+
+<ExplainPoint kind="what">
+  Ethereum is one giant record of who owns what, kept by thousands of computers around the world
+  instead of one company.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Nobody can freeze your money, delete your stuff or change the rules on you, so what's yours
+  actually stays yours.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just use a bank or an app?">
+  They can lock your account, charge you fees, block you for your age or where you live, and when
+  their servers crash or the company shuts down, your stuff goes with it.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="adult">
+
+## Explain like I'm a tech-savvy adult
+
+<ExplainPoint kind="what">
+  Ethereum is a shared, public system for money and agreements that runs on thousands of independent
+  computers instead of one company's servers.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  You hold your own money and agreements, and the rules run exactly as written: no one can freeze,
+  censor or quietly rewrite them.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just trust the big platforms?">
+  They set the rules, take a cut, can shut you out overnight and leak your data, and when one
+  collapses, your money can vanish with it.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="grad">
+
+## Explain like I'm a CS grad
+
+<ExplainPoint kind="what">
+  Ethereum is a replicated state machine: thousands of independent nodes execute the same
+  deterministic transactions and reach consensus on one append-only history, with programs (smart
+  contracts) running as part of that shared state.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Every state change is cryptographically signed and independently re-executable, so correctness
+  doesn't depend on trusting any operator, and the network keeps finalizing blocks as long as a
+  two-thirds supermajority of validators stays honest.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just use a regular database?">
+  A database is a trusted single point of failure: whoever holds root can rewrite history, censor
+  writes or roll back state, users can't verify any of it, and one compromised key, outage or court
+  order takes everyone down at once.
+</ExplainPoint>
+
+</ExplainTier>
+
+## Dive deeper
+
+<CardGrid>
+  <LinkCard
+    title="What is Ethereum? (ethereum.org)"
+    description="The official introduction from the Ethereum community."
+    href="https://ethereum.org/what-is-ethereum/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="What is Ethereum? (Coinbase Learn)"
+    description="A beginner-friendly explainer on ETH, smart contracts and how people use them."
+    href="https://www.coinbase.com/learn/crypto-basics/what-is-ethereum"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="Ethereum knowledge base (Consensys)"
+    description="Deeper guides on how Ethereum works, from the team behind MetaMask."
+    href="https://consensys.com/knowledge-base/ethereum"
+    target="_blank"
+    rel="noopener"
+  />
+</CardGrid>
