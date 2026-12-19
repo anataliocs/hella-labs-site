@@ -1,7 +1,7 @@
 // SEO helpers: absolute URLs, title/description builders and JSON-LD.
 import { siteData } from "@src/data/siteData";
 import { footerSocialLinks, telegramLink } from "@src/data/socialData";
-import { teamMembers, type TeamMember, type TeamOrganization } from "@src/data/teamData";
+import type { TeamMember, TeamOrganization } from "@src/data/teamData";
 import { techStack, type TechKey } from "@src/data/techStackData";
 import { url } from "@src/utils/path";
 import { tagSlug } from "@src/utils/text";
@@ -165,7 +165,6 @@ export function youTubeVideoJsonLd(video: {
     url: watchUrl,
     embedUrl: `https://www.youtube-nocookie.com/embed/${video.id}`,
     publisher: organizationRef,
-    inLanguage: "en",
     isAccessibleForFree: true,
   };
 }
@@ -181,13 +180,18 @@ function nonEmpty<T>(items: T[] | undefined): T[] | undefined {
   return items?.length ? items : undefined;
 }
 
+// A team member's Person @id: /team/#<name-slug>
+function personId(name: string): string {
+  return `${teamUrl}#${tagSlug(name)}`;
+}
+
 // A team member, with the same @id everywhere (team page and blog bylines). Carries the E-E-A-T
 // signals search engines and AI assistants look for: role, expertise, education, credentials,
 // affiliations and the external profiles that confirm who the person is.
 export function personJsonLd(member: TeamMember): JsonLd {
   return {
     "@type": "Person",
-    "@id": `${teamUrl}#${tagSlug(member.name)}`,
+    "@id": personId(member.name),
     name: member.name,
     jobTitle: member.jobTitle || undefined,
     description: member.description,
@@ -230,7 +234,6 @@ export function webPageJsonLd(page: {
     name: page.title,
     description: page.description,
     url: pageUrl,
-    inLanguage: "en",
     isPartOf: websiteRef,
     speakable,
     about: page.about,
@@ -350,19 +353,11 @@ export interface JsonLdImage {
   height: number;
 }
 
-const imageFormats: Record<string, string> = {
-  avif: "image/avif",
-  gif: "image/gif",
-  jpeg: "image/jpeg",
-  jpg: "image/jpeg",
-  png: "image/png",
-  svg: "image/svg+xml",
-  webp: "image/webp",
-};
-
-// ImageObject with every property Google reads: url/contentUrl, size, MIME type, caption, and the
-// image rights metadata (creator, credit, copyright, where to license it). Every image on the site
-// is a Hella Labs asset, so Hella Labs is the default creator and copyright holder.
+// ImageObject with its size, a name (the alt text) and the image license metadata Google Images
+// shows: creator, creditText, copyrightNotice, license and acquireLicensePage. Every image on the
+// site is a Hella Labs asset, so Hella Labs is the creator. Left out as redundant: contentUrl
+// (= url), caption (= name), encodingFormat (the URL's extension), inLanguage (on the WebSite),
+// copyrightHolder/copyrightYear (Google doesn't read them; copyrightNotice carries both).
 function imageObject(
   image: JsonLdImage,
   options: {
@@ -374,24 +369,17 @@ function imageObject(
     year?: number;
   },
 ): JsonLd {
-  const extension = new URL(image.url).pathname.split(".").pop()?.toLowerCase() ?? "";
   const year = options.year ?? new Date().getUTCFullYear();
   return {
     "@type": "ImageObject",
     "@id": options.id,
     url: image.url,
-    contentUrl: image.url,
     width: image.width,
     height: image.height,
     name: options.caption,
-    caption: options.caption,
-    encodingFormat: imageFormats[extension],
-    inLanguage: "en",
     representativeOfPage: options.representativeOfPage,
     creator: organizationRef,
     creditText: siteData.name,
-    copyrightHolder: organizationRef,
-    copyrightYear: year,
     copyrightNotice: `© ${year} ${siteData.legalName}`,
     license: siteData.imageLicense,
     acquireLicensePage: absoluteUrl("/contact/"),
@@ -439,8 +427,6 @@ export function withDateModified(node: JsonLd, date: Date | undefined): JsonLd {
   return { ...node, dateModified: contentDate(date) };
 }
 
-// TechArticle for a blog post. Nested nodes (author, publisher, image, page, series) are written
-// out in full rather than as bare @id references, so each is valid on its own.
 // The links a post's Markdown/MDX body points readers to (sources, docs, repos, related posts),
 // as absolute URLs without duplicates. Images, on-page anchors and links inside code are skipped.
 export function significantLinks(body: string): string[] {
@@ -456,6 +442,10 @@ export function significantLinks(body: string): string[] {
   return [...new Set(links)];
 }
 
+// TechArticle for a blog post. Nodes written out in full elsewhere are referenced by @id: the
+// publisher (the Organization on every page), the website, and the author (whose full Person node
+// is on /team/; name and url stay inline so the byline is valid on this page alone). The WebPage
+// keeps only what the article doesn't already say: speakable, significantLink and the image.
 export function techArticleJsonLd(post: {
   title: string;
   description: string;
@@ -470,8 +460,6 @@ export function techArticleJsonLd(post: {
   proficiencyLevel: "Beginner" | "Expert";
   wordCount: number;
   readingMinutes: number;
-  authorImage: JsonLdImage;
-  logo: JsonLdImage;
   series?: { id: string; name: string; description: string; part: number };
   // Entities the post names beyond its tags (technologies, our open-source projects, …)
   mentions?: JsonLd[];
@@ -480,24 +468,6 @@ export function techArticleJsonLd(post: {
 }): JsonLd {
   const pageUrl = absoluteUrl(post.path);
   const modified = post.updated ?? post.date;
-  const author = teamMembers.find((m) => m.name === siteData.author.name);
-  const organization = {
-    "@type": "Organization",
-    "@id": organizationId,
-    name: siteData.name,
-    legalName: siteData.legalName,
-    url: absoluteUrl("/"),
-    logo: logoImageObject(post.logo),
-    sameAs,
-  };
-  const website = {
-    "@type": "WebSite",
-    "@id": websiteId,
-    name: siteData.title,
-    url: absoluteUrl("/"),
-    inLanguage: "en",
-    publisher: { "@id": organizationId },
-  };
   const image = imageObject(post.image, {
     caption: post.imageAlt,
     id: `${pageUrl}#primaryimage`,
@@ -522,29 +492,20 @@ export function techArticleJsonLd(post: {
     dateCreated: published,
     dateModified: lastModified,
     author: {
-      ...personJsonLd(
-        author ?? {
-          name: siteData.author.name,
-          jobTitle: "",
-          sameAs: [siteData.footer.builtBy.href],
-        },
-      ),
-      image: imageObject(post.authorImage, { caption: siteData.author.name }),
+      "@type": "Person",
+      "@id": personId(siteData.author.name),
+      name: siteData.author.name,
+      url: teamUrl,
     },
-    publisher: organization,
-    copyrightHolder: { "@id": organizationId },
+    publisher: organizationRef,
+    copyrightHolder: organizationRef,
     copyrightYear: post.date.getUTCFullYear(),
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": `${pageUrl}#webpage`,
       url: pageUrl,
-      name: post.title,
-      description: post.description,
-      inLanguage: "en",
-      datePublished: published,
-      dateModified: lastModified,
       primaryImageOfPage: { "@id": `${pageUrl}#primaryimage` },
-      isPartOf: website,
+      isPartOf: websiteRef,
       speakable,
       significantLink: nonEmpty(post.significantLinks),
     },
@@ -555,9 +516,9 @@ export function techArticleJsonLd(post: {
           name: post.series.name,
           description: post.series.description,
           url: `${absoluteUrl("/blog/series/")}#${post.series.id}`,
-          publisher: { "@id": organizationId },
+          publisher: organizationRef,
         }
-      : { "@id": websiteId },
+      : websiteRef,
     ...(post.series ? { position: post.series.part } : {}),
     articleSection: post.tags[0] ?? "Blog",
     keywords: post.tags.join(", "),
@@ -567,7 +528,6 @@ export function techArticleJsonLd(post: {
     proficiencyLevel: post.proficiencyLevel,
     wordCount: post.wordCount,
     timeRequired: `PT${post.readingMinutes}M`,
-    inLanguage: "en",
     isAccessibleForFree: true,
   };
 }

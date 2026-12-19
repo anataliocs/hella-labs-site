@@ -10,7 +10,7 @@ import ShareButtons from "@src/components/blog/ShareButtons.astro";
 import PostNavigation from "@src/components/blog/PostNavigation.astro";
 import Comments from "@src/components/blog/Comments.astro";
 import RelatedPosts from "@src/components/blog/RelatedPosts.astro";
-import { getAbsoluteImage, getShareImage } from "@src/utils/images";
+import { getShareImage } from "@src/utils/images";
 import {
   getAdjacentPosts,
   getPosts,
@@ -21,7 +21,6 @@ import {
   wordCount,
 } from "@src/utils/posts";
 import { blogSeries } from "@src/data/seriesData";
-import { siteData } from "@src/data/siteData";
 import { techStack } from "@src/data/techStackData";
 import {
   absoluteUrl,
@@ -71,8 +70,6 @@ const jsonLd = [
     proficiencyLevel: post.data.proficiencyLevel,
     wordCount: wordCount(post),
     readingMinutes: readingMinutes(post),
-    authorImage: await getAbsoluteImage(siteData.author.avatar, 400),
-    logo: await getAbsoluteImage(siteData.logo.light, 512),
     series: series && { id: series.id, ...blogSeries[series.id], part: series.part },
     mentions: [
       ...techMentions(stack),

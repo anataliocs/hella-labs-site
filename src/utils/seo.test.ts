@@ -173,8 +173,6 @@ describe("JSON-LD builders", () => {
     proficiencyLevel: "Expert" as const,
     wordCount: 900,
     readingMinutes: 5,
-    authorImage: { url: `${site}/a.png`, width: 400, height: 400 },
-    logo: { url: `${site}/logo.png`, width: 512, height: 512 },
   };
 
   it("builds a TechArticle and falls back to the publish date when there's no update", () => {
@@ -194,19 +192,36 @@ describe("JSON-LD builders", () => {
         "@id": `${site}/post/#primaryimage`,
         width: 1200,
         height: 630,
-        caption: "Alt",
-        encodingFormat: "image/jpeg",
+        name: "Alt",
         representativeOfPage: true,
         creditText: "Hella Labs",
         copyrightNotice: "© 2025 Hella Consulting",
         license: "https://creativecommons.org/licenses/by-nc/4.0/",
         acquireLicensePage: `${site}/contact/`,
       },
-      author: { "@type": "Person", image: { "@type": "ImageObject" } },
-      publisher: { "@type": "Organization", logo: { "@type": "ImageObject", width: 512 } },
+      author: { "@type": "Person", "@id": `${site}/team/#chris-anatalio`, name: "Chris Anatalio" },
+      publisher: { "@id": `${site}/#organization` },
       mainEntityOfPage: { "@type": "WebPage", "@id": `${site}/post/#webpage` },
       isPartOf: { "@id": `${site}/#website` },
     });
+  });
+
+  it("references nodes that are written out in full elsewhere instead of repeating them", () => {
+    const ld = techArticleJsonLd({ ...articleInput, date: new Date("2025-08-05T00:00:00Z") });
+    expect(Object.keys(ld.author as object).sort()).toEqual(["@id", "@type", "name", "url"]);
+    expect(ld.publisher).toEqual({ "@id": `${site}/#organization` });
+    expect(ld.mainEntityOfPage).not.toHaveProperty("name");
+    expect(ld.mainEntityOfPage).toHaveProperty("isPartOf", { "@id": `${site}/#website` });
+    expect(ld).not.toHaveProperty("inLanguage");
+    for (const key of [
+      "contentUrl",
+      "caption",
+      "encodingFormat",
+      "inLanguage",
+      "copyrightHolder",
+    ]) {
+      expect(ld.image).not.toHaveProperty(key);
+    }
   });
 
   it("links the series as a CreativeWorkSeries with the part as position", () => {
@@ -297,7 +312,7 @@ describe("withPrimaryImage", () => {
     expect(ld.primaryImageOfPage).toMatchObject({
       "@type": "ImageObject",
       "@id": `${site}/team/#primaryimage`,
-      caption: "Team photo",
+      name: "Team photo",
       representativeOfPage: true,
     });
   });
