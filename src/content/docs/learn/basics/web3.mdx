@@ -1,0 +1,130 @@
+---
+title: Web3
+description: What is Web3? Not a "next internet" but a design philosophy where users own their data, identity and say. Explained in plain English for a five-year-old, a teenager, a tech-savvy adult and a CS grad.
+lastUpdated: 2026-12-19
+sidebar:
+  order: 0
+---
+
+import ExplainTier from "@src/components/learn/ExplainTier.astro";
+import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
+import { Badge, CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+<Badge text="Design Philosophy" />
+<Badge text="Governing Principle" />
+<Badge text="Ideal" />
+
+<ExplainTier tier="kid">
+
+## Explain like I'm 5
+
+<ExplainPoint kind="what">
+  Web3 is a way of setting up games so your stickers and name tag are really yours, they work in
+  every game on the playground, and every kid gets a vote on the rules.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Nobody can take your stickers, kick you out or change the rules just because they feel like it,
+  and you never have to start over when you join a new game.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just play at the big kid's house?">
+  His house, his rules: he keeps your drawings, watches everything you do, changes the rules
+  whenever he wants, and if he gets mad, you go home with nothing.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="teen">
+
+## Explain like I'm 14
+
+<ExplainPoint kind="what">
+  Web3 isn't a brand-new internet: it's a way of building apps so you own your account, your stuff
+  and your data, instead of the company that runs the app.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Your profile, followers and the things you buy can move with you from app to app, one login works
+  everywhere on the internet, and the people who use an app get a vote on how it changes.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just use Instagram and TikTok?">
+  Your account, followers and posts live on their servers: they can ban you, bury your posts and
+  change the rules overnight, they make money from everything they learn about you, and you can't
+  take any of it with you when you leave.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="adult">
+
+## Explain like I'm a tech-savvy adult
+
+<ExplainPoint kind="what">
+  Web3 is a design philosophy more than a technology: build apps on open, shared infrastructure so
+  that users, not platforms, own their data, their identity and their assets.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Apps can plug into each other instead of walling data off in silos, one identity you control works
+  across every service and border, and the people who depend on a service share in governing it.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just trust Meta with it?">
+  Do you really trust Meta to have your best interests in mind? Its business is selling your
+  attention: your data is locked in its silo, the terms change whenever it suits the company, and
+  years of your identity and connections can disappear with no real appeal.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="grad">
+
+## Explain like I'm a CS grad
+
+<ExplainPoint kind="what">
+  Web3 is an architecture pattern: shared state lives in permissionless, credibly neutral protocols,
+  apps are interchangeable clients over that state, and users hold the keys that authorize every
+  change to it.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Open standards (ERC-20, ERC-721) make apps composable, key-based identity (Sign-In with Ethereum,
+  ENS, verifiable credentials) makes accounts portable, and on-chain governance makes protocol
+  changes public and contestable. Switching costs collapse, so apps compete on service, not lock-in.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just use OAuth logins and data-export APIs?">
+  Those are permissions a platform grants and can revoke: the identity provider stays a single point
+  of control, and APIs get throttled or shut off once they threaten the moat (as Twitter and Reddit
+  did in 2023), so every successful platform drifts back toward a walled garden.
+</ExplainPoint>
+
+</ExplainTier>
+
+## Dive deeper
+
+<CardGrid>
+  <LinkCard
+    title="What is Web3? (ethereum.org)"
+    description="Web3 vs. Web2: ownership, permissionless access and native payments."
+    href="https://ethereum.org/web3/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="Decentralized identity (ethereum.org)"
+    description="How identifiers and credentials you control replace accounts a company controls."
+    href="https://ethereum.org/decentralized-identity/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="DAOs (ethereum.org)"
+    description="How communities own and govern shared protocols together, with rules enforced in code."
+    href="https://ethereum.org/dao/"
+    target="_blank"
+    rel="noopener"
+  />
+</CardGrid>
