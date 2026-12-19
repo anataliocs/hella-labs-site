@@ -20,12 +20,18 @@ import { Badge, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 <ExplainPoint kind="what">
   Web3 is a way of setting up games so your stickers and name tag are really yours, they work in
-  every game on the playground, and every kid gets a vote on the rules.
+  every game on the playground, and the kids who play get a vote on the rules.
 </ExplainPoint>
 
 <ExplainPoint kind="why">
   Nobody can take your stickers, kick you out or change the rules just because they feel like it,
   and you never have to start over when you join a new game.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  If you lose the secret key to your sticker box, nobody can open it for you, not even the teacher,
+  if you trade a sticker by mistake, you can't take it back, and kids with the most stickers often
+  get the most votes.
 </ExplainPoint>
 
 <ExplainPoint kind="alternative" label="Why don't we just play at the big kid's house?">
@@ -46,7 +52,13 @@ import { Badge, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 <ExplainPoint kind="why">
   Your profile, followers and the things you buy can move with you from app to app, one login works
-  everywhere on the internet, and the people who use an app get a vote on how it changes.
+  in every app that supports it, and the people who use an app can get a vote on how it changes
+  (though bigger holders usually get bigger votes).
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  You're your own bank: forget your recovery phrase or fall for a scam and there's no help desk to
+  get your stuff back, payments can't be undone, and almost everything you do costs a small fee.
 </ExplainPoint>
 
 <ExplainPoint kind="alternative" label="Why don't we just use Instagram and TikTok?">
@@ -68,7 +80,14 @@ import { Badge, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 <ExplainPoint kind="why">
   Apps can plug into each other instead of walling data off in silos, one identity you control works
-  across every service and border, and the people who depend on a service share in governing it.
+  across any service that adopts it, in any country, and the people who depend on a service can
+  share in governing it, usually with votes weighted by how much they hold.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Self-custody means self-responsibility: lose your keys or sign a malicious transaction and there's
+  no password reset or chargeback, fees climb when the network is busy, and many apps are still
+  clunkier than the ones they want to replace.
 </ExplainPoint>
 
 <ExplainPoint kind="alternative" label="Why don't we just trust Meta with it?">
@@ -91,8 +110,16 @@ import { Badge, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 <ExplainPoint kind="why">
   Open standards (ERC-20, ERC-721) make apps composable, key-based identity (Sign-In with Ethereum,
-  ENS, verifiable credentials) makes accounts portable, and on-chain governance makes protocol
-  changes public and contestable. Switching costs collapse, so apps compete on service, not lock-in.
+  ENS, verifiable credentials) makes accounts portable wherever apps adopt it, and on-chain
+  governance makes protocol changes public and contestable. Switching costs fall, so apps compete
+  more on service than on lock-in.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Removing trusted intermediaries removes their safety nets: key loss is permanent, finality rules
+  out reversals, contract bugs are exploitable in public, and on-chain state is costly and public by
+  default. Token-weighted governance also drifts toward plutocracy as voting power pools with large
+  holders.
 </ExplainPoint>
 
 <ExplainPoint kind="alternative" label="Why don't we just use OAuth logins and data-export APIs?">

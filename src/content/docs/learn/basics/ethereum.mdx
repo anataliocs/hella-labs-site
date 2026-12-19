@@ -27,6 +27,12 @@ import { Badge, CardGrid, LinkCard } from "@astrojs/starlight/components";
   have fun without needing the teacher to police the bullies.
 </ExplainPoint>
 
+<ExplainPoint kind="tradeoff">
+  Every time you write in the notebook you give a tiny token, everyone has to agree before a page is
+  added so it's a bit slower, anyone can read it, and once something is written in pen, it stays
+  there forever.
+</ExplainPoint>
+
 <ExplainPoint kind="alternative" label="Why don't we just let the teacher keep it?">
   If the teacher has it, she only lets you play her one boring game, she's so slow, and when she's
   gone we can't play at all… and she has secret favorites.
@@ -46,6 +52,11 @@ import { Badge, CardGrid, LinkCard } from "@astrojs/starlight/components";
 <ExplainPoint kind="why">
   Nobody can freeze your money, delete your stuff or change the rules on you, so what's yours
   actually stays yours.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Everything you do is public and permanent: anyone can look up your wallet's history, a mistake
+  can't be undone, and fees can spike when lots of people use it at once.
 </ExplainPoint>
 
 <ExplainPoint kind="alternative" label="Why don't we just use a bank or an app?">
@@ -69,6 +80,12 @@ import { Badge, CardGrid, LinkCard } from "@astrojs/starlight/components";
   censor or quietly rewrite them.
 </ExplainPoint>
 
+<ExplainPoint kind="tradeoff">
+  Transparency cuts both ways: every transaction is public and permanent, fees and speed rise and
+  fall with demand (most everyday use has moved to cheaper layer-2 networks), and bugs in apps built
+  on it have cost users real money.
+</ExplainPoint>
+
 <ExplainPoint kind="alternative" label="Why don't we just trust the big platforms?">
   They set the rules, take a cut, can shut you out overnight and leak your data, and when one
   collapses, your money can vanish with it.
@@ -90,6 +107,13 @@ import { Badge, CardGrid, LinkCard } from "@astrojs/starlight/components";
   Every state change is cryptographically signed and independently re-executable, so correctness
   doesn't depend on trusting any operator, and the network keeps finalizing blocks as long as a
   two-thirds supermajority of validators stays honest.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Global replication makes every write expensive and throughput scarce, so scaling has moved to
+  rollups with their own trust assumptions (sequencers, upgrade keys, proof systems); state is
+  public by default, finality is nowhere close to real-time, and block builders can reorder
+  transactions for profit.
 </ExplainPoint>
 
 <ExplainPoint kind="alternative" label="Why don't we just use a regular database?">

@@ -123,6 +123,7 @@ export default defineConfig({
           "robot",
           "rocket",
           "rotate",
+          "scale-balanced",
           "rss",
           "shapes",
           "shield-halved",

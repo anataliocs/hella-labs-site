@@ -79,7 +79,7 @@ export const mainNav: NavItem[] = [
     icon: "fa6-solid:graduation-cap",
     children: [
       { title: "Overview", href: "/learn/", exact: true, icon: "fa6-solid:lightbulb" },
-      { title: "Basics", href: "/learn/basics/ethereum/", icon: "fa6-brands:ethereum" },
+      { title: "Basics", href: "/learn/basics/web3/", icon: "fa6-brands:ethereum" },
     ],
   },
   {

@@ -23,8 +23,8 @@ export type LearnTierId = keyof typeof learnTiers;
 
 export const learnTierIds = Object.keys(learnTiers) as LearnTierId[];
 
-// The three parts of every tier (src/components/learn/ExplainPoint.astro): what the thing is, why
-// it matters, and the risk of the centralized alternative. `alternative` takes its question
+// The parts of every tier (src/components/learn/ExplainPoint.astro): what the thing is, why it
+// matters, what it costs you (the honest trade-off), and the risk of the centralized alternative. `alternative` takes its question
 // ("Why don't we just …?") from the page, since it differs per tier.
 export interface LearnPoint {
   label: string;
@@ -34,6 +34,7 @@ export interface LearnPoint {
 export const learnPoints = {
   what: { label: "What is it?", icon: "fa6-solid:lightbulb" },
   why: { label: "Why?", icon: "fa6-solid:shield-halved" },
+  tradeoff: { label: "What's the catch?", icon: "fa6-solid:scale-balanced" },
   alternative: { label: "Why don't we just…?", icon: "fa6-solid:triangle-exclamation" },
 } as const satisfies Record<string, LearnPoint>;
 
