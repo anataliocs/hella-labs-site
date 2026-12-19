@@ -29,7 +29,8 @@
     "test:e2e": "playwright test",
     "validate": "pnpm run check && pnpm run lint && pnpm run format:check && pnpm run knip && pnpm run test && pnpm run build && pnpm run links && pnpm run test:e2e",
     "mdx-to-md": "node scripts/mdx-to-md.ts",
-    "indexnow": "node scripts/indexnow.ts"
+    "indexnow": "node scripts/indexnow.ts",
+    "prepare": "husky"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
@@ -62,8 +63,10 @@
     "eslint-plugin-astro": "^3.2.3",
     "eslint-plugin-jsx-a11y-x": "^0.2.0",
     "globals": "^17.14.0",
+    "husky": "^9.1.7",
     "knip": "^6.49.0",
     "linkinator": "^8.1.0",
+    "lint-staged": "^17.7.0",
     "mdast-util-mdx": "^3.0.0",
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",
@@ -80,5 +83,12 @@
   },
   "overrides": {
     "vite": "^8"
+  },
+  "lint-staged": {
+    "*.{js,mjs,cjs,ts,astro}": [
+      "eslint --fix --no-warn-ignored",
+      "prettier --write"
+    ],
+    "!(*.{js,mjs,cjs,ts,astro})": "prettier --write --ignore-unknown"
   }
 }
