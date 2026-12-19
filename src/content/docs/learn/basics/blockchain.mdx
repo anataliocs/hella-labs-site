@@ -1,0 +1,162 @@
+---
+title: Blockchain
+description: What is a blockchain? A bedrock source of truth that no single country or company controls, built from timestamped blocks of state changes. Explained in plain English for a five-year-old, a teenager, a tech-savvy adult and a CS grad.
+lastUpdated: 2026-12-19
+sidebar:
+  order: 1
+---
+
+import ExplainTier from "@src/components/learn/ExplainTier.astro";
+import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
+import { Badge, CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+<Badge text="Datastore" />
+<Badge text="Distributed Ledger" />
+<Badge text="Infrastructure" />
+<Badge text="Distributed Network" />
+
+<ExplainTier tier="kid">
+
+## Explain like I'm 5
+
+<ExplainPoint kind="what">
+  A blockchain is a scrapbook the whole class keeps together. Every few minutes we add a new page: a
+  photo of who has which toys right now, plus a list of every trade since the last page, and each
+  page is glued to the one before it.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Everyone has their own copy of the scrapbook, so nobody can sneak in and change an old page. If
+  there's ever a fight about who had the red truck, we just look it up.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Adding a page takes a little while because everyone has to check it first, the scrapbook keeps
+  getting bigger forever, anyone can look inside, and a page can never be torn out, even if it has a
+  mistake on it.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just let one kid keep the scrapbook?">
+  Then that kid can rip out pages, draw in toys they don't have, or lose the whole thing, and
+  everyone else just has to believe them.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="teen">
+
+## Explain like I'm 14
+
+<ExplainPoint kind="what">
+  A blockchain is a shared record that thousands of computers keep copies of. Every few seconds they
+  add a new block: a timestamped snapshot of who owns what, plus the list of changes (payments,
+  trades, updates) that got it there from the block before.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  No single country, company or person is in charge of it, so it works as the final word on what
+  happened. Each block is linked to the one before, so changing old history would mean redoing
+  everything after it on most of the computers at once.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  It's slower and pricier than a normal app because every computer double-checks everything, you pay
+  a small fee to add changes, the whole history is public, and mistakes are permanent.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just let one company keep the record?">
+  Then you have to trust that company forever: it can edit the record, block you from using it, get
+  hacked, or shut down, and you'd have no way to prove what really happened.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="adult">
+
+## Explain like I'm a tech-savvy adult
+
+<ExplainPoint kind="what">
+  A blockchain is a bedrock source of truth that no one country or organization controls. It's a
+  ledger made of blocks, each a timestamped snapshot of the system's state at that moment, holding
+  the state transitions (transactions) that moved the data from one state to the next.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Thousands of independent computers keep their own copy and agree on each new block, so the record
+  is shared, verifiable and very hard to tamper with. Strangers, companies and even rival countries
+  can rely on the same facts without trusting each other or a middleman.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  That level of agreement costs speed and money: blocks arrive in seconds or minutes, not
+  milliseconds, storing data on-chain is expensive, everything is public by default, and the chain
+  only guarantees what's recorded on it, not whether the real-world information fed into it was
+  true.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just use a government or bank database?">
+  Each one is the truth only inside its own borders and only while you trust it: records can be
+  edited, frozen or lost, systems in different countries don't agree with each other, and settling
+  disputes between them takes weeks of paperwork.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="grad">
+
+## Explain like I'm a CS grad
+
+<ExplainPoint kind="what">
+  A blockchain is an append-only, hash-linked log of blocks replicated across a permissionless set
+  of nodes. Each block orders a batch of state transitions and commits to the resulting state (a
+  Merkle root in the header), so the world state at any height is the deterministic result of
+  applying every transition from genesis.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  A consensus protocol (proof of work or proof of stake) lets mutually distrusting nodes agree on a
+  single canonical history without a fixed membership list, and the hash links make any rewrite of
+  history detectable. Any node can independently re-execute the chain and verify the state, so trust
+  rests on cryptography and economic incentives, not on an operator.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Full replication caps throughput at what modest nodes can process, finality is probabilistic or
+  delayed by epochs rather than instant, state grows without bound, and security assumes an honest
+  majority of hash power or stake. Block producers can also reorder or censor transactions within
+  the protocol's rules (MEV).
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just use Raft or a signed append-only log?">
+  Raft, Paxos and PBFT-style clusters need a known, permissioned set of operators, who can collude
+  to rewrite or censor the log. A signed log like Certificate Transparency makes tampering
+  detectable but still depends on a trusted log operator to accept writes and stay online.
+</ExplainPoint>
+
+</ExplainTier>
+
+## Dive deeper
+
+<CardGrid>
+  <LinkCard
+    title="Intro to Ethereum: blockchains (ethereum.org)"
+    description="How blocks, nodes and consensus fit together, with Ethereum as the example."
+    href="https://ethereum.org/developers/docs/intro-to-ethereum/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="Blocks (ethereum.org docs)"
+    description="What's inside a block, how blocks link together and how often they're produced."
+    href="https://ethereum.org/developers/docs/blocks/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="Consensus mechanisms (ethereum.org docs)"
+    description="How independent nodes agree on one history: proof of work, proof of stake and more."
+    href="https://ethereum.org/developers/docs/consensus-mechanisms/"
+    target="_blank"
+    rel="noopener"
+  />
+</CardGrid>
