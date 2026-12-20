@@ -2,6 +2,10 @@
 title: Ether (ETH)
 description: What is ether (ETH), why does it matter, and why not just use dollars in a bank or app? Explained in plain English for a five-year-old, a teenager, a tech-savvy adult and a CS grad.
 lastUpdated: 2026-12-19
+related:
+  - learn/basics/ethereum
+  - learn/basics/blockchain
+  - learn/basics/web3
 sidebar:
   order: 4
 ---
@@ -9,6 +13,7 @@ sidebar:
 import ExplainTier from "@src/components/learn/ExplainTier.astro";
 import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
 import LearnTags from "@src/components/learn/LearnTags.astro";
+import RelatedGuides from "@src/components/learn/RelatedGuides.astro";
 import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 <LearnTags tags={["Digital Asset", "Digital Currency"]} />
@@ -70,8 +75,9 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 ## Explain like I'm a tech-savvy adult
 
 <ExplainPoint kind="what">
-  Ether (ETH) is Ethereum's native currency: it pays the small fee behind every transaction and app,
-  and it's what the network's operators lock up as a deposit to keep everyone honest.
+  Ether (ETH) is [Ethereum's](/learn/basics/ethereum/) native currency: it pays the small fee behind
+  every transaction and app, and it's what the network's operators lock up as a deposit to keep
+  everyone honest.
 </ExplainPoint>
 
 <ExplainPoint kind="why">
@@ -124,6 +130,10 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 </ExplainPoint>
 
 </ExplainTier>
+
+## Keep learning
+
+<RelatedGuides />
 
 ## Dive deeper
 

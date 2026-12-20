@@ -2,8 +2,8 @@
 
 <img width="1344" height="756" alt="hella-bg-1" src="https://github.com/user-attachments/assets/e15be99b-85ae-4fd2-9c59-d71e602777f8" />
 
-[![CI](https://github.com/anataliocs/hella-labs-site/actions/workflows/ci.yml/badge.svg)](https://github.com/anataliocs/hella-labs-site/actions/workflows/ci.yml)
-[![Lighthouse](https://img.shields.io/badge/Lighthouse-report-F44B21?logo=lighthouse&logoColor=white)](https://anataliocs.github.io/hella-labs-site/)
+[![CI](https://github.com/hella-labs/hella-labs-site/actions/workflows/ci.yml/badge.svg)](https://github.com/hella-labs/hella-labs-site/actions/workflows/ci.yml)
+[![Lighthouse](https://img.shields.io/badge/Lighthouse-report-F44B21?logo=lighthouse&logoColor=white)](https://hella-labs.github.io/hella-labs-site/)
 
 Source for [hellalabs.dev](https://hellalabs.dev/): Web3-native fractional engineering, DevRel
 and consulting for Fintech, Blockchain and Web3 startups, plus the Topic Zero blog.
@@ -94,7 +94,7 @@ GitHub Actions (`.github/workflows/`):
 - **IndexNow** and **WebSub ping**: after CI passes on `main`, submit changed URLs to IndexNow and
   notify the WebSub hub about the feed.
 - **Lighthouse** (manual): audits the site on mobile or desktop; reports are published to
-  [GitHub Pages](https://anataliocs.github.io/hella-labs-site/).
+  [GitHub Pages](https://hella-labs.github.io/hella-labs-site/).
 
 ## Cross-posting: MDX to Markdown
 

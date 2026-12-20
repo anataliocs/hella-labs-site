@@ -2,6 +2,10 @@
 title: Blockchain
 description: What is a blockchain? A bedrock source of truth that no single country or company controls, built from timestamped blocks of state changes. Explained in plain English for a five-year-old, a teenager, a tech-savvy adult and a CS grad.
 lastUpdated: 2026-12-19
+related:
+  - learn/basics/decentralization
+  - learn/basics/ethereum
+  - learn/basics/web3
 sidebar:
   order: 1
 ---
@@ -9,6 +13,7 @@ sidebar:
 import ExplainTier from "@src/components/learn/ExplainTier.astro";
 import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
 import LearnTags from "@src/components/learn/LearnTags.astro";
+import RelatedGuides from "@src/components/learn/RelatedGuides.astro";
 import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 <LearnTags tags={["Datastore", "Distributed Ledger", "Infrastructure", "Distributed Network"]} />
@@ -80,9 +85,10 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 </ExplainPoint>
 
 <ExplainPoint kind="why">
-  Thousands of independent computers keep their own copy and agree on each new block, so the record
-  is shared, verifiable and very hard to tamper with. Strangers, companies and even rival countries
-  can rely on the same facts without trusting each other or a middleman.
+  [Thousands of independent computers](/learn/basics/decentralization/) keep their own copy and
+  agree on each new block, so the record is shared, verifiable and very hard to tamper with.
+  Strangers, companies and even rival countries can rely on the same facts without trusting each
+  other or a middleman.
 </ExplainPoint>
 
 <ExplainPoint kind="tradeoff">
@@ -121,8 +127,8 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 <ExplainPoint kind="tradeoff">
   Full replication caps throughput at what modest nodes can process, finality is probabilistic or
   delayed by epochs rather than instant, state grows without bound, and security assumes an honest
-  majority of hash power or stake. Block producers can also reorder or censor transactions within
-  the protocol's rules (MEV).
+  majority of hash power or [stake](/learn/basics/ether/). Block producers can also reorder or
+  censor transactions within the protocol's rules (MEV).
 </ExplainPoint>
 
 <ExplainPoint kind="alternative" label="Why don't we just use Raft or a signed append-only log?">
@@ -132,6 +138,10 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 </ExplainPoint>
 
 </ExplainTier>
+
+## Keep learning
+
+<RelatedGuides />
 
 ## Dive deeper
 

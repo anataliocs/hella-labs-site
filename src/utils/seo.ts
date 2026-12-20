@@ -1,6 +1,7 @@
 // SEO helpers: absolute URLs, title/description builders and JSON-LD.
 import { learnTags, type LearnTagName } from "@src/data/learnTagData";
 import { learnTierIds, learnTiers } from "@src/data/learnTierData";
+import { splitTermTitle } from "@src/utils/learn";
 import { siteData } from "@src/data/siteData";
 import { footerSocialLinks, telegramLink } from "@src/data/socialData";
 import type { TeamMember, TeamOrganization } from "@src/data/teamData";
@@ -548,12 +549,6 @@ export interface LearnGuide {
   path: string;
 }
 
-// "Ether (ETH)" → name "Ether", alternateName "ETH"
-function splitTermTitle(title: string): { name: string; alternateName?: string } {
-  const match = /^(.+?)\s*\(([^)]+)\)$/.exec(title.trim());
-  return match ? { name: match[1] ?? title, alternateName: match[2] } : { name: title.trim() };
-}
-
 // A guide's defining term, with the same @id on its own page and in the /learn/ term set
 export function learnTermJsonLd(guide: LearnGuide): JsonLd {
   const pageUrl = absoluteUrl(guide.path);
@@ -599,6 +594,8 @@ export function learnGuideJsonLd(
   guide: LearnGuide & {
     tags: LearnTagName[];
     tiers: { text: string; slug: string }[];
+    // Paths of the guides it links to as related (its "Keep learning" cards)
+    related?: string[];
     dateModified?: Date;
   },
 ): JsonLd {
@@ -632,6 +629,7 @@ export function learnGuideJsonLd(
         isPartOf: [{ "@id": `${absoluteUrl(learnPath)}#webpage` }, websiteRef],
         mainEntity: termRef,
         about: tags.length ? tags.map((t) => ({ "@id": t["@id"] })) : undefined,
+        relatedLink: nonEmpty(guide.related?.map(absoluteUrl)),
         dateModified,
         ...learnCommon,
       },

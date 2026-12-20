@@ -2,6 +2,10 @@
 title: Decentralization
 description: What is decentralization? Spreading power, data and decisions across many independent parties so no single point of failure or monopoly controls a system. Explained in plain English for a five-year-old, a teenager, a tech-savvy adult and a CS grad.
 lastUpdated: 2026-12-19
+related:
+  - learn/basics/blockchain
+  - learn/basics/web3
+  - learn/basics/ethereum
 sidebar:
   order: 2
 ---
@@ -9,6 +13,7 @@ sidebar:
 import ExplainTier from "@src/components/learn/ExplainTier.astro";
 import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
 import LearnTags from "@src/components/learn/LearnTags.astro";
+import RelatedGuides from "@src/components/learn/RelatedGuides.astro";
 import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 <LearnTags
@@ -107,8 +112,8 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 <ExplainPoint kind="what">
   Decentralization is distributing a system along three axes: architectural (how many physical nodes
   it runs on), political (how many independent parties control those nodes) and logical (whether it
-  behaves as one monolithic state). Blockchains are architecturally and politically decentralized
-  but logically centralized: many operators maintaining one shared state.
+  behaves as one monolithic state). [Blockchains](/learn/basics/blockchain/) are architecturally and
+  politically decentralized but logically centralized: many operators maintaining one shared state.
 </ExplainPoint>
 
 <ExplainPoint kind="why">
@@ -136,6 +141,10 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 </ExplainPoint>
 
 </ExplainTier>
+
+## Keep learning
+
+<RelatedGuides />
 
 ## Dive deeper
 

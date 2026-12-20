@@ -2,6 +2,10 @@
 title: Web3
 description: What is Web3? Not a "next internet" but a design philosophy where users own their data, identity and say. Explained in plain English for a five-year-old, a teenager, a tech-savvy adult and a CS grad.
 lastUpdated: 2026-12-19
+related:
+  - learn/basics/decentralization
+  - learn/basics/blockchain
+  - learn/basics/ethereum
 sidebar:
   order: 0
 ---
@@ -9,6 +13,7 @@ sidebar:
 import ExplainTier from "@src/components/learn/ExplainTier.astro";
 import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
 import LearnTags from "@src/components/learn/LearnTags.astro";
+import RelatedGuides from "@src/components/learn/RelatedGuides.astro";
 import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 <LearnTags tags={["Design Philosophy", "Governing Principle", "Ideal"]} />
@@ -73,8 +78,9 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 ## Explain like I'm a tech-savvy adult
 
 <ExplainPoint kind="what">
-  Web3 is a design philosophy more than a technology: build apps on open, shared infrastructure so
-  that users, not platforms, own their data, their identity and their assets.
+  Web3 is a design philosophy more than a technology: build apps on [open, shared
+  infrastructure](/learn/basics/blockchain/) so that users, not platforms, own their data, their
+  identity and their assets.
 </ExplainPoint>
 
 <ExplainPoint kind="why">
@@ -115,10 +121,10 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 </ExplainPoint>
 
 <ExplainPoint kind="tradeoff">
-  Removing trusted intermediaries removes their safety nets: key loss is permanent, finality rules
-  out reversals, contract bugs are exploitable in public, and on-chain state is costly and public by
-  default. Token-weighted governance also drifts toward plutocracy as voting power pools with large
-  holders.
+  [Removing trusted intermediaries](/learn/basics/decentralization/) removes their safety nets: key
+  loss is permanent, finality rules out reversals, contract bugs are exploitable in public, and
+  on-chain state is costly and public by default. Token-weighted governance also drifts toward
+  plutocracy as voting power pools with large holders.
 </ExplainPoint>
 
 <ExplainPoint kind="alternative" label="Why don't we just use OAuth logins and data-export APIs?">
@@ -128,6 +134,10 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 </ExplainPoint>
 
 </ExplainTier>
+
+## Keep learning
+
+<RelatedGuides />
 
 ## Dive deeper
 

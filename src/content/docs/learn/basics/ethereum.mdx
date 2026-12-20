@@ -2,6 +2,10 @@
 title: Ethereum
 description: What is Ethereum, why does it matter, and why not just trust a bank or big company? Explained in plain English for a five-year-old, a teenager, a tech-savvy adult and a CS grad.
 lastUpdated: 2026-12-19
+related:
+  - learn/basics/ether
+  - learn/basics/blockchain
+  - learn/basics/decentralization
 sidebar:
   order: 3
 ---
@@ -9,6 +13,7 @@ sidebar:
 import ExplainTier from "@src/components/learn/ExplainTier.astro";
 import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
 import LearnTags from "@src/components/learn/LearnTags.astro";
+import RelatedGuides from "@src/components/learn/RelatedGuides.astro";
 import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 <LearnTags tags={["Blockchain", "Ecosystem", "Decentralized Network"]} />
@@ -70,8 +75,8 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 ## Explain like I'm a tech-savvy adult
 
 <ExplainPoint kind="what">
-  Ethereum is a shared, public system for money and agreements that runs on thousands of independent
-  computers instead of one company's servers.
+  Ethereum is a shared, public system for money and agreements that runs on thousands of
+  [independent computers](/learn/basics/decentralization/) instead of one company's servers.
 </ExplainPoint>
 
 <ExplainPoint kind="why">
@@ -80,9 +85,9 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 </ExplainPoint>
 
 <ExplainPoint kind="tradeoff">
-  Transparency cuts both ways: every transaction is public and permanent, fees and speed rise and
-  fall with demand (most everyday use has moved to cheaper layer-2 networks), and bugs in apps built
-  on it have cost users real money.
+  Transparency cuts both ways: every transaction is public and permanent,
+  [fees](/learn/basics/ether/) and speed rise and fall with demand (most everyday use has moved to
+  cheaper layer-2 networks), and bugs in apps built on it have cost users real money.
 </ExplainPoint>
 
 <ExplainPoint kind="alternative" label="Why don't we just trust the big platforms?">
@@ -98,8 +103,9 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 <ExplainPoint kind="what">
   Ethereum is a replicated state machine: thousands of independent nodes execute the same
-  deterministic transactions and reach consensus on one append-only history, with programs (smart
-  contracts) running as part of that shared state.
+  deterministic transactions and reach consensus on one [append-only
+  history](/learn/basics/blockchain/), with programs (smart contracts) running as part of that
+  shared state.
 </ExplainPoint>
 
 <ExplainPoint kind="why">
@@ -122,6 +128,10 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 </ExplainPoint>
 
 </ExplainTier>
+
+## Keep learning
+
+<RelatedGuides />
 
 ## Dive deeper
 

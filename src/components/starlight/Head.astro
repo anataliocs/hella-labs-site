@@ -7,6 +7,7 @@ import Default from "@astrojs/starlight/components/Head.astro";
 import { Font } from "astro:assets";
 import { getCollection } from "astro:content";
 import { getLogoImage } from "@src/utils/images";
+import { guidePath, isLearnGuide, sortGuides } from "@src/utils/learn";
 import {
   absoluteUrl,
   breadcrumbJsonLd,
@@ -25,13 +26,11 @@ const dateModified = lastmodFor(absoluteUrl(path));
 const isIndex = path === "/learn/";
 
 const guides: LearnGuide[] = isIndex
-  ? (await getCollection("docs", (doc) => doc.id.startsWith("learn/basics/")))
-      .sort((a, b) => (a.data.sidebar.order ?? 0) - (b.data.sidebar.order ?? 0))
-      .map((doc) => ({
-        title: doc.data.title,
-        description: doc.data.description ?? "",
-        path: `/${doc.id}/`,
-      }))
+  ? sortGuides(await getCollection("docs", isLearnGuide)).map((doc) => ({
+      title: doc.data.title,
+      description: doc.data.description ?? "",
+      path: guidePath(doc),
+    }))
   : [];
 
 const structuredData = [
@@ -44,6 +43,7 @@ const structuredData = [
         path,
         dateModified,
         tags: learnTagsIn(entry.body ?? ""),
+        related: entry.data.related.map(guidePath),
         tiers: headings.filter((h) => h.depth === 2 && h.text.startsWith("Explain like")),
       }),
   breadcrumbJsonLd([

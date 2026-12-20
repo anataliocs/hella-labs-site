@@ -1,0 +1,51 @@
+---
+// "Learn the basics" box after a blog post's body: links to the Learn guides whose term is one of
+// the post's tags (src/utils/learn.ts), so readers new to Ethereum or Web3 can catch up. Renders
+// nothing when no tag has a guide.
+import { Icon } from "astro-icon/components";
+import { getCollection } from "astro:content";
+import {
+  firstSentence,
+  guidePath,
+  guidesForPost,
+  isLearnGuide,
+  sortGuides,
+} from "@src/utils/learn";
+import { url } from "@src/utils/path";
+import type { Post } from "@src/utils/posts";
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const guides = guidesForPost(post, sortGuides(await getCollection("docs", isLearnGuide)));
+---
+
+{guides.length > 0 && (
+  <aside
+    class="mt-10 rounded-2xl border border-line bg-surface-muted p-5 sm:p-6"
+    aria-labelledby="learn-links-heading"
+  >
+    <p
+      id="learn-links-heading"
+      class="mb-3 flex items-center gap-2 font-heading text-xs font-semibold tracking-wide text-primary uppercase"
+    >
+      <Icon name="fa6-solid:lightbulb" aria-hidden="true" />
+      Learn the basics
+    </p>
+    <ul class="space-y-3">
+      {guides.map((guide) => (
+        <li>
+          <a
+            href={url(guidePath(guide))}
+            class="font-heading font-semibold text-heading underline-offset-2 hover:underline"
+          >
+            {guide.data.title}, explained at four levels
+          </a>
+          <p class="text-sm text-fg-muted">{firstSentence(guide.data.description ?? "")}</p>
+        </li>
+      ))}
+    </ul>
+  </aside>
+)}

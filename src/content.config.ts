@@ -1,4 +1,4 @@
-import { defineCollection } from "astro:content";
+import { defineCollection, reference } from "astro:content";
 import { glob } from "astro/loaders";
 import { docsLoader } from "@astrojs/starlight/loaders";
 import { docsSchema } from "@astrojs/starlight/schema";
@@ -167,6 +167,13 @@ const reports = defineCollection({
 
 // Learn section (/learn/…), rendered by Starlight with its own layout. Entries live under
 // src/content/docs/learn/ so their URLs sit under /learn/; `lastUpdated` drives the sitemap <lastmod>.
-const docs = defineCollection({ loader: docsLoader(), schema: docsSchema() });
+// `related` lists other guides (by id, e.g. "learn/basics/ether") for the page's "Keep learning"
+// cards (src/components/learn/RelatedGuides.astro) and its JSON-LD relatedLink.
+const docs = defineCollection({
+  loader: docsLoader(),
+  schema: docsSchema({
+    extend: z.object({ related: z.array(reference("docs")).default([]) }),
+  }),
+});
 
 export const collections = { blog, services, projects, pages, reports, docs };
