@@ -222,6 +222,7 @@ export default defineConfig({
       components: {
         Head: "./src/components/starlight/Head.astro",
         SocialIcons: "./src/components/starlight/SocialIcons.astro",
+        Footer: "./src/components/starlight/Footer.astro",
       },
       social: [
         { icon: "github", label: "GitHub", href: "https://github.com/hella-labs" },
