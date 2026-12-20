@@ -1,16 +1,13 @@
 ---
-// "Keep learning" cards at the end of a Learn guide: the guides listed in its `related` frontmatter,
-// then up to three blog posts tagged with the guide's term (src/utils/learn.ts). Place it under a
-// "## Keep learning" heading in the MDX so the section shows in the table of contents.
+// "Keep learning" cards at the end of a Learn guide: the guides listed in its `related` frontmatter.
+// Place it under a "## Keep learning" heading in the MDX so the section shows in the table of contents.
 import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 import { getEntries } from "astro:content";
-import { firstSentence, guidePath, postsForGuide } from "@src/utils/learn";
+import { firstSentence, guidePath } from "@src/utils/learn";
 import { url } from "@src/utils/path";
-import { getPosts, postPath } from "@src/utils/posts";
 
 const { entry } = Astro.locals.starlightRoute;
 const guides = await getEntries(entry.data.related);
-const posts = postsForGuide(entry, await getPosts());
 ---
 
 {guides.length > 0 && (
@@ -23,19 +20,4 @@ const posts = postsForGuide(entry, await getPosts());
       />
     ))}
   </CardGrid>
-)}
-
-{posts.length > 0 && (
-  <>
-    <h3>From the blog</h3>
-    <CardGrid>
-      {posts.map((post) => (
-        <LinkCard
-          title={post.data.title}
-          description={firstSentence(post.data.description)}
-          href={url(postPath(post))}
-        />
-      ))}
-    </CardGrid>
-  </>
 )}

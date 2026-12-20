@@ -6,7 +6,6 @@ import {
   guidesForPost,
   guideTermSlugs,
   isLearnGuide,
-  postsForGuide,
   sortGuides,
   splitTermTitle,
 } from "@src/utils/learn";
@@ -48,31 +47,14 @@ describe("guide paths and terms", () => {
   });
 });
 
-describe("guide ↔ post links", () => {
-  const posts = [
-    post("a", ["Ethereum", "Testing"]),
-    post("b", ["CSS"]),
-    post("c", ["web3"]),
-    post("d", ["ETH"]),
-  ];
-
-  it("finds posts tagged with a guide's term or abbreviation, case-insensitively", () => {
-    expect(postsForGuide(ethereum, posts).map((p) => p.id)).toEqual(["a"]);
-    expect(postsForGuide(ether, posts).map((p) => p.id)).toEqual(["d"]);
-    expect(postsForGuide(web3, posts).map((p) => p.id)).toEqual(["c"]);
-  });
-
-  it("caps the number of posts", () => {
-    const many = Array.from({ length: 5 }, (_, i) => post(String(i), ["Ethereum"]));
-    expect(postsForGuide(ethereum, many, 2)).toHaveLength(2);
-  });
-
+describe("guidesForPost", () => {
   it("finds the guides a post's tags define", () => {
     expect(guidesForPost(post("x", ["Ethereum", "Web3"]), [web3, ethereum, ether])).toEqual([
       web3,
       ethereum,
     ]);
-    expect(guidesForPost(post("y", ["CSS"]), [web3])).toEqual([]);
+    expect(guidesForPost(post("y", ["eth"]), [ethereum, ether])).toEqual([ether]);
+    expect(guidesForPost(post("z", ["CSS"]), [web3])).toEqual([]);
   });
 });
 

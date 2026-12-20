@@ -1,6 +1,6 @@
-// Learn section helpers (pure): guide paths and term names, and the links between guides and blog
-// posts. A post and a guide are linked when one of the post's tags is the guide's term or its
-// abbreviation (tag "Ethereum" ↔ the Ethereum guide).
+// Learn section helpers (pure): guide paths and term names, guide link tooltips, and the guides a
+// blog post links to: those whose term or abbreviation is one of the post's tags (tag "Ethereum" →
+// the Ethereum guide).
 import { tagSlug } from "@src/utils/text";
 
 interface GuideLike {
@@ -37,12 +37,6 @@ export function guideTermSlugs(title: string): string[] {
 // The first sentence of a description, for a card's one-line blurb
 export function firstSentence(text: string): string {
   return text.trim().split(/(?<=[.?!])\s+/)[0] ?? text;
-}
-
-// Posts tagged with the guide's term, in the order given (newest first from getPosts)
-export function postsForGuide<P extends PostLike>(guide: GuideLike, posts: P[], max = 3): P[] {
-  const slugs = new Set(guideTermSlugs(guide.data.title));
-  return posts.filter((p) => p.data.tags.some((t) => slugs.has(tagSlug(t)))).slice(0, max);
 }
 
 // Guides whose term is one of the post's tags, in the order given

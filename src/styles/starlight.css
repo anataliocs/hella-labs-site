@@ -24,6 +24,13 @@
   --sl-color-accent-high: #5c007f;
 }
 
+/* The right sidebar (table of contents) is a flex item with `order: 2`, so it paints after the main
+   pane and covers anything that pops out of it, like the link explainers below. Flex items honor
+   z-index without positioning; 1 keeps the pane under the navbar and mobile menu (z-index 5+). */
+.main-pane {
+  z-index: 1;
+}
+
 /* Hover/focus explainer on in-text links to a Learn guide (components/starlight/MarkdownContent.astro) */
 .learn-term {
   position: relative;
