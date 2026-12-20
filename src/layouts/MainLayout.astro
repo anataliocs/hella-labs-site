@@ -1,13 +1,13 @@
 ---
 import type { ImageMetadata } from "astro";
-import { Font, getImage } from "astro:assets";
+import { Font } from "astro:assets";
 import Header from "@src/components/header/Header.astro";
 import Footer from "@src/components/footer/Footer.astro";
 import ScrollTopButton from "@src/components/ScrollTopButton.astro";
 import "@src/styles/style.css";
 import { siteData } from "@src/data/siteData";
 import { url } from "@src/utils/path";
-import { getShareImage } from "@src/utils/images";
+import { getLogoImage, getShareImage } from "@src/utils/images";
 import { clip, isoDateTime, siteJsonLd, withDateModified, withPrimaryImage } from "@src/utils/seo";
 import { lastmodFor } from "@src/utils/sitemap";
 
@@ -51,13 +51,8 @@ const canonicalURL = new URL(pathname, Astro.site).href;
 const ogImage = await getShareImage(image ?? siteData.defaultImage.src);
 const ogImageAlt = image ? (imageAlt ?? title) : siteData.defaultImage.alt;
 
-const logo = await getImage({ src: siteData.logo.light, width: 512, format: "png" });
 const structuredData = [
-  siteJsonLd({
-    url: new URL(logo.src, import.meta.env.SITE).href,
-    width: Number(logo.attributes.width),
-    height: Number(logo.attributes.height),
-  }),
+  siteJsonLd(await getLogoImage()),
   ...(jsonLd
     ? [jsonLd]
         .flat()

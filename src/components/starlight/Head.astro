@@ -1,10 +1,62 @@
 ---
-// Starlight <head> override: Starlight's default tags plus the site's brand fonts (Astro Fonts API),
-// so the Learn section uses the same typefaces as the rest of the site
+// Starlight <head> override: Starlight's default tags, the site's brand fonts (Astro Fonts API), so
+// the Learn section uses the same typefaces as the rest of the site, and its structured data: the
+// site-wide Organization/WebSite, a BreadcrumbList, and the Learn glossary (DefinedTerm +
+// DefinedTermSet, LearningResource) built in src/utils/seo.ts.
 import Default from "@astrojs/starlight/components/Head.astro";
 import { Font } from "astro:assets";
+import { getCollection } from "astro:content";
+import { getLogoImage } from "@src/utils/images";
+import {
+  absoluteUrl,
+  breadcrumbJsonLd,
+  learnGuideJsonLd,
+  learnIndexJsonLd,
+  learnTagsIn,
+  siteJsonLd,
+  type LearnGuide,
+} from "@src/utils/seo";
+import { lastmodFor } from "@src/utils/sitemap";
+
+const { entry, id, headings } = Astro.locals.starlightRoute;
+const path = `/${id}/`;
+const { title, description = "" } = entry.data;
+const dateModified = lastmodFor(absoluteUrl(path));
+const isIndex = path === "/learn/";
+
+const guides: LearnGuide[] = isIndex
+  ? (await getCollection("docs", (doc) => doc.id.startsWith("learn/basics/")))
+      .sort((a, b) => (a.data.sidebar.order ?? 0) - (b.data.sidebar.order ?? 0))
+      .map((doc) => ({
+        title: doc.data.title,
+        description: doc.data.description ?? "",
+        path: `/${doc.id}/`,
+      }))
+  : [];
+
+const structuredData = [
+  siteJsonLd(await getLogoImage()),
+  isIndex
+    ? learnIndexJsonLd({ title, description, guides, dateModified })
+    : learnGuideJsonLd({
+        title,
+        description,
+        path,
+        dateModified,
+        tags: learnTagsIn(entry.body ?? ""),
+        tiers: headings.filter((h) => h.depth === 2 && h.text.startsWith("Explain like")),
+      }),
+  breadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Learn", path: "/learn/" },
+    ...(isIndex ? [] : [{ name: title, path }]),
+  ]),
+];
 ---
 
 <Default />
 <Font cssVariable="--font-poppins" preload={[{ weight: "500" }, { weight: "700" }]} />
 <Font cssVariable="--font-roboto-mono" />
+{structuredData.map((data) => (
+  <script type="application/ld+json" set:html={JSON.stringify(data)} />
+))}

@@ -1,4 +1,6 @@
 // SEO helpers: absolute URLs, title/description builders and JSON-LD.
+import { learnTags, type LearnTagName } from "@src/data/learnTagData";
+import { learnTierIds, learnTiers } from "@src/data/learnTierData";
 import { siteData } from "@src/data/siteData";
 import { footerSocialLinks, telegramLink } from "@src/data/socialData";
 import type { TeamMember, TeamOrganization } from "@src/data/teamData";
@@ -529,5 +531,178 @@ export function techArticleJsonLd(post: {
     wordCount: post.wordCount,
     timeRequired: `PT${post.readingMinutes}M`,
     isAccessibleForFree: true,
+  };
+}
+
+// Learn section (/learn/, rendered by Starlight). The guides form a glossary: each guide defines one
+// term (a DefinedTerm in the /learn/#terms DefinedTermSet) and teaches it through a LearningResource
+// with one part per "Explain like I'm…" tier. The tags under a guide's title are DefinedTerms too,
+// in a second set (/learn/#tags), with their tooltip blurb as the description.
+const learnPath = "/learn/";
+const learnTermSetId = `${absoluteUrl(learnPath)}#terms`;
+const learnTagSetId = `${absoluteUrl(learnPath)}#tags`;
+
+export interface LearnGuide {
+  title: string;
+  description: string;
+  path: string;
+}
+
+// "Ether (ETH)" → name "Ether", alternateName "ETH"
+function splitTermTitle(title: string): { name: string; alternateName?: string } {
+  const match = /^(.+?)\s*\(([^)]+)\)$/.exec(title.trim());
+  return match ? { name: match[1] ?? title, alternateName: match[2] } : { name: title.trim() };
+}
+
+// A guide's defining term, with the same @id on its own page and in the /learn/ term set
+export function learnTermJsonLd(guide: LearnGuide): JsonLd {
+  const pageUrl = absoluteUrl(guide.path);
+  return {
+    "@type": "DefinedTerm",
+    "@id": `${pageUrl}#term`,
+    ...splitTermTitle(guide.title),
+    description: guide.description,
+    url: pageUrl,
+    termCode: guide.path.split("/").filter(Boolean).at(-1),
+    inDefinedTermSet: { "@id": learnTermSetId },
+  };
+}
+
+// A tag under a guide's title, defined by its tooltip blurb (src/data/learnTagData.ts)
+export function learnTagTermJsonLd(tag: LearnTagName): JsonLd {
+  return {
+    "@type": "DefinedTerm",
+    "@id": `${absoluteUrl(learnPath)}#tag-${tagSlug(tag)}`,
+    name: tag,
+    description: learnTags[tag].blurb,
+    termCode: tagSlug(tag),
+    inDefinedTermSet: { "@id": learnTagSetId },
+  };
+}
+
+// The tags a guide's MDX body passes to <LearnTags tags={[…]} />, in order; unknown names are skipped
+export function learnTagsIn(body: string): LearnTagName[] {
+  const list = /<LearnTags\s+tags=\{\s*\[([^\]]*)\]\s*\}/.exec(body)?.[1] ?? "";
+  const names = [...list.matchAll(/["']([^"']+)["']/g)].map((m) => m[1] ?? "");
+  return names.filter((name): name is LearnTagName => Object.hasOwn(learnTags, name));
+}
+
+const learnCommon = {
+  inLanguage: "en",
+  isAccessibleForFree: true,
+  publisher: organizationRef,
+};
+
+// One guide page: WebPage → DefinedTerm (mainEntity) ← LearningResource (teaches), one part per tier.
+// `tiers` are the page's tier headings in order (simplest first), with their anchor slugs.
+export function learnGuideJsonLd(
+  guide: LearnGuide & {
+    tags: LearnTagName[];
+    tiers: { text: string; slug: string }[];
+    dateModified?: Date;
+  },
+): JsonLd {
+  const pageUrl = absoluteUrl(guide.path);
+  const term = learnTermJsonLd(guide);
+  const termRef = { "@id": term["@id"] };
+  const tags = guide.tags.map(learnTagTermJsonLd);
+  const dateModified = guide.dateModified && contentDate(guide.dateModified);
+  const tiers = guide.tiers.slice(0, learnTierIds.length).map((heading, i) => {
+    const tier = learnTiers[learnTierIds[i] ?? "kid"];
+    return {
+      "@type": "LearningResource",
+      "@id": `${pageUrl}#${heading.slug}`,
+      name: heading.text,
+      url: `${pageUrl}#${heading.slug}`,
+      position: i + 1,
+      educationalLevel: tier.label,
+      teaches: termRef,
+    };
+  });
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${pageUrl}#webpage`,
+        name: guide.title,
+        description: guide.description,
+        url: pageUrl,
+        isPartOf: [{ "@id": `${absoluteUrl(learnPath)}#webpage` }, websiteRef],
+        mainEntity: termRef,
+        about: tags.length ? tags.map((t) => ({ "@id": t["@id"] })) : undefined,
+        dateModified,
+        ...learnCommon,
+      },
+      { ...term, subjectOf: { "@id": `${pageUrl}#learning-resource` } },
+      {
+        "@type": "LearningResource",
+        "@id": `${pageUrl}#learning-resource`,
+        name: guide.title,
+        headline: clip(guide.title, 110),
+        description: guide.description,
+        url: pageUrl,
+        mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
+        teaches: termRef,
+        about: nonEmpty(tags.map((t) => ({ "@id": t["@id"] }))),
+        keywords: nonEmpty(guide.tags)?.join(", "),
+        learningResourceType: "Explainer",
+        educationalLevel: nonEmpty(tiers.map((t) => t.educationalLevel)),
+        hasPart: nonEmpty(tiers),
+        author: organizationRef,
+        dateModified,
+        ...learnCommon,
+      },
+      ...tags,
+    ],
+  };
+}
+
+// The /learn/ overview: a CollectionPage whose main entity is the term set (every guide's term),
+// plus the set of tags the guides use
+export function learnIndexJsonLd(page: {
+  title: string;
+  description: string;
+  guides: LearnGuide[];
+  dateModified?: Date;
+}): JsonLd {
+  const pageUrl = absoluteUrl(learnPath);
+  const tagNames = Object.keys(learnTags) as LearnTagName[];
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${pageUrl}#webpage`,
+        name: page.title,
+        description: page.description,
+        url: pageUrl,
+        isPartOf: websiteRef,
+        about: { "@id": learnTermSetId },
+        mainEntity: { "@id": learnTermSetId },
+        hasPart: { "@id": learnTagSetId },
+        dateModified: page.dateModified && contentDate(page.dateModified),
+        ...learnCommon,
+      },
+      {
+        "@type": "DefinedTermSet",
+        "@id": learnTermSetId,
+        name: `${siteData.name} Learn: Web3 glossary`,
+        description: page.description,
+        url: pageUrl,
+        hasDefinedTerm: page.guides.map(learnTermJsonLd),
+        ...learnCommon,
+      },
+      {
+        "@type": "DefinedTermSet",
+        "@id": learnTagSetId,
+        name: `${siteData.name} Learn: topic tags`,
+        description: "The tags that classify each Learn guide, with a one-line definition of each.",
+        url: pageUrl,
+        hasDefinedTerm: tagNames.map(learnTagTermJsonLd),
+        ...learnCommon,
+      },
+    ],
   };
 }

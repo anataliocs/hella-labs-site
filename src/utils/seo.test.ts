@@ -7,6 +7,11 @@ import {
   contentDate,
   isoDateTime,
   itemListJsonLd,
+  learnGuideJsonLd,
+  learnIndexJsonLd,
+  learnTagsIn,
+  learnTagTermJsonLd,
+  learnTermJsonLd,
   linkedProjectMentions,
   personJsonLd,
   significantLinks,
@@ -364,5 +369,81 @@ describe("softwareSourceCodeJsonLd", () => {
       version: "1.2.3",
       license: "https://spdx.org/licenses/MIT.html",
     });
+  });
+});
+
+describe("Learn JSON-LD", () => {
+  const ether = {
+    title: "Ether (ETH)",
+    description: "What is ether?",
+    path: "/learn/basics/ether/",
+  };
+  const etherUrl = `${site}/learn/basics/ether/`;
+
+  it("finds the tags passed to <LearnTags>, skipping unknown names", () => {
+    const body = `import X from "y";\n\n<LearnTags tags={["Digital Asset", 'Nope', "Blockchain"]} />`;
+    expect(learnTagsIn(body)).toEqual(["Digital Asset", "Blockchain"]);
+    expect(learnTagsIn("no tags here")).toEqual([]);
+  });
+
+  it("builds a DefinedTerm with the abbreviation as alternateName", () => {
+    expect(learnTermJsonLd(ether)).toEqual({
+      "@type": "DefinedTerm",
+      "@id": `${etherUrl}#term`,
+      name: "Ether",
+      alternateName: "ETH",
+      description: "What is ether?",
+      url: etherUrl,
+      termCode: "ether",
+      inDefinedTermSet: { "@id": `${site}/learn/#terms` },
+    });
+  });
+
+  it("defines a tag by its blurb, in the tag set", () => {
+    const tag = learnTagTermJsonLd("Blockchain");
+    expect(tag["@id"]).toBe(`${site}/learn/#tag-blockchain`);
+    expect(tag.inDefinedTermSet).toEqual({ "@id": `${site}/learn/#tags` });
+    expect(typeof tag.description).toBe("string");
+  });
+
+  it("links a guide's page, term, learning resource, tiers and tags", () => {
+    const json = learnGuideJsonLd({
+      ...ether,
+      tags: ["Digital Asset"],
+      tiers: [
+        { text: "Explain like I'm 5", slug: "explain-like-im-5" },
+        { text: "Explain like I'm 14", slug: "explain-like-im-14" },
+      ],
+      dateModified: new Date("2026-12-19T00:00:00Z"),
+    });
+    const graph = json["@graph"] as Record<string, unknown>[];
+    const byId = (id: string) => graph.find((node) => node["@id"] === id);
+
+    const page = byId(`${etherUrl}#webpage`);
+    expect(page?.mainEntity).toEqual({ "@id": `${etherUrl}#term` });
+    expect(page?.dateModified).toBe("2026-12-19");
+
+    expect(byId(`${etherUrl}#term`)?.subjectOf).toEqual({
+      "@id": `${etherUrl}#learning-resource`,
+    });
+
+    const resource = byId(`${etherUrl}#learning-resource`);
+    expect(resource?.teaches).toEqual({ "@id": `${etherUrl}#term` });
+    expect(resource?.educationalLevel).toEqual(["Kid", "Teen"]);
+    expect(resource?.hasPart).toMatchObject([
+      { url: `${etherUrl}#explain-like-im-5`, position: 1, educationalLevel: "Kid" },
+      { url: `${etherUrl}#explain-like-im-14`, position: 2, educationalLevel: "Teen" },
+    ]);
+
+    expect(byId(`${site}/learn/#tag-digital-asset`)?.["@type"]).toBe("DefinedTerm");
+  });
+
+  it("lists every guide's term in the /learn/ DefinedTermSet", () => {
+    const json = learnIndexJsonLd({ title: "Learn", description: "Guides", guides: [ether] });
+    const graph = json["@graph"] as Record<string, unknown>[];
+    const terms = graph.find((node) => node["@id"] === `${site}/learn/#terms`);
+    expect(terms?.["@type"]).toBe("DefinedTermSet");
+    expect(terms?.hasDefinedTerm).toEqual([learnTermJsonLd(ether)]);
+    expect(graph[0]?.mainEntity).toEqual({ "@id": `${site}/learn/#terms` });
   });
 });
