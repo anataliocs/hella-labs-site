@@ -24,6 +24,15 @@
   --sl-color-accent-high: #5c007f;
 }
 
+/* Nothing in the page may widen it: an open tooltip pokes past the right edge for a frame before
+   src/scripts/tooltips.ts nudges it back, and mobile Chrome widens the layout to fit it and then
+   stays wide, pushing the menu and search buttons off-screen. `clip` (unlike `hidden`) makes no
+   scroll container, so sticky elements still work; the fixed header and the menu popover aren't
+   clipped by it. */
+.page {
+  overflow-x: clip;
+}
+
 /* The right sidebar (table of contents) is a flex item with `order: 2`, so it paints after the main
    pane and covers anything that pops out of it, like the link explainers below. Flex items honor
    z-index without positioning; 1 keeps the pane under the navbar and mobile menu (z-index 5+). */

@@ -23,11 +23,15 @@ function place(wrapper: Element) {
 
 function onEnter(event: Event) {
   const wrapper = (event.target as Element | null)?.closest?.("[data-tooltip]");
-  // Measure on the next frame, once :hover / :focus-within has shown the tooltip
-  if (wrapper) requestAnimationFrame(() => place(wrapper));
+  if (!wrapper) return;
+  // Place it now if :hover / :focus-within already shows it (mouse, keyboard, and the mouseover a
+  // tap sends), and again next frame for the cases where the tooltip only shows after the event
+  place(wrapper);
+  requestAnimationFrame(() => place(wrapper));
 }
 
 document.addEventListener("pointerover", onEnter);
+document.addEventListener("mouseover", onEnter);
 document.addEventListener("focusin", onEnter);
 
 document.addEventListener("keydown", (event) => {
