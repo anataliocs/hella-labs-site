@@ -167,12 +167,17 @@ const reports = defineCollection({
 
 // Learn section (/learn/…), rendered by Starlight with its own layout. Entries live under
 // src/content/docs/learn/ so their URLs sit under /learn/; `lastUpdated` drives the sitemap <lastmod>.
-// `related` lists other guides (by id, e.g. "learn/basics/ether") for the page's "Keep learning"
+// `summary` is a one-line explainer (see below). `related` lists other guides (by id, e.g. "learn/basics/ether") for the page's "Keep learning"
 // cards (src/components/learn/RelatedGuides.astro) and its JSON-LD relatedLink.
 const docs = defineCollection({
   loader: docsLoader(),
   schema: docsSchema({
-    extend: z.object({ related: z.array(reference("docs")).default([]) }),
+    extend: z.object({
+      // One plain-English line on what the term is: the hover explainer on links to the guide
+      // (src/components/starlight/MarkdownContent.astro) and the guide's card blurb
+      summary: z.string().max(140).optional(),
+      related: z.array(reference("docs")).default([]),
+    }),
   }),
 });
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addGuideTooltips,
   firstSentence,
   guidePath,
   guidesForPost,
@@ -72,5 +73,47 @@ describe("guide ↔ post links", () => {
       ethereum,
     ]);
     expect(guidesForPost(post("y", ["CSS"]), [web3])).toEqual([]);
+  });
+});
+
+describe("addGuideTooltips", () => {
+  const tooltips = new Map([
+    [
+      "/learn/basics/ether/",
+      {
+        title: "Ether (ETH)",
+        summary: "Ethereum's own money & <fees>",
+        from: "#d60067",
+        to: "#8311c0",
+      },
+    ],
+    [
+      "/learn/basics/web3/",
+      { title: "Web3", summary: "Own your stuff", from: "#ae00ee", to: "#4643ec" },
+    ],
+  ]);
+
+  it("wraps plain guide links with a numbered tooltip: gradient term header, then the summary", () => {
+    const html =
+      '<p>Pay <a href="/learn/basics/ether/">fees</a> on <a href="/learn/basics/web3/">Web3</a></p>';
+    expect(addGuideTooltips(html, tooltips)).toBe(
+      '<p>Pay <span class="learn-term"><a href="/learn/basics/ether/" aria-describedby="learn-tip-1">fees</a>' +
+        '<span id="learn-tip-1" role="tooltip" class="learn-term-tip" style="--tip-from: #d60067; --tip-to: #8311c0;">' +
+        '<strong class="learn-term-title">Ether (ETH)</strong>' +
+        '<span class="learn-term-text">Ethereum&#39;s own money &#38; &#60;fees&#62;</span></span></span>' +
+        ' on <span class="learn-term"><a href="/learn/basics/web3/" aria-describedby="learn-tip-2">Web3</a>' +
+        '<span id="learn-tip-2" role="tooltip" class="learn-term-tip" style="--tip-from: #ae00ee; --tip-to: #4643ec;">' +
+        '<strong class="learn-term-title">Web3</strong>' +
+        '<span class="learn-term-text">Own your stuff</span></span></span></p>',
+    );
+  });
+
+  it("leaves other links, cards and guides without a tooltip alone", () => {
+    const html = [
+      '<a href="/videos/">Videos</a>',
+      '<a href="/learn/basics/ethereum/">Ethereum</a>',
+      '<a href="/learn/basics/ether/" class="card"><span>Ether</span></a>',
+    ].join("");
+    expect(addGuideTooltips(html, tooltips)).toBe(html);
   });
 });

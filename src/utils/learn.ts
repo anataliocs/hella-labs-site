@@ -55,3 +55,39 @@ export function guidesForPost<G extends GuideLike>(post: PostLike, guides: G[]):
 export function sortGuides<G extends { data: { sidebar: { order?: number } } }>(guides: G[]): G[] {
   return [...guides].sort((a, b) => (a.data.sidebar.order ?? 0) - (b.data.sidebar.order ?? 0));
 }
+
+const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+export interface GuideTooltip {
+  // The guide's term, shown bold in the tooltip's gradient header
+  title: string;
+  summary: string;
+  // Header gradient stops (white text on them must meet WCAG AA)
+  from: string;
+  to: string;
+}
+
+// Wraps each plain in-text link to a Learn guide (`<a href="/learn/basics/x/">text</a>`, as Markdown
+// renders it) with a tooltip: the guide's term in a gradient header, then its summary, tied to the
+// link by aria-describedby. Links with other attributes or markup inside (cards, the sidebar) are
+// left alone, as are links to pages not in `tooltips`, which is keyed by the href as rendered.
+export function addGuideTooltips(html: string, tooltips: Map<string, GuideTooltip>): string {
+  let count = 0;
+  return html.replace(
+    /<a href="([^"]+)">([^<]+)<\/a>/g,
+    (link: string, href: string, text: string) => {
+      const tip = tooltips.get(href);
+      if (!tip) return link;
+      const id = `learn-tip-${++count}`;
+      const colors = `--tip-from: ${escapeHtml(tip.from)}; --tip-to: ${escapeHtml(tip.to)};`;
+      return (
+        `<span class="learn-term">` +
+        `<a href="${href}" aria-describedby="${id}">${text}</a>` +
+        `<span id="${id}" role="tooltip" class="learn-term-tip" style="${colors}">` +
+        `<strong class="learn-term-title">${escapeHtml(tip.title)}</strong>` +
+        `<span class="learn-term-text">${escapeHtml(tip.summary)}</span>` +
+        `</span></span>`
+      );
+    },
+  );
+}

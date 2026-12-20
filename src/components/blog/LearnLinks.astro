@@ -43,7 +43,9 @@ const guides = guidesForPost(post, sortGuides(await getCollection("docs", isLear
           >
             {guide.data.title}, explained at four levels
           </a>
-          <p class="text-sm text-fg-muted">{firstSentence(guide.data.description ?? "")}</p>
+          <p class="text-sm text-fg-muted">
+            {guide.data.summary ?? firstSentence(guide.data.description ?? "")}
+          </p>
         </li>
       ))}
     </ul>

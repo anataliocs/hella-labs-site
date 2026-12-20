@@ -23,3 +23,78 @@
   --sl-color-accent: #ae00ee;
   --sl-color-accent-high: #5c007f;
 }
+
+/* Hover/focus explainer on in-text links to a Learn guide (components/starlight/MarkdownContent.astro) */
+.learn-term {
+  position: relative;
+}
+
+.learn-term > a {
+  text-decoration-style: dotted;
+  text-underline-offset: 0.2em;
+}
+
+.sl-markdown-content .learn-term-tip {
+  position: absolute;
+  bottom: calc(100% + 0.4rem);
+  left: 0;
+  z-index: 10;
+  width: max-content;
+  max-width: min(18rem, 80vw);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+  background: var(--sl-color-gray-6);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+  color: var(--sl-color-white);
+  font-size: var(--sl-text-xs);
+  font-weight: 400;
+  line-height: 1.45;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(2px);
+  transition:
+    opacity 0.15s,
+    transform 0.15s,
+    visibility 0.15s;
+}
+
+/* The guide's term, bold and centered on its own gradient (white text is AA on every stop) */
+.sl-markdown-content .learn-term-title {
+  display: block;
+  padding: 0.35rem 0.75rem;
+  border-radius: calc(0.5rem - 1px) calc(0.5rem - 1px) 0 0;
+  background: linear-gradient(135deg, var(--tip-from), var(--tip-to));
+  color: #fff;
+  font-size: var(--sl-text-sm);
+  font-weight: 700;
+  text-align: center;
+}
+
+.sl-markdown-content .learn-term-text {
+  display: block;
+  padding: 0.5rem 0.75rem;
+}
+
+/* Bridges the gap above the link so the pointer can move onto the explainer (WCAG 1.4.13) */
+.learn-term-tip::after {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 0.4rem;
+  content: "";
+}
+
+.learn-term:is(:hover, :focus-within):not([data-dismissed]) > .learn-term-tip {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .learn-term-tip {
+    transition: none;
+  }
+}

@@ -1,0 +1,47 @@
+---
+// Starlight MarkdownContent override: the page body as Starlight renders it, with a hover/focus
+// explainer on every in-text link to a Learn guide: its term in a gradient header, then its
+// `summary` (see addGuideTooltips in src/utils/learn.ts). The tooltip is plain HTML tied to the link by aria-describedby, so it works
+// without JS; the script only lets Escape dismiss it. Styles live in src/styles/starlight.css.
+import Default from "@astrojs/starlight/components/MarkdownContent.astro";
+import { getCollection } from "astro:content";
+import { tagGradients } from "@src/data/tagColorsData";
+import {
+  addGuideTooltips,
+  guidePath,
+  isLearnGuide,
+  sortGuides,
+  type GuideTooltip,
+} from "@src/utils/learn";
+import { url } from "@src/utils/path";
+
+// Each guide's header gradient comes from the tag palette in sidebar order, so every guide gets its
+// own (unique while there are no more guides than palette entries)
+const guides = sortGuides(await getCollection("docs", isLearnGuide));
+const tooltips = new Map<string, GuideTooltip>(
+  guides.flatMap((guide, i) => {
+    const { summary } = guide.data;
+    const gradient = tagGradients[i % tagGradients.length];
+    if (!summary || !gradient) return [];
+    return [[url(guidePath(guide)), { title: guide.data.title, summary, ...gradient }]];
+  }),
+);
+const html = addGuideTooltips(await Astro.slots.render("default"), tooltips);
+---
+
+<Default>
+  <Fragment set:html={html} />
+</Default>
+
+<script>
+  // WCAG 1.4.13: let people dismiss the explainer without moving the pointer or focus
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    document.querySelectorAll(".learn-term:hover, .learn-term:focus-within").forEach((term) => {
+      term.setAttribute("data-dismissed", "");
+      const reset = () => term.removeAttribute("data-dismissed");
+      term.addEventListener("pointerleave", reset, { once: true });
+      term.addEventListener("focusout", reset, { once: true });
+    });
+  });
+</script>
