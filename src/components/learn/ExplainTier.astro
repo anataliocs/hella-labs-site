@@ -41,7 +41,6 @@ const total = learnTierIds.length;
     align-items: flex-start;
     margin-block: 1.5rem;
     padding: 1.5rem 1.5rem 1.5rem 1.75rem;
-    overflow: hidden;
     border: 1px solid color-mix(in srgb, var(--tier-to) 35%, var(--sl-color-hairline));
     border-radius: 1rem;
     background: linear-gradient(
@@ -54,13 +53,23 @@ const total = learnTierIds.length;
       box-shadow 0.2s ease;
   }
 
-  /* Gradient accent edge */
+  /* Gradient accent edge: a 0.3rem strip of background on a layer the card's (inner) shape, so the
+     rounded corners clip it without overflow: hidden on the card, which would cut off the link
+     explainers (.learn-term-tip) that pop out past its edges */
   .tier::before {
     position: absolute;
-    inset: 0 auto 0 0;
-    width: 0.3rem;
-    background: linear-gradient(180deg, var(--tier-from), var(--tier-to));
+    inset: 0;
+    border-radius: calc(1rem - 1px);
+    background: linear-gradient(180deg, var(--tier-from), var(--tier-to)) 0 0 / 0.3rem 100%
+      no-repeat;
+    pointer-events: none;
     content: "";
+  }
+
+  /* Lift the card while one of its link explainers is open, so the explainer paints over the
+     neighboring cards (the hover transform gives each card its own stacking context) */
+  .tier:has(:global(.learn-term:hover), :global(.learn-term:focus-within)) {
+    z-index: 1;
   }
 
   .tier:hover {

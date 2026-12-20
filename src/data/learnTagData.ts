@@ -69,6 +69,11 @@ export const learnTags = {
     from: "#a21caf",
     to: "#4338ca",
   },
+  Identity: {
+    blurb: "Who you are online: the name or address apps recognize you by.",
+    from: "#6d28d9",
+    to: "#be185d",
+  },
   Infrastructure: {
     blurb: "The base layer other apps and services are built on top of.",
     from: "#334155",
@@ -83,6 +88,11 @@ export const learnTags = {
     blurb: "Users and builders share decisions about how a system changes.",
     from: "#9a3412",
     to: "#7c3aed",
+  },
+  "Self-Custody": {
+    blurb: "Holding your own keys and assets yourself, instead of trusting a company to hold them.",
+    from: "#9d174d",
+    to: "#1d4ed8",
   },
 } as const satisfies Record<string, LearnTag>;
 

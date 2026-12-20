@@ -1,0 +1,165 @@
+---
+title: Account
+description: What is an Ethereum account, why does it matter, and why not just sign up with an email and password? Explained in plain English for a five-year-old, a teenager, a tech-savvy adult and a CS grad.
+summary: Your own address on Ethereum. It holds your ETH and tokens, and only your key can move them.
+lastUpdated: 2026-12-20
+related:
+  - learn/basics/ether
+  - learn/basics/ethereum
+  - learn/basics/decentralization
+sidebar:
+  order: 5
+---
+
+import ExplainTier from "@src/components/learn/ExplainTier.astro";
+import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
+import LearnTags from "@src/components/learn/LearnTags.astro";
+import RelatedGuides from "@src/components/learn/RelatedGuides.astro";
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+<LearnTags tags={["Identity", "Self-Custody", "Digital Asset"]} />
+
+<ExplainTier tier="kid">
+
+## Explain like I'm 5
+
+<ExplainPoint kind="what">
+  An account is your very own cubby, with your name on it, where your tokens are kept. Only you have
+  the special key that opens it.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Nobody else can take tokens out of your cubby, not even the biggest kid in class, because only
+  your key works.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  If you lose your key, nobody can open your cubby for you, not even the teacher, and everyone can
+  peek through the window and count what's inside. If someone gets your key, they get your stuff.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just let the teacher keep everyone's stuff?">
+  The teacher could lose it, hand it to her favorites, or tell you that you can't have it back
+  today.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="teen">
+
+## Explain like I'm 14
+
+<ExplainPoint kind="what">
+  An Ethereum account is your own unique address and identity on the network: it tracks your ETH and
+  tokens, and you control it with a secret key kept in a wallet app.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  You can make one in seconds for free, with no ID, no minimum age and no one's permission, and no
+  company can lock you out of it.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  There's no "forgot password" button: lose your recovery phrase or get tricked into signing
+  something bad and your stuff is gone, and anyone can look up your account's balance and history.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just sign up with an email and password?">
+  Then the company owns the account: it can ban you, get hacked and leak your password, or shut down
+  and take everything with it.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="adult">
+
+## Explain like I'm a tech-savvy adult
+
+<ExplainPoint kind="what">
+  An account is an address on [Ethereum](/learn/basics/ethereum/) that holds a balance of
+  [ETH](/learn/basics/ether/) and tokens. Regular accounts are controlled by a private key in your
+  wallet; contract accounts are controlled by code.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Your account is your login and your bank account in one: the same address works in every app,
+  signs you in without a password, and only your key can move what it holds.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Self-custody puts security on you: recovery phrases get lost, phished or stolen, and there's no
+  help desk. Addresses are public, so anyone who links one to your name can see everything you've
+  done with it. Smart accounts add recovery and spending limits, but bring their own contract risk.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just keep it all at an exchange?">
+  Then it's their account, not yours: they can freeze withdrawals, ask for more ID whenever they
+  like, and if they're hacked or go bankrupt, your funds are tied up with their creditors.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="grad">
+
+## Explain like I'm a CS grad
+
+<ExplainPoint kind="what">
+  An account is an entry in Ethereum's world state keyed by a 20-byte address, holding a nonce, a
+  balance, a storage root and a code hash. Externally owned accounts (EOAs) are keypairs whose
+  address derives from a secp256k1 public key, and only their signed transactions can start a state
+  change; contract accounts have code and storage but no key, and act only when called.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Authorization is a signature check anyone can verify, so there's no account registry, admin or
+  session to compromise, and the nonce orders an account's transactions and blocks replays. Account
+  abstraction (ERC-4337, EIP-7702) makes validation itself programmable: multisig, passkeys, social
+  recovery and sponsored gas.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  An EOA is a single key with no rotation or revocation, so one leak is total and permanent; ECDSA
+  over secp256k1 isn't post-quantum; every balance and transaction is public and linkable; and smart
+  accounts move the risk into contract code, bundlers and paymasters.
+</ExplainPoint>
+
+<ExplainPoint
+  kind="alternative"
+  label="Why don't we just use a username, a password and an accounts table?"
+>
+  A server-side accounts table makes the operator the root of trust: it can reset credentials,
+  impersonate users, rewrite balances or lock accounts, and one breach of its database exposes
+  everyone at once.
+</ExplainPoint>
+
+</ExplainTier>
+
+## Keep learning
+
+<RelatedGuides />
+
+## Dive deeper
+
+<CardGrid>
+  <LinkCard
+    title="Ethereum accounts (ethereum.org docs)"
+    description="The two account types, the fields every account holds and how keys and addresses work."
+    href="https://ethereum.org/developers/docs/accounts/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="Ethereum wallets (ethereum.org)"
+    description="How wallets hold your keys and give you access to your account."
+    href="https://ethereum.org/wallets/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="Account abstraction (ethereum.org)"
+    description="How smart accounts add recovery, spending limits and gasless transactions."
+    href="https://ethereum.org/roadmap/account-abstraction/"
+    target="_blank"
+    rel="noopener"
+  />
+</CardGrid>
