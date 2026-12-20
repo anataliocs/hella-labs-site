@@ -1,0 +1,132 @@
+---
+// Tag row under a Learn page's title. Each tag is a translucent pill in its own gradient, with a glow; hovering or
+// keyboard-focusing it shows a short blurb (from learnTagData.ts) in a tooltip, and Escape hides it.
+// Learn pages render in Starlight without the site's Tailwind build, hence the scoped styles.
+import { learnTags, type LearnTagName } from "@src/data/learnTagData";
+
+interface Props {
+  tags: LearnTagName[];
+}
+
+const { tags } = Astro.props;
+const slug = (tag: string) => `learn-tag-${tag.toLowerCase().replace(/\W+/g, "-")}`;
+---
+
+<ul class="tags not-content" aria-label="Tags">
+  {tags.map((tag) => (
+    <li class="tag" style={`--tag-from: ${learnTags[tag].from}; --tag-to: ${learnTags[tag].to};`}>
+      <button type="button" class="pill" aria-describedby={slug(tag)}>
+        {tag}
+      </button>
+      <span id={slug(tag)} role="tooltip" class="tip">
+        {learnTags[tag].blurb}
+      </span>
+    </li>
+  ))}
+</ul>
+
+<script>
+  // WCAG 1.4.13: let people dismiss the tooltip without moving the pointer or focus
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    document.querySelectorAll(".tag:hover, .tag:has(.pill:focus-visible)").forEach((tag) => {
+      tag.setAttribute("data-dismissed", "");
+      tag.addEventListener("pointerleave", () => tag.removeAttribute("data-dismissed"), {
+        once: true,
+      });
+      tag.addEventListener("focusout", () => tag.removeAttribute("data-dismissed"), {
+        once: true,
+      });
+    });
+  });
+</script>
+
+<style>
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tag {
+    position: relative;
+  }
+
+  .pill {
+    padding: 0.4rem 0.95rem;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: 999px;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--tag-from) 90%, transparent),
+      color-mix(in srgb, var(--tag-to) 90%, transparent)
+    );
+    box-shadow:
+      0 1px 3px rgb(0 0 0 / 0.18),
+      0 0 12px color-mix(in srgb, var(--tag-to) 30%, transparent);
+    color: #fff;
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: help;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s,
+      transform 0.2s;
+  }
+
+  .tag:hover .pill,
+  .pill:focus-visible {
+    border-color: rgb(255 255 255 / 0.32);
+    box-shadow:
+      0 2px 6px rgb(0 0 0 / 0.22),
+      0 0 18px color-mix(in srgb, var(--tag-from) 45%, transparent);
+    transform: translateY(-1px);
+  }
+
+  .pill:focus-visible {
+    outline: 2px solid var(--tag-from);
+    outline-offset: 2px;
+  }
+
+  .tip {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    z-index: 10;
+    width: max-content;
+    max-width: min(18rem, 80vw);
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    background: var(--sl-color-gray-6);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+    color: var(--sl-color-white);
+    font-size: var(--sl-text-xs);
+    line-height: 1.45;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-2px);
+    transition:
+      opacity 0.15s,
+      transform 0.15s,
+      visibility 0.15s;
+  }
+
+  .tag:is(:hover, :has(.pill:focus-visible)):not([data-dismissed]) .tip {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pill,
+    .tip {
+      transition: none;
+    }
+  }
+</style>

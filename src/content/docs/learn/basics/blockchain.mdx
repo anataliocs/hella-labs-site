@@ -8,12 +8,10 @@ sidebar:
 
 import ExplainTier from "@src/components/learn/ExplainTier.astro";
 import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
-import { Badge, CardGrid, LinkCard } from "@astrojs/starlight/components";
+import LearnTags from "@src/components/learn/LearnTags.astro";
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
-<Badge text="Datastore" />
-<Badge text="Distributed Ledger" />
-<Badge text="Infrastructure" />
-<Badge text="Distributed Network" />
+<LearnTags tags={["Datastore", "Distributed Ledger", "Infrastructure", "Distributed Network"]} />
 
 <ExplainTier tier="kid">
 

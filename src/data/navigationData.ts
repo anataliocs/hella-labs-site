@@ -74,16 +74,7 @@ export const mainNav: NavItem[] = [
     ],
   },
   {
-    title: "Learn",
-    href: "/learn/",
-    icon: "fa6-solid:graduation-cap",
-    children: [
-      { title: "Overview", href: "/learn/", exact: true, icon: "fa6-solid:lightbulb" },
-      { title: "Basics", href: "/learn/basics/web3/", icon: "fa6-brands:ethereum" },
-    ],
-  },
-  {
-    title: "Blog",
+    title: "Content",
     href: "/blog/",
     icon: "fa6-solid:pen-nib",
     children: [
@@ -92,6 +83,7 @@ export const mainNav: NavItem[] = [
       // normal page load; /blog/latest/ stays as a redirect for shared links.
       { title: "Latest Post", href: latestPostHref, icon: "fa6-solid:clock" },
       { title: "Series", href: "/blog/series/", icon: "fa6-solid:book-open" },
+      { title: "Videos", href: "/videos/", icon: "fa6-brands:youtube" },
     ],
   },
   {
@@ -105,9 +97,16 @@ export const mainNav: NavItem[] = [
       { title: "Careers", href: "/careers/", icon: "fa6-solid:user-tie" },
     ],
   },
-  // Kept last so it sits at the far right of the header nav
-  { title: "Contact", href: "/contact/", icon: "fa6-solid:envelope" },
+  {
+    title: "Learn",
+    href: "/learn/",
+    icon: "fa6-solid:graduation-cap",
+    children: [
+      { title: "Overview", href: "/learn/", exact: true, icon: "fa6-solid:lightbulb" },
+      { title: "Basics", href: "/learn/basics/web3/", icon: "fa6-brands:ethereum" },
+    ],
+  },
 ];
 
 // Header call-to-action (rocket button)
-export const navCta = { href: "/contact/", label: "Contact Hella Labs" };
+export const navCta = { href: "/contact/", label: "Contact" };

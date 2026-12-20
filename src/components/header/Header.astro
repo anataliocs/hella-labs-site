@@ -134,7 +134,9 @@ const linkClass =
       <div class="mr-6 border-r border-line-alt pr-4 lg:max-xl:mr-3 lg:max-xl:pr-3 max-lg:mr-2 max-lg:pr-2">
         <ThemeToggle />
       </div>
-      <Button href={navCta.href} size="sm" icon="fa6-solid:rocket" label={navCta.label} />
+      <Button href={navCta.href} size="sm" icon="fa6-solid:rocket">
+        {navCta.label}
+      </Button>
     </div>
 
     <button

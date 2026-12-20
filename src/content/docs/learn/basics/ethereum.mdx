@@ -3,16 +3,15 @@ title: Ethereum
 description: What is Ethereum, why does it matter, and why not just trust a bank or big company? Explained in plain English for a five-year-old, a teenager, a tech-savvy adult and a CS grad.
 lastUpdated: 2026-12-19
 sidebar:
-  order: 2
+  order: 3
 ---
 
 import ExplainTier from "@src/components/learn/ExplainTier.astro";
 import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
-import { Badge, CardGrid, LinkCard } from "@astrojs/starlight/components";
+import LearnTags from "@src/components/learn/LearnTags.astro";
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
-<Badge text="Blockchain" />
-<Badge text="Ecosystem" />
-<Badge text="Decentralized Network" />
+<LearnTags tags={["Blockchain", "Ecosystem", "Decentralized Network"]} />
 
 <ExplainTier tier="kid">
 

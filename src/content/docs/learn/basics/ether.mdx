@@ -3,15 +3,15 @@ title: Ether (ETH)
 description: What is ether (ETH), why does it matter, and why not just use dollars in a bank or app? Explained in plain English for a five-year-old, a teenager, a tech-savvy adult and a CS grad.
 lastUpdated: 2026-12-19
 sidebar:
-  order: 3
+  order: 4
 ---
 
 import ExplainTier from "@src/components/learn/ExplainTier.astro";
 import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
-import { Badge, CardGrid, LinkCard } from "@astrojs/starlight/components";
+import LearnTags from "@src/components/learn/LearnTags.astro";
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
-<Badge text="Digital Asset" />
-<Badge text="Digital Currency" />
+<LearnTags tags={["Digital Asset", "Digital Currency"]} />
 
 <ExplainTier tier="kid">
 

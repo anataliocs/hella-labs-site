@@ -1,0 +1,171 @@
+---
+title: Decentralization
+description: What is decentralization? Spreading power, data and decisions across many independent parties so no single point of failure or monopoly controls a system. Explained in plain English for a five-year-old, a teenager, a tech-savvy adult and a CS grad.
+lastUpdated: 2026-12-19
+sidebar:
+  order: 2
+---
+
+import ExplainTier from "@src/components/learn/ExplainTier.astro";
+import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
+import LearnTags from "@src/components/learn/LearnTags.astro";
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+<LearnTags
+  tags={["Design Philosophy", "Shared Governance", "Fault Tolerance", "Interoperability"]}
+/>
+
+<ExplainTier tier="kid">
+
+## Explain like I'm 5
+
+<ExplainPoint kind="what">
+  Decentralization means nobody is the boss of the whole playground. Lots of kids each look after a
+  little part of it, and everyone gets a say in the rules.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  If one kid goes home sick, the games keep going. Nobody can take all the toys and keep them, and
+  the swings and the sandbox work together, so you can play with whoever you like.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Deciding things takes longer because lots of kids have to agree, and sometimes the vote doesn't go
+  your way.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just let one kid be the boss?">
+  Then that kid can keep all the best toys, change the rules whenever they want, or kick you out of
+  the game, and if they go home, nobody can play at all.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="teen">
+
+## Explain like I'm 14
+
+<ExplainPoint kind="what">
+  Decentralization means spreading control of a system across lots of independent people and
+  computers instead of putting one company or person in charge of it.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  There's no single server that can crash and take everything down, and no single company that owns
+  all your data or can ban you on a whim. Because the rules are shared and open, different apps can
+  plug into the same system, and the people who use it get a say in how it changes.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Changes are slower because many groups have to agree, there's no help desk to reset your password
+  or undo a mistake, and you're responsible for keeping your own account safe.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just let one big company run it?">
+  That works until the company changes the rules, raises prices, sells your data, locks your stuff
+  inside its app, or goes down. When one company owns the platform, you have nowhere else to go.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="adult">
+
+## Explain like I'm a tech-savvy adult
+
+<ExplainPoint kind="what">
+  Decentralization is the principle of spreading infrastructure, data and decision-making across
+  many independent parties so that no single organization can control, censor or break the system.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  It removes single points of failure, so one outage, hack or bankruptcy can't take everything
+  offline. It stops power and data from piling up in a few platforms that can act as monopolies,
+  setting prices and rules for everyone. Shared governance gives users and builders a vote on
+  upgrades, and open standards make systems interoperable, so your assets and identity move between
+  apps instead of being locked into one.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Coordination is slow and messy: upgrades need broad agreement, governance can be captured by large
+  token holders, and there's no customer support or chargebacks. Decentralization is also a
+  spectrum, and many "decentralized" projects still depend on a few companies for hosting, front
+  ends or keys.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just regulate the big platforms?">
+  Regulation helps, but it's slow, limited to one country, and still leaves one company holding the
+  data and the off switch. Decentralization designs the concentration out of the system instead of
+  hoping a regulator catches it after the fact.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="grad">
+
+## Explain like I'm a CS grad
+
+<ExplainPoint kind="what">
+  Decentralization is distributing a system along three axes: architectural (how many physical nodes
+  it runs on), political (how many independent parties control those nodes) and logical (whether it
+  behaves as one monolithic state). Blockchains are architecturally and politically decentralized
+  but logically centralized: many operators maintaining one shared state.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Raising the number of independent parties needed to halt, censor or rewrite the system (its
+  Nakamoto coefficient) gives fault tolerance and collusion resistance. Open protocols and shared
+  state turn platforms into public infrastructure with credible neutrality: anyone can run a node,
+  build a compatible client or compose with existing contracts, and governance (rough consensus,
+  EIPs, on-chain voting) spreads decision rights beyond any single vendor.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Coordination cost rises with the number of parties: BFT protocols need O(n²) messaging or
+  committees, upgrades require social consensus and risk hard forks, and economies of scale keep
+  pulling toward re-centralization (dominant clients, staking pools, block builders, RPC providers).
+  Token voting is plutocratic and open to vote buying.
+</ExplainPoint>
+
+<ExplainPoint
+  kind="alternative"
+  label="Why don't we just build a replicated system run by one operator?"
+>
+  Multi-region replication handles crash faults, but one operator still holds root access, sets the
+  rules and can censor or rewrite data. Political centralization is the failure mode that redundancy
+  alone can't fix.
+</ExplainPoint>
+
+</ExplainTier>
+
+## Dive deeper
+
+<CardGrid>
+  <LinkCard
+    title="The Meaning of Decentralization (Vitalik Buterin)"
+    description="The architectural, political and logical axes of decentralization, and why they matter."
+    href="https://medium.com/@VitalikButerin/the-meaning-of-decentralization-a0c92b76a274"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="What is Web3? (ethereum.org)"
+    description="How decentralization, ownership and open protocols shape the next generation of apps."
+    href="https://ethereum.org/web3/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="Client diversity (ethereum.org docs)"
+    description="Why running many independent client implementations keeps Ethereum resilient."
+    href="https://ethereum.org/developers/docs/nodes-and-clients/client-diversity/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="Decentralization in Blockchain Explained (Kaleido)"
+    description="Why the word is so confusing: business, physical and transactional decentralization, and how people mix them up."
+    href="https://www.kaleido.io/blockchain-blog/decentralization-explained-part-1-the-shocking-reason-this-is-all-so-confusing"
+    target="_blank"
+    rel="noopener"
+  />
+</CardGrid>

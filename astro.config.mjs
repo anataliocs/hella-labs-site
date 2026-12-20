@@ -230,7 +230,7 @@ export default defineConfig({
       sidebar: [
         { label: "Overview", link: "/learn/" },
         { label: "Basics", items: [{ autogenerate: { directory: "learn/basics" } }] },
-        { label: "Videos", link: "/videos/" },
+        { label: "Advanced", items: [{ label: "Videos", link: "/videos/" }] },
       ],
     }),
     mdx(),
