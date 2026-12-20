@@ -381,8 +381,9 @@ describe("Learn JSON-LD", () => {
   const etherUrl = `${site}/learn/basics/ether/`;
 
   it("finds the tags passed to <LearnTags>, skipping unknown names", () => {
-    const body = `import X from "y";\n\n<LearnTags tags={["Digital Asset", 'Nope', "Blockchain"]} />`;
-    expect(learnTagsIn(body)).toEqual(["Digital Asset", "Blockchain"]);
+    // language=TEXT (an MDX fixture, not code to type-check)
+    const mdx = 'Intro text\n\n<LearnTags tags={["Digital Asset", \'Nope\', "Blockchain"]} />';
+    expect(learnTagsIn(mdx)).toEqual(["Digital Asset", "Blockchain"]);
     expect(learnTagsIn("no tags here")).toEqual([]);
   });
 

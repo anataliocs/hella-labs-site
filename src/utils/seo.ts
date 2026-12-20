@@ -577,7 +577,7 @@ export function learnTagTermJsonLd(tag: LearnTagName): JsonLd {
 
 // The tags a guide's MDX body passes to <LearnTags tags={[…]} />, in order; unknown names are skipped
 export function learnTagsIn(body: string): LearnTagName[] {
-  const list = /<LearnTags\s+tags=\{\s*\[([^\]]*)\]\s*\}/.exec(body)?.[1] ?? "";
+  const list = /<LearnTags\s+tags=\{\s*\[([^\]]*)]\s*}/.exec(body)?.[1] ?? "";
   const names = [...list.matchAll(/["']([^"']+)["']/g)].map((m) => m[1] ?? "");
   return names.filter((name): name is LearnTagName => Object.hasOwn(learnTags, name));
 }
