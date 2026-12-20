@@ -1,0 +1,164 @@
+---
+title: Wallet
+description: What is a crypto wallet, why does it matter, and why not just let an exchange hold your crypto for you? Explained in plain English for a five-year-old, a teenager, a tech-savvy adult and a CS grad.
+summary: The app or device that holds your keys, so you can see, send and sign from your account.
+lastUpdated: 2026-12-20
+related:
+  - learn/basics/account
+  - learn/basics/ether
+  - learn/basics/decentralization
+sidebar:
+  order: 6
+---
+
+import ExplainTier from "@src/components/learn/ExplainTier.astro";
+import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
+import LearnTags from "@src/components/learn/LearnTags.astro";
+import RelatedGuides from "@src/components/learn/RelatedGuides.astro";
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+<LearnTags tags={["Self-Custody", "Key Management", "Identity"]} />
+
+<ExplainTier tier="kid">
+
+## Explain like I'm 5
+
+<ExplainPoint kind="what">
+  A wallet is your special key ring. It holds the key to your cubby and contains a special pen you
+  need to write in the special notebook.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  You keep the key ring yourself, so you can use your tokens anytime without asking a grown-up to
+  open your cubby for you.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  If you drop your key ring or a trickster borrows it, they can empty your cubby, and write notes in
+  the special notebook pretending to be you.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just let the teacher hold our keys?">
+  Then you have to ask her every time, she might say no or be away, and if she loses the key ring,
+  everybody's cubby is stuck.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="teen">
+
+## Explain like I'm 14
+
+<ExplainPoint kind="what">
+  A wallet is an app, or a small device, that keeps the secret key to your Ethereum account. It
+  shows your balance and lets you send ETH or tokens and log in to apps.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  It puts you in charge: no sign-up, no company in the middle, and the same wallet works with
+  thousands of apps.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  The wallet doesn't actually hold your money, it holds your key. Lose the recovery phrase or
+  approve a scam pop-up, and nobody can get it back for you.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just let an exchange app hold it for us?">
+  Then the exchange holds the key, so it's really their crypto: they can freeze it, limit
+  withdrawals or lose it in a hack.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="adult">
+
+## Explain like I'm a tech-savvy adult
+
+<ExplainPoint kind="what">
+  A wallet is software or hardware that manages the private keys for your
+  [accounts](/learn/basics/account/): it shows balances, signs transactions and connects you to
+  apps. Your [ETH](/learn/basics/ether/) and tokens live on the blockchain, not in the wallet.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Whoever holds the keys controls the funds, so a self-custody wallet gives you direct ownership: no
+  bank, no account approval, and one login that works across every app.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Security is your job: recovery phrases get phished, a malicious approval can drain an account, and
+  a hardware wallet adds safety at the cost of convenience. Smart wallets add recovery and spending
+  limits, but depend on their contract code and providers.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just use a custodial wallet at an exchange?">
+  It's easier, but "not your keys, not your coins": the exchange can freeze withdrawals, and if it's
+  hacked or goes bankrupt, your funds are tied up with its creditors.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="grad">
+
+## Explain like I'm a CS grad
+
+<ExplainPoint kind="what">
+  A wallet is a key-management and signing client: it derives keypairs from a BIP-39 mnemonic along
+  BIP-32/44 paths, builds and signs transactions (EIP-1559 fee fields) and typed messages (EIP-712),
+  and talks to a node over JSON-RPC. Apps reach it through a provider API (EIP-1193) or
+  WalletConnect.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Keeping keys client-side makes the signer the only trust boundary: no server can move funds, any
+  compatible wallet can recover the same accounts from the seed, and hardware wallets keep the key
+  in a secure element so a compromised host can't extract it.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  The user becomes the security perimeter: blind signing of opaque calldata and unlimited token
+  approvals are the main drain vectors, one seed is a single point of failure, and smart-contract
+  wallets (ERC-4337) trade key risk for contract, bundler and paymaster risk.
+</ExplainPoint>
+
+<ExplainPoint
+  kind="alternative"
+  label="Why don't we just keep the keys on a server, like an API secret?"
+>
+  A server-held key is a custodian with extra steps: whoever operates or breaches the server can
+  sign anything, users can't verify what gets signed, and one compromise drains every account at
+  once.
+</ExplainPoint>
+
+</ExplainTier>
+
+## Keep learning
+
+<RelatedGuides />
+
+## Dive deeper
+
+<CardGrid>
+  <LinkCard
+    title="Ethereum wallets (ethereum.org)"
+    description="What a wallet is, the different kinds, and what to look for in one."
+    href="https://ethereum.org/wallets/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="How to use a wallet (ethereum.org)"
+    description="A step-by-step guide to receiving, sending and connecting to apps."
+    href="https://ethereum.org/guides/how-to-use-a-wallet/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="Ethereum security and scam prevention (ethereum.org)"
+    description="How to protect your recovery phrase and spot the scams that drain wallets."
+    href="https://ethereum.org/security/"
+    target="_blank"
+    rel="noopener"
+  />
+</CardGrid>

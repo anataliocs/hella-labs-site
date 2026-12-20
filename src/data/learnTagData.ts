@@ -74,6 +74,11 @@ export const learnTags = {
     from: "#6d28d9",
     to: "#be185d",
   },
+  "Key Management": {
+    blurb: "Creating, storing and protecting the secret keys that control your accounts.",
+    from: "#4c1d95",
+    to: "#9f1239",
+  },
   Infrastructure: {
     blurb: "The base layer other apps and services are built on top of.",
     from: "#334155",
