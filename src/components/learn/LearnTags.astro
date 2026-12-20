@@ -14,7 +14,11 @@ const slug = (tag: string) => `learn-tag-${tag.toLowerCase().replace(/\W+/g, "-"
 
 <ul class="tags not-content" aria-label="Tags">
   {tags.map((tag) => (
-    <li class="tag" style={`--tag-from: ${learnTags[tag].from}; --tag-to: ${learnTags[tag].to};`}>
+    <li
+      class="tag"
+      data-tooltip
+      style={`--tag-from: ${learnTags[tag].from}; --tag-to: ${learnTags[tag].to};`}
+    >
       <button type="button" class="pill" aria-describedby={slug(tag)}>
         {tag}
       </button>
@@ -26,19 +30,7 @@ const slug = (tag: string) => `learn-tag-${tag.toLowerCase().replace(/\W+/g, "-"
 </ul>
 
 <script>
-  // WCAG 1.4.13: let people dismiss the tooltip without moving the pointer or focus
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    document.querySelectorAll(".tag:hover, .tag:has(.pill:focus-visible)").forEach((tag) => {
-      tag.setAttribute("data-dismissed", "");
-      tag.addEventListener("pointerleave", () => tag.removeAttribute("data-dismissed"), {
-        once: true,
-      });
-      tag.addEventListener("focusout", () => tag.removeAttribute("data-dismissed"), {
-        once: true,
-      });
-    });
-  });
+  import "@src/scripts/tooltips";
 </script>
 
 <style>
@@ -93,13 +85,16 @@ const slug = (tag: string) => `learn-tag-${tag.toLowerCase().replace(/\W+/g, "-"
     outline-offset: 2px;
   }
 
+  /* display: none while hidden, so a tooltip by a tag near the right edge doesn't widen the page on
+     mobile; the script nudges an open one back inside the viewport (--tip-shift) */
   .tip {
     position: absolute;
     top: calc(100% + 0.5rem);
     left: 0;
     z-index: 10;
+    display: none;
     width: max-content;
-    max-width: min(18rem, 80vw);
+    max-width: min(18rem, calc(100vw - 1rem));
     padding: 0.55rem 0.75rem;
     border: 1px solid var(--sl-color-gray-5);
     border-radius: 0.5rem;
@@ -108,19 +103,21 @@ const slug = (tag: string) => `learn-tag-${tag.toLowerCase().replace(/\W+/g, "-"
     color: var(--sl-color-white);
     font-size: var(--sl-text-xs);
     line-height: 1.45;
-    visibility: hidden;
-    opacity: 0;
-    transform: translateY(-2px);
+    translate: var(--tip-shift, 0) 0;
     transition:
       opacity 0.15s,
-      transform 0.15s,
-      visibility 0.15s;
+      transform 0.15s;
   }
 
   .tag:is(:hover, :has(.pill:focus-visible)):not([data-dismissed]) .tip {
-    visibility: visible;
+    display: block;
     opacity: 1;
     transform: none;
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-2px);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

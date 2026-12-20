@@ -75,7 +75,7 @@ export function addGuideTooltips(html: string, tooltips: Map<string, GuideToolti
       const id = `learn-tip-${++count}`;
       const colors = `--tip-from: ${escapeHtml(tip.from)}; --tip-to: ${escapeHtml(tip.to)};`;
       return (
-        `<span class="learn-term">` +
+        `<span class="learn-term" data-tooltip>` +
         `<a href="${href}" aria-describedby="${id}">${text}</a>` +
         `<span id="${id}" role="tooltip" class="learn-term-tip" style="${colors}">` +
         `<strong class="learn-term-title">${escapeHtml(tip.title)}</strong>` +

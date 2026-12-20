@@ -2,7 +2,7 @@
 // Starlight MarkdownContent override: the page body as Starlight renders it, with a hover/focus
 // explainer on every in-text link to a Learn guide: its term in a gradient header, then its
 // `summary` (see addGuideTooltips in src/utils/learn.ts). The tooltip is plain HTML tied to the link by aria-describedby, so it works
-// without JS; the script only lets Escape dismiss it. Styles live in src/styles/starlight.css.
+// without JS; src/scripts/tooltips.ts keeps it inside the viewport and lets Escape dismiss it. Styles live in src/styles/starlight.css.
 import Default from "@astrojs/starlight/components/MarkdownContent.astro";
 import { getCollection } from "astro:content";
 import { tagGradients } from "@src/data/tagColorsData";
@@ -34,14 +34,5 @@ const html = addGuideTooltips(await Astro.slots.render("default"), tooltips);
 </Default>
 
 <script>
-  // WCAG 1.4.13: let people dismiss the explainer without moving the pointer or focus
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    document.querySelectorAll(".learn-term:hover, .learn-term:focus-within").forEach((term) => {
-      term.setAttribute("data-dismissed", "");
-      const reset = () => term.removeAttribute("data-dismissed");
-      term.addEventListener("pointerleave", reset, { once: true });
-      term.addEventListener("focusout", reset, { once: true });
-    });
-  });
+  import "@src/scripts/tooltips";
 </script>

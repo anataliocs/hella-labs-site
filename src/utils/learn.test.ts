@@ -79,11 +79,11 @@ describe("addGuideTooltips", () => {
     const html =
       '<p>Pay <a href="/learn/basics/ether/">fees</a> on <a href="/learn/basics/web3/">Web3</a></p>';
     expect(addGuideTooltips(html, tooltips)).toBe(
-      '<p>Pay <span class="learn-term"><a href="/learn/basics/ether/" aria-describedby="learn-tip-1">fees</a>' +
+      '<p>Pay <span class="learn-term" data-tooltip><a href="/learn/basics/ether/" aria-describedby="learn-tip-1">fees</a>' +
         '<span id="learn-tip-1" role="tooltip" class="learn-term-tip" style="--tip-from: #d60067; --tip-to: #8311c0;">' +
         '<strong class="learn-term-title">Ether (ETH)</strong>' +
         '<span class="learn-term-text">Ethereum&#39;s own money &#38; &#60;fees&#62;</span></span></span>' +
-        ' on <span class="learn-term"><a href="/learn/basics/web3/" aria-describedby="learn-tip-2">Web3</a>' +
+        ' on <span class="learn-term" data-tooltip><a href="/learn/basics/web3/" aria-describedby="learn-tip-2">Web3</a>' +
         '<span id="learn-tip-2" role="tooltip" class="learn-term-tip" style="--tip-from: #ae00ee; --tip-to: #4643ec;">' +
         '<strong class="learn-term-title">Web3</strong>' +
         '<span class="learn-term-text">Own your stuff</span></span></span></p>',

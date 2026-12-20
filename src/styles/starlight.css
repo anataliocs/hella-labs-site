@@ -31,7 +31,9 @@
   z-index: 1;
 }
 
-/* Hover/focus explainer on in-text links to a Learn guide (components/starlight/MarkdownContent.astro) */
+/* Hover/focus explainer on in-text links to a Learn guide (components/starlight/MarkdownContent.astro).
+   display: none while hidden, so an explainer near the right edge doesn't widen the page on mobile;
+   src/scripts/tooltips.ts nudges an open one back inside the viewport (--tip-shift). */
 .learn-term {
   position: relative;
 }
@@ -46,8 +48,9 @@
   bottom: calc(100% + 0.4rem);
   left: 0;
   z-index: 10;
+  display: none;
   width: max-content;
-  max-width: min(18rem, 80vw);
+  max-width: min(18rem, calc(100vw - 1rem));
   margin: 0;
   padding: 0;
   border: 1px solid var(--sl-color-gray-5);
@@ -58,13 +61,10 @@
   font-size: var(--sl-text-xs);
   font-weight: 400;
   line-height: 1.45;
-  visibility: hidden;
-  opacity: 0;
-  transform: translateY(2px);
+  translate: var(--tip-shift, 0) 0;
   transition:
     opacity 0.15s,
-    transform 0.15s,
-    visibility 0.15s;
+    transform 0.15s;
 }
 
 /* The guide's term, bold and centered on its own gradient (white text is AA on every stop) */
@@ -95,9 +95,14 @@
 }
 
 .learn-term:is(:hover, :focus-within):not([data-dismissed]) > .learn-term-tip {
-  visibility: visible;
+  display: block;
   opacity: 1;
   transform: none;
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(2px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
