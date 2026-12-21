@@ -15,7 +15,7 @@ highlights:
 github: https://github.com/hella-labs/etherscan-tui-go
 goPackage: https://pkg.go.dev/github.com/hella-labs/etherscan-tui-go
 insights: https://deps.dev/go/github.com%2Fhella-labs%2Fetherscan-tui-go
-version: "0.0.3"
+version: "0.0.4"
 stage: Alpha
 license: MIT
 language: "Go"
@@ -103,9 +103,51 @@ Block explorers are essential, but switching to a browser tab breaks your flow w
 
 ## Getting Started
 
-You'll need **Go 1.26 or later** and an [Etherscan API key](https://etherscan.io/apis).
+You'll need an [Etherscan API key](https://etherscan.io/apis). Download a prebuilt binary for macOS, or build from source with Go.
 
-Create a `.env` file in the project root with your API key:
+### Download the macOS Binary
+
+Grab the [v0.0.4 release](https://github.com/hella-labs/etherscan-tui-go/releases/tag/v0.0.4) for your Mac: `Darwin_arm64` for Apple silicon (M1 and later) or `Darwin_x86_64` for Intel. Not sure which you have? Run `uname -m`: `arm64` means Apple silicon.
+
+```bash
+# Apple silicon; on an Intel Mac, use etherscan-tui-go_Darwin_x86_64.tar.gz instead
+curl -LO https://github.com/hella-labs/etherscan-tui-go/releases/download/v0.0.4/etherscan-tui-go_Darwin_arm64.tar.gz
+curl -LO https://github.com/hella-labs/etherscan-tui-go/releases/download/v0.0.4/etherscan-tui-go_0.0.4_checksums.txt
+
+# Check the download matches the published checksum (should print "OK")
+shasum -a 256 -c etherscan-tui-go_0.0.4_checksums.txt --ignore-missing
+
+# Unpack the ethereum-explorer binary
+tar -xzf etherscan-tui-go_Darwin_arm64.tar.gz
+```
+
+<Callout type="warning">
+
+**macOS quarantine:** the binary isn't notarized by Apple. If you download the archive in a browser, macOS marks it as quarantined and Gatekeeper blocks it with a message like _"Apple could not verify 'ethereum-explorer' is free of malware"_. Files downloaded with `curl`, as above, aren't quarantined.
+
+To allow it, verify the checksum first, then remove the quarantine flag:
+
+```bash
+xattr -d com.apple.quarantine ./ethereum-explorer
+```
+
+Or open **System Settings → Privacy & Security** and click **Open Anyway** after the first blocked attempt.
+
+Either way, you're telling macOS to skip its malware check for this file. Only do it for a binary you downloaded from the [official releases page](https://github.com/hella-labs/etherscan-tui-go/releases) whose checksum matches, and never for a copy someone sent you.
+
+</Callout>
+
+Then run it with your API key, either inline or from a `.env` file in the directory you run it from:
+
+```bash
+ETHERSCAN_API_KEY=your_etherscan_api_key_here ./ethereum-explorer
+```
+
+To run it from anywhere, move it onto your `PATH`, e.g. `sudo mv ethereum-explorer /usr/local/bin/`.
+
+### Build from Source
+
+You'll need **Go 1.26 or later**. Create a `.env` file in the project root with your API key:
 
 ```bash
 ETHERSCAN_API_KEY=your_etherscan_api_key_here
@@ -170,7 +212,7 @@ go run ./cmd/ethereum-explorer
     bordered
     cta={{
       label: "View on pkg.go.dev →",
-      href: "https://pkg.go.dev/github.com/hella-labs/etherscan-tui-go@v0.0.3",
+      href: "https://pkg.go.dev/github.com/hella-labs/etherscan-tui-go@v0.0.4",
     }}
   >
     Package documentation, versions and module details on the Go package index.
