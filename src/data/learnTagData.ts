@@ -114,6 +114,12 @@ export const learnTags = {
     from: "#9d174d",
     to: "#1d4ed8",
   },
+  Tokenization: {
+    blurb:
+      "Representing a real or digital asset as a token on a blockchain, so it can be held and traded.",
+    from: "#854d0e",
+    to: "#065f46",
+  },
 } as const satisfies Record<string, LearnTag>;
 
 export type LearnTagName = keyof typeof learnTags;

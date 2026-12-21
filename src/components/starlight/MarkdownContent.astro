@@ -5,7 +5,7 @@
 // without JS; src/scripts/tooltips.ts keeps it inside the viewport and lets Escape dismiss it. Styles live in src/styles/starlight.css.
 import Default from "@astrojs/starlight/components/MarkdownContent.astro";
 import { getCollection } from "astro:content";
-import { tagGradients } from "@src/data/tagColorsData";
+import { learnGuideGradients } from "@src/data/tagColorsData";
 import {
   addGuideTooltips,
   guidePath,
@@ -15,13 +15,13 @@ import {
 } from "@src/utils/learn";
 import { url } from "@src/utils/path";
 
-// Each guide's header gradient comes from the tag palette in sidebar order, so every guide gets its
+// Each guide's header gradient comes from the Learn palette in sidebar order, so every guide gets its
 // own (unique while there are no more guides than palette entries)
 const guides = sortGuides(await getCollection("docs", isLearnGuide));
 const tooltips = new Map<string, GuideTooltip>(
   guides.flatMap((guide, i) => {
     const { summary } = guide.data;
-    const gradient = tagGradients[i % tagGradients.length];
+    const gradient = learnGuideGradients[i % learnGuideGradients.length];
     if (!summary || !gradient) return [];
     return [[url(guidePath(guide)), { title: guide.data.title, summary, ...gradient }]];
   }),

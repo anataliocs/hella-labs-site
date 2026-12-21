@@ -18,3 +18,13 @@ export const tagGradients: TagGradient[] = [
   { from: "#e11d48", to: "#a21caf" }, // coral → magenta
   { from: "#10808a", to: "#8311c0" }, // secondary cyan → brand purple
 ];
+
+// Header gradients for Learn guide tooltips (src/components/starlight/MarkdownContent.astro), one
+// per guide in sidebar order: the blog palette, then extra entries so more guides stay unique
+// without reshuffling the blog's tag colors. Add an entry here when adding a guide past the end.
+export const learnGuideGradients: TagGradient[] = [
+  ...tagGradients,
+  { from: "#9a3412", to: "#7c3aed" }, // ember → violet
+  { from: "#155e75", to: "#be185d" }, // deep teal → rose
+  { from: "#4c1d95", to: "#0f766e" }, // indigo → teal
+];

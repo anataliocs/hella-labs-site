@@ -1,0 +1,179 @@
+---
+title: Digital Asset (Token)
+description: What is a digital asset or token, why does it matter, and why not just keep points and balances in a company's database? Explained in plain English for a five-year-old, a teenager, a tech-savvy adult and a CS grad.
+summary: Something of value that lives on a blockchain, can't be copied or printed at will, and is truly yours.
+lastUpdated: 2026-12-21
+related:
+  - learn/basics/smart-contract
+  - learn/basics/ether
+  - learn/basics/wallet
+sidebar:
+  order: 9
+---
+
+import ExplainTier from "@src/components/learn/ExplainTier.astro";
+import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
+import LearnTags from "@src/components/learn/LearnTags.astro";
+import RelatedGuides from "@src/components/learn/RelatedGuides.astro";
+import { Aside, CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+<LearnTags tags={["Digital Asset", "Tokenization", "Interoperability"]} />
+
+<ExplainTier tier="kid">
+
+## Explain like I'm 5
+
+<ExplainPoint kind="what">
+  A token is a special sticker that lives inside the class scrapbook. It can stand for something
+  real, like a ticket for the bouncy castle, or be spent on games, and it's yours.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Drawings on a computer are easy to copy a million times, so they're not worth much. Tokens can't
+  be copied, nobody can make extra ones whenever they like, and everyone can check who has which.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  A token is only as good as what it stands for: a bouncy-castle ticket is worthless if there's no
+  bouncy castle, and if you give one away by mistake, you can't get it back.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just use the arcade's prize tickets?">
+  Those only work at that one arcade, the owner can make as many as he wants, and if the arcade
+  closes, your tickets are just paper.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="teen">
+
+## Explain like I'm 14
+
+<ExplainPoint kind="what">
+  A digital asset (or token) is something of value recorded on a blockchain: a coin, a concert
+  ticket, a game item, a share of something real, or credits you spend on an online service.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  People have tried to make digital things you can really own since the early internet, but anything
+  digital could be copied. A blockchain fixes that: nobody can secretly copy or print more, and your
+  tokens are yours, not stuck inside one company's app.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Plenty of tokens are hype or scams and can crash to zero, a token for something real only works if
+  someone actually holds that thing, and sending one to the wrong address is permanent.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just use V-Bucks or in-game gold?">
+  Those live on the game company's servers: they can print more, change prices, ban your account,
+  and you can't take them to another game or sell them for real money.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="adult">
+
+## Explain like I'm a tech-savvy adult
+
+<ExplainPoint kind="what">
+  A digital asset is a token on a [blockchain](/learn/basics/blockchain/), usually defined by a
+  [smart contract](/learn/basics/smart-contract/), that either represents a real-world asset (a
+  dollar, a bond, a property deed, a ticket) or pays for digital services online.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  The idea isn't new: people have been trying to crack digital money and digital ownership since the
+  internet began. What blockchains add is scarcity you can verify: a token can't be infinitely
+  printed or copied, and it's secure, globally accessible and truly yours in your
+  [wallet](/learn/basics/wallet/), not an entry in a private corporation's database.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  The chain can't enforce anything off-chain: a token for a building or a dollar is only as good as
+  the issuer holding it, and issuers like stablecoin companies can usually freeze tokens. Prices can
+  be wildly speculative, scams are common, and rules on tax and securities are still catching up.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just use a company's account balance?">
+  A balance in a bank, app or game is an IOU in their database: they set the rules, can freeze or
+  delete it, close for the weekend or block whole countries, and it rarely moves anywhere else.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="grad">
+
+## Explain like I'm a CS grad
+
+<ExplainPoint kind="what">
+  A token is state in a contract: an ERC-20 is a mapping from address to balance with transfer and
+  approval functions, an ERC-721 maps unique token ids to owners, and ERC-1155 combines both. The
+  chain's consensus orders every transfer, so the ledger has one canonical history.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Earlier digital cash (DigiCash, e-gold, in-game currencies) needed a trusted operator to prevent
+  double spending. Consensus solves double spending without one, standard interfaces make every
+  token work with every wallet and protocol, and supply rules live in public, auditable code.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Token contracts are attack surface (infinite-mint bugs, unlimited-approval drains), metadata and
+  real-world claims often live off-chain on mutable servers, bridged copies add a custodian's trust,
+  and admin keys behind pause, blacklist or upgrade functions reintroduce central control.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just keep balances in a Postgres table?">
+  A table works if everyone trusts one operator: it can mint, freeze or roll back at will, nobody
+  else can audit it, and there's no permissionless interface for other systems to settle against.
+</ExplainPoint>
+
+</ExplainTier>
+
+## Our take
+
+<Aside type="tip" title="From the Hella Labs team">
+
+The age of speculative and meme tokens is over. They proved that anyone could launch a token in minutes, but most never represented anything beyond a bet on attention. Web3 is moving into the age of real financial rails and the tokenization of real-world assets.
+
+- **Faster, cheaper settlement.** Traditional markets settle trades in a day or more through layers of brokers, custodians and clearinghouses. A token changes hands in seconds to minutes, with fees measured in cents on a layer 2.
+- **Markets that never close.** Blockchains run 24/7/365, so tokenized treasuries, funds and stablecoins can trade and settle on weekends and holidays, across time zones, without waiting for a bank to open.
+- **Deeper, global liquidity.** Anyone with an internet connection and a wallet can reach the same market, and tokens can be split into small fractions. Assets that were illiquid or open only to big institutions, like private credit, real estate or fund shares, can find far more buyers.
+- **Programmable money.** Because tokens live in [smart contracts](/learn/basics/smart-contract/), compliance rules, payouts and collateral can be built into the asset itself. A tokenized treasury can be posted as collateral or swapped for a stablecoin in one transaction.
+
+None of this removes the need for trusted issuers, custodians and regulation: a token for a bond is only as good as the bond behind it. But putting the record of ownership on open, verifiable rails is what turns digital assets from a casino into infrastructure.
+
+**TL;DR:** Less hype, more plumbing: tokens are becoming the rails for real money and real assets.
+
+</Aside>
+
+## Keep learning
+
+<RelatedGuides />
+
+## Dive deeper
+
+<CardGrid>
+  <LinkCard
+    title="Token standards (ethereum.org docs)"
+    description="ERC-20, ERC-721, ERC-1155 and the interfaces every wallet and app understands."
+    href="https://ethereum.org/developers/docs/standards/tokens/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="Real-world assets (ethereum.org)"
+    description="How bonds, funds, property and other real assets are being tokenized on Ethereum."
+    href="https://ethereum.org/real-world-assets/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="Stablecoins (ethereum.org)"
+    description="Tokens pegged to dollars and other currencies, and how each kind holds its peg."
+    href="https://ethereum.org/stablecoins/"
+    target="_blank"
+    rel="noopener"
+  />
+</CardGrid>
