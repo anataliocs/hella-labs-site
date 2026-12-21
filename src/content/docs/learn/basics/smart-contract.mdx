@@ -1,0 +1,169 @@
+---
+title: Smart Contract
+description: What is a smart contract, why does it matter, and why not just trust a company's server to run the rules? Explained in plain English for a five-year-old, a teenager, a tech-savvy adult and a CS grad.
+summary: "Self-executing public code on the blockchain: anyone can call its functions to read or change on-chain state."
+lastUpdated: 2026-12-20
+related:
+  - learn/basics/ethereum
+  - learn/basics/account
+  - learn/basics/ether
+sidebar:
+  order: 8
+---
+
+import ExplainTier from "@src/components/learn/ExplainTier.astro";
+import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
+import LearnTags from "@src/components/learn/LearnTags.astro";
+import RelatedGuides from "@src/components/learn/RelatedGuides.astro";
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+<LearnTags tags={["Programmability", "Composability", "Infrastructure"]} />
+
+<ExplainTier tier="kid">
+
+## Explain like I'm 5
+
+<ExplainPoint kind="what">
+  A smart contract is a toy vending machine in the middle of the playground: put in a token, press a
+  button, and it always does exactly what the sign on the front says.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Nobody has to stand there and run it, everyone can read the sign, and it can't play favorites or
+  change its mind, so any kid can use it and trust what will happen.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  If whoever built it made a mistake, it keeps making that mistake for everybody, and once it's
+  standing on the playground, it's really hard to fix.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just ask the teacher to hand out the snacks?">
+  The teacher might be busy, forget, give her favorites extra, or change the rules halfway through
+  recess, and you can't check what she's doing.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="teen">
+
+## Explain like I'm 14
+
+<ExplainPoint kind="what">
+  A smart contract is a program that lives on the blockchain. Its code is public, and anyone can use
+  it by calling its functions, to look something up or to make a change like a trade or a payment.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  It runs by itself, exactly as written, every time: no company has to approve your trade or keep
+  the app online, and anyone can build a new app that plugs into contracts other people already
+  wrote.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  "Runs exactly as written" includes the bugs: hackers hunt for mistakes in public code, every
+  change costs a fee, and if something goes wrong there's usually no one to call.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just use a normal app?">
+  A normal app's code is secret and runs on the company's servers: it can change the rules, block
+  you or shut down, and you just have to trust it did what it said.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="adult">
+
+## Explain like I'm a tech-savvy adult
+
+<ExplainPoint kind="what">
+  A smart contract is self-executing public code on a blockchain like
+  [Ethereum](/learn/basics/ethereum/). It lives at its own [account](/learn/basics/account/)
+  address, and anyone can invoke its functions remotely to read on-chain state or, by sending a
+  signed transaction and paying a fee in [ETH](/learn/basics/ether/), to modify it.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  It adds programmability to everything on-chain: tokens, exchanges, loans, games and votes are all
+  just contracts, the rules are enforced by the network rather than a middleman, and any contract
+  can call any other, so new apps snap together like building blocks.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Code is law, bugs included: exploits have drained billions from contracts, most can't be changed
+  once deployed (and those that can are only as trustworthy as whoever holds the upgrade key), and a
+  contract can't see the real world without a trusted data feed (an oracle).
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just use a company's API?">
+  An API runs private code on someone else's servers: they can change the terms, rate-limit or ban
+  you, go offline or shut it down, and you can't verify what it actually did with your request.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="grad">
+
+## Explain like I'm a CS grad
+
+<ExplainPoint kind="what">
+  A smart contract is EVM bytecode (usually compiled from Solidity or Vyper) deployed to an address,
+  with its own persistent key-value storage. Read-only (view) calls execute locally against any
+  node's state for free; state-changing calls run inside a transaction, re-executed
+  deterministically by every node and metered in gas.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Deterministic, replicated execution makes the code a credible commitment: its behavior is
+  verifiable by anyone and can't be selectively changed by an operator. Synchronous calls between
+  contracts make protocols composable (one transaction can borrow, swap and repay atomically), and
+  standard interfaces (ERC-20, ERC-721, ERC-4626) let any client talk to any implementation.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Every node re-executes every call, so compute and storage are scarce and expensive; the code is an
+  adversarial, public attack surface (reentrancy, access-control and oracle-manipulation bugs);
+  immutability forces upgrade patterns (proxies, admin keys) that reintroduce trust; and pending
+  transactions are visible to block builders, who can front-run them (MEV).
+</ExplainPoint>
+
+<ExplainPoint
+  kind="alternative"
+  label="Why don't we just run the logic in a trusted server or a TEE?"
+>
+  A server or enclave is a single operator: it can censor calls, go offline or be compelled to
+  change behavior, TEEs have repeatedly leaked through side channels, and neither lets other
+  programs compose with it atomically against a shared, public state.
+</ExplainPoint>
+
+</ExplainTier>
+
+## Keep learning
+
+<RelatedGuides />
+
+## Dive deeper
+
+<CardGrid>
+  <LinkCard
+    title="Introduction to smart contracts (ethereum.org)"
+    description="What smart contracts are, with the vending-machine analogy and real use cases."
+    href="https://ethereum.org/smart-contracts/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="Smart contracts (ethereum.org docs)"
+    description="How contracts are written, deployed and called, and how they compose."
+    href="https://ethereum.org/developers/docs/smart-contracts/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="Smart contract security (ethereum.org docs)"
+    description="Common vulnerabilities like reentrancy, and how to avoid them."
+    href="https://ethereum.org/developers/docs/smart-contracts/security/"
+    target="_blank"
+    rel="noopener"
+  />
+</CardGrid>

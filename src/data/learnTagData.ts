@@ -14,6 +14,11 @@ export const learnTags = {
     from: "#d60067",
     to: "#8311c0",
   },
+  Composability: {
+    blurb: "Pieces that snap together: apps built by plugging into each other's code and data.",
+    from: "#1e3a8a",
+    to: "#7e22ce",
+  },
   Cryptography: {
     blurb: "Math that keeps secrets and proves who signed something, without trusting anyone.",
     from: "#115e59",
@@ -93,6 +98,11 @@ export const learnTags = {
     blurb: "Different systems working together, so data and assets can move between them.",
     from: "#0f6b73",
     to: "#8311c0",
+  },
+  Programmability: {
+    blurb: "Being able to run your own code and rules, not just use what's built in.",
+    from: "#155e75",
+    to: "#6d28d9",
   },
   "Shared Governance": {
     blurb: "Users and builders share decisions about how a system changes.",
