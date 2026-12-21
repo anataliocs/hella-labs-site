@@ -106,6 +106,8 @@ const projects = defineCollection({
       // `version`/`license`, so bump `version` with each release.
       version: z.string().regex(/^\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/, "Use a semver version"),
       license: z.string(),
+      // Pre-release stage, shown as a label next to the title on the /open-source/ listing card
+      stage: z.enum(["Alpha", "Beta"]).optional(),
       updated,
       // Technologies the project builds on (keys from src/data/techStackData.ts), output as
       // JSON-LD `mentions`. Not rendered.

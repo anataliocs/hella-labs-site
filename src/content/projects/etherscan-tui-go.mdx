@@ -16,6 +16,7 @@ github: https://github.com/hella-labs/etherscan-tui-go
 goPackage: https://pkg.go.dev/github.com/hella-labs/etherscan-tui-go
 insights: https://deps.dev/go/github.com%2Fhella-labs%2Fetherscan-tui-go
 version: "0.0.3"
+stage: Alpha
 license: MIT
 language: "Go"
 techStack: ["go", "ethereum"]
@@ -24,6 +25,12 @@ techStack: ["go", "ethereum"]
 ## Overview
 
 **Etherscan TUI** is a terminal (TUI) Ethereum transaction explorer built with Go and the [Bubble Tea](https://github.com/charmbracelet/bubbletea) TUI framework, part of [Charm](https://charm.land/). Fetch, display and explore details for any Ethereum transaction hash using the [Etherscan API V2](https://docs.etherscan.io/), all in your terminal.
+
+<Callout type="warning">
+
+**Early alpha:** Etherscan TUI is in active development. Expect rough edges, missing features and breaking changes between releases, and please [report bugs or ideas on GitHub](https://github.com/hella-labs/etherscan-tui-go/issues).
+
+</Callout>
 
 <BadgeRow>
   <a href="https://github.com/hella-labs/etherscan-tui-go">
@@ -59,6 +66,28 @@ techStack: ["go", "ethereum"]
 - **Mainnet and Sepolia** - Works against Ethereum mainnet and the Sepolia testnet
 - **Resilient API Client** - Etherscan V2 client with retries and exponential backoff
 - **Built with Charm** - [Bubble Tea](https://github.com/charmbracelet/bubbletea), [Bubbles](https://github.com/charmbracelet/bubbles) and [Lip Gloss](https://github.com/charmbracelet/lipgloss) power the Model-View-Update UI
+
+---
+
+## See It in Action
+
+### Search by Transaction or Block Hash
+
+Start from the search prompt: paste a transaction or block hash, press `l` to load the latest transaction, or press `tab` to switch between Mainnet and Sepolia.
+
+![Etherscan TUI search screen in a terminal: the network's total transaction count and latest transaction hash, a Mainnet or Sepolia network switch, and a prompt to enter a transaction or block hash](../../assets/images/projects/etherscan-tui-prompt.png)
+
+### Explore a Block
+
+Look up a block to see its header details (hash, parent, timestamp, fee recipient, slot and epoch, reward, gas used and builder) next to every transaction it contains. Select one with the arrow keys or `j`/`k` and press `enter` to open it.
+
+![Etherscan TUI block view: block details such as header hash, number, timestamp, fee recipient, slot, block reward, gas limit and gas used on the left, and a scrollable list of the block's 277 transaction hashes on the right](../../assets/images/projects/etherscan-tui-block-view.png)
+
+### Inspect a Transaction
+
+Open a transaction for its status, gas and fee breakdown, with the input data decoded into the called function and its typed parameters. Press `v` to switch to the raw hex view.
+
+![Etherscan TUI transaction view: a successful EIP-1559 transaction's hash, block, from and to addresses, gas usage, fees and burnt fees on the left, and its input data decoded as an execTransaction call with each parameter's name, type and value on the right](../../assets/images/projects/etherscan-tui-go.png)
 
 ---
 
