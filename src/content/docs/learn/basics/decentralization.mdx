@@ -2,7 +2,7 @@
 title: Decentralization
 description: What is decentralization? Spreading power, data and decisions across many independent parties so no single point of failure or monopoly controls a system. Explained in plain English for a five-year-old, a teenager, a tech-savvy adult and a CS grad.
 summary: Spreading control across many independent people and computers, so no one is the boss.
-lastUpdated: 2026-12-19
+lastUpdated: 2026-12-21
 related:
   - learn/basics/blockchain
   - learn/basics/web3
@@ -15,7 +15,7 @@ import ExplainTier from "@src/components/learn/ExplainTier.astro";
 import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
 import LearnTags from "@src/components/learn/LearnTags.astro";
 import RelatedGuides from "@src/components/learn/RelatedGuides.astro";
-import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+import { Aside, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 <LearnTags
   tags={["Design Philosophy", "Shared Governance", "Fault Tolerance", "Interoperability"]}
@@ -142,6 +142,22 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 </ExplainPoint>
 
 </ExplainTier>
+
+## Our take
+
+<Aside type="tip" title="From the Hella Labs team">
+
+Decentralization is an engineering property you pay for, not an absolute moral virtue, and the price tag is steep: latency, throughput, coordination overhead and operational agility. What users need to trust is the rules and their way out, not every server in between.
+
+- **Verifiable beats decentralized.** If a centralized server computes or relays data that users can check for themselves (signed quotes, Merkle proofs, local balance checks), you get all the speed of centralization with no extra trust. You don't need global consensus to cache a read-only value like a pool's `slot0()`.
+- **Every fast dApp already leans on centralization.** Major apps stay usable thanks to CDNs, indexing APIs, RPC load balancers and single-sequencer layer 2s. Pretending those pieces don't exist feels ideologically cleaner, but it means they never get formalized or hardened.
+- **Premature decentralization is fragility wearing a slogan.** As the blockchain trilemma shows, pushing decentralization higher always costs scalability, latency or operational safety. A frontend wired straight to the chain with no indexing or caching isn't "sovereign": it just moves the single point of failure to whichever third-party RPC provider rate-limits you first.
+
+As long as users can verify the state independently and withdraw their assets without asking permission, centralizing ingestion, caching, indexing and fan-out isn't a betrayal of Web3. It's what makes Web3 usable at scale.
+
+**TL;DR:** Decentralize the rules and the exit; centralize the execution and the pipes.
+
+</Aside>
 
 ## Keep learning
 
