@@ -15,7 +15,7 @@ highlights:
 github: https://github.com/hella-labs/etherscan-tui-go
 goPackage: https://pkg.go.dev/github.com/hella-labs/etherscan-tui-go
 insights: https://deps.dev/go/github.com%2Fhella-labs%2Fetherscan-tui-go
-version: "0.0.4"
+version: "0.0.6"
 stage: Alpha
 license: MIT
 language: "Go"
@@ -103,9 +103,27 @@ Block explorers are essential, but switching to a browser tab breaks your flow w
 
 ## Getting Started
 
-You'll need an [Etherscan API key](https://etherscan.io/apis). Download a prebuilt binary for macOS, or build from source with Go.
+You'll need an [Etherscan API key](https://etherscan.io/apis). The easiest way to install is with `go install`. You can also download a prebuilt binary for macOS, or build from source.
+
+### Install with Go (Recommended)
+
+With **Go 1.26 or later** installed, one command downloads, builds and installs the latest release:
+
+```bash
+go install github.com/hella-labs/etherscan-tui-go/cmd/ethereum-explorer@latest
+```
+
+This puts the `ethereum-explorer` binary in `$(go env GOPATH)/bin` (usually `~/go/bin`). Make sure that directory is on your `PATH`, then run it with your API key, either inline or from a `.env` file in the directory you run it from:
+
+```bash
+ETHERSCAN_API_KEY=your_etherscan_api_key_here ethereum-explorer
+```
+
+Run the same `go install` command again to upgrade. Because Go builds the binary on your machine, macOS doesn't quarantine it, so there's no Gatekeeper warning to deal with.
 
 ### Download the macOS Binary
+
+Prefer not to install Go? Prebuilt binaries for macOS, Linux and Windows are attached to each [GitHub release](https://github.com/hella-labs/etherscan-tui-go/releases).
 
 Grab the [v0.0.4 release](https://github.com/hella-labs/etherscan-tui-go/releases/tag/v0.0.4) for your Mac: `Darwin_arm64` for Apple silicon (M1 and later) or `Darwin_x86_64` for Intel. Not sure which you have? Run `uname -m`: `arm64` means Apple silicon.
 
@@ -212,7 +230,7 @@ go run ./cmd/ethereum-explorer
     bordered
     cta={{
       label: "View on pkg.go.dev →",
-      href: "https://pkg.go.dev/github.com/hella-labs/etherscan-tui-go@v0.0.4",
+      href: "https://pkg.go.dev/github.com/hella-labs/etherscan-tui-go",
     }}
   >
     Package documentation, versions and module details on the Go package index.
