@@ -14,6 +14,11 @@ export const learnTags = {
     from: "#d60067",
     to: "#8311c0",
   },
+  Cryptography: {
+    blurb: "Math that keeps secrets and proves who signed something, without trusting anyone.",
+    from: "#115e59",
+    to: "#1e40af",
+  },
   Datastore: {
     blurb: "A place where data is stored and read back. A blockchain is one with no single owner.",
     from: "#0f6b73",

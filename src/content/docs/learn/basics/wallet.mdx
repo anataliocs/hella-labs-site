@@ -5,17 +5,17 @@ summary: The app or device that holds your keys, so you can see, send and sign f
 lastUpdated: 2026-12-20
 related:
   - learn/basics/account
+  - learn/basics/private-key
   - learn/basics/ether
-  - learn/basics/decentralization
 sidebar:
-  order: 6
+  order: 7
 ---
 
 import ExplainTier from "@src/components/learn/ExplainTier.astro";
 import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
 import LearnTags from "@src/components/learn/LearnTags.astro";
 import RelatedGuides from "@src/components/learn/RelatedGuides.astro";
-import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+import { Aside, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 <LearnTags tags={["Self-Custody", "Key Management", "Identity"]} />
 
@@ -87,9 +87,9 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 </ExplainPoint>
 
 <ExplainPoint kind="tradeoff">
-  Security is your job: recovery phrases get phished, a malicious approval can drain an account, and
-  a hardware wallet adds safety at the cost of convenience. Smart wallets add recovery and spending
-  limits, but depend on their contract code and providers.
+  Security is your job: [recovery phrases](/learn/basics/private-key/) get phished, a malicious
+  approval can drain an account, and a hardware wallet adds safety at the cost of convenience. Smart
+  wallets add recovery and spending limits, but depend on their contract code and providers.
 </ExplainPoint>
 
 <ExplainPoint kind="alternative" label="Why don't we just use a custodial wallet at an exchange?">
@@ -132,6 +132,17 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 </ExplainPoint>
 
 </ExplainTier>
+
+## Our take
+
+<Aside type="tip" title="From the Hella Labs team">
+  We here at Hella Labs understand how empowering self-custody can be. However, new advances in
+  account abstraction, embedded wallets, MPC, smart accounts and other techniques mean that we can have better
+  tradeoffs with some of the same security guarantees, with a much enhanced UX and features such as
+  social recovery that are necessary for widespread adoption.
+
+  <strong>TL;DR:</strong> Self-custody is too complex and risk-prone for the average user
+</Aside>
 
 ## Keep learning
 

@@ -1,0 +1,166 @@
+---
+title: Private Key (Seed Phrase)
+description: What is a private key or seed phrase, why does it matter, and why not just use a password the company can reset? Explained in plain English for a five-year-old, a teenager, a tech-savvy adult and a CS grad.
+summary: The secret that proves an account is yours. Your seed phrase is the backup that can recreate it.
+lastUpdated: 2026-12-20
+related:
+  - learn/basics/account
+  - learn/basics/wallet
+  - learn/basics/decentralization
+sidebar:
+  order: 6
+---
+
+import ExplainTier from "@src/components/learn/ExplainTier.astro";
+import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
+import LearnTags from "@src/components/learn/LearnTags.astro";
+import RelatedGuides from "@src/components/learn/RelatedGuides.astro";
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+<LearnTags tags={["Cryptography", "Key Management", "Self-Custody"]} />
+
+<ExplainTier tier="kid">
+
+## Explain like I'm 5
+
+<ExplainPoint kind="what">
+  A private key is the one-of-a-kind secret key that opens your cubby. The seed phrase is a list of
+  magic words that can make you a copy of that key if you ever lose it.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Only someone with the key can take tokens out, so as long as you keep it secret, your stuff stays
+  yours.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  If you lose the key and the magic words, your cubby stays locked forever, and if someone sees your
+  words, they can make their own key and take everything.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just ask the teacher to make a new key?">
+  Then the teacher has a copy of everyone's key, so she could open any cubby she likes, and so could
+  anyone who sneaks into her desk.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="teen">
+
+## Explain like I'm 14
+
+<ExplainPoint kind="what">
+  A private key is a long secret number that controls your Ethereum account. Your seed phrase (12 or
+  24 words) is a backup that can recreate that key, and every account in your wallet, on any device.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  It's what makes your account really yours: whoever has the key can sign, so no company can block
+  you or take your stuff.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  There's no "reset password": lose the words and your stuff is locked forever, and type them into a
+  fake site or share a screenshot and someone else can empty your wallet.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just use a password the company can reset?">
+  A password the company can reset means the company can get in too, so it can lock you out, get
+  hacked or hand your account to someone else.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="adult">
+
+## Explain like I'm a tech-savvy adult
+
+<ExplainPoint kind="what">
+  A private key is the secret that signs transactions for your [account](/learn/basics/account/),
+  and your address is derived from it. A seed phrase is a list of 12 or 24 words your
+  [wallet](/learn/basics/wallet/) turns into private keys, so writing it down backs up every account
+  at once.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Anyone can check a signature without ever seeing the key, so you can prove ownership and move
+  funds with no middleman, and restore everything on a new device from the words alone.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  The seed phrase is a master key: anyone who sees it gets full, irreversible control, and phishing
+  sites, fake support agents and screenshots synced to the cloud are how most people lose funds.
+  Hardware wallets, multisig and smart accounts shrink this single point of failure.
+</ExplainPoint>
+
+<ExplainPoint
+  kind="alternative"
+  label="Why don't we just store it in the cloud or email it to ourselves?"
+>
+  Anything online can be breached, synced to the wrong device or read by the provider, and since a
+  stolen key can't be canceled, one leak is permanent.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="grad">
+
+## Explain like I'm a CS grad
+
+<ExplainPoint kind="what">
+  A private key is a 256-bit scalar on secp256k1; the public key is k·G and the address is the last
+  20 bytes of its Keccak-256 hash. A seed phrase is a BIP-39 mnemonic encoding 128 to 256 bits of
+  entropy plus a checksum, stretched with PBKDF2 into a seed from which BIP-32 derives a tree of
+  keys (Ethereum's default path is m/44'/60'/0'/0/i).
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  ECDSA lets anyone verify a signature from the public key while recovering the private key stays
+  computationally infeasible (the elliptic-curve discrete log problem), and deterministic derivation
+  means one backup restores any number of accounts with no server-side state.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Keys can't be rotated or revoked, so a compromise is permanent and the whole HD tree shares one
+  root of failure; weak entropy or a leaked mnemonic is fatal, ECDSA over secp256k1 isn't
+  post-quantum, and reusing a signing nonce leaks the key. Shamir secret sharing, MPC and
+  smart-account recovery spread that risk.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just use a server-side password hash?">
+  A password hash only proves to one server that you know a secret, and that server stays the
+  authority: it can reset, impersonate or lose your account. A keypair makes the user the authority,
+  verifiable by anyone, with no server to trust or breach.
+</ExplainPoint>
+
+</ExplainTier>
+
+## Keep learning
+
+<RelatedGuides />
+
+## Dive deeper
+
+<CardGrid>
+  <LinkCard
+    title="Keys and addresses (ethereum.org docs)"
+    description="How Ethereum accounts use public-key cryptography, and how addresses come from keys."
+    href="https://ethereum.org/developers/docs/accounts/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="Ethereum security and scam prevention (ethereum.org)"
+    description="How to store your seed phrase safely and spot the scams that try to steal it."
+    href="https://ethereum.org/security/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="BIP-39: mnemonic seed phrases (GitHub)"
+    description="The standard that turns random bits into the 12 or 24 words your wallet shows you."
+    href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki"
+    target="_blank"
+    rel="noopener"
+  />
+</CardGrid>
