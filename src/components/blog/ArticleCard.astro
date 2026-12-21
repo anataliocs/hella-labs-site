@@ -14,7 +14,7 @@ interface Props {
 }
 
 const { post, flexible = false, headingLevel: Heading = "h3", class: className } = Astro.props;
-const { title, description, image, tags, date } = post.data;
+const { title, description, image, imageAlt, tags, date } = post.data;
 const href = url(postPath(post));
 ---
 
@@ -38,7 +38,7 @@ const href = url(postPath(post));
     >
       <OptimizedImage
         src={image}
-        alt=""
+        alt={imageAlt}
         widths={[360, 480, 640, 960]}
         sizes="(min-width: 1024px) 420px, (min-width: 640px) 600px, 100vw"
         class="absolute inset-0 size-full object-cover select-none"

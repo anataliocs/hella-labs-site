@@ -15,6 +15,7 @@ const { project } = Astro.props;
 const {
   title,
   image,
+  imageAlt,
   tagline,
   summary,
   highlights,
@@ -33,7 +34,7 @@ const externalLink = "inline-flex items-center gap-1.5 border-0! font-semibold h
   <a href={href} class="mb-6 block border-0!" tabindex="-1" aria-hidden="true">
     <OptimizedImage
       src={image}
-      alt=""
+      alt={imageAlt}
       widths={[640, 828, 1080]}
       sizes="(min-width: 1024px) 800px, 100vw"
       class="w-full rounded"
