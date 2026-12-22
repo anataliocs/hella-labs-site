@@ -15,7 +15,7 @@ import ExplainTier from "@src/components/learn/ExplainTier.astro";
 import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
 import LearnTags from "@src/components/learn/LearnTags.astro";
 import RelatedGuides from "@src/components/learn/RelatedGuides.astro";
-import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+import { Aside, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 <LearnTags tags={["Programmability", "Composability", "Infrastructure"]} />
 
@@ -137,6 +137,34 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 </ExplainPoint>
 
 </ExplainTier>
+
+## Our take
+
+<Aside type="tip" title="From the Hella Labs team">
+
+Smart contracts are the rules; they aren't the whole app. A bloated Next.js frontend wired straight to a JSON-RPC node is not scalable, production-grade architecture. RPC providers have been the bandage that kept these "dApps" going, but that model never truly scaled, and the last decade has proven it.
+
+**How the ecosystem got here**
+
+- **The "zero-backend" dogma.** Early Ethereum purism held that a "real" dApp is a static frontend talking straight to `window.ethereum`, and that any server was a betrayal. It's the same mistake as [treating decentralization as a moral absolute](/learn/basics/decentralization/#our-take) instead of an engineering property you pay for.
+- **A tutorial monoculture.** Almost every mainstream onboarding path teaches the same stack: write a Solidity contract, spin up a local node, drop React with Wagmi or Viem hooks into a Next.js template. It's great for a demo and never revisited for production.
+- **RPC providers masked the pain.** Node providers like Alchemy and QuickNode absorbed the abuse by bolting load balancers, indexed data APIs and webhooks onto raw RPC endpoints, so teams never had to confront the architecture underneath.
+
+**Where frontend-to-RPC breaks at scale**
+
+- **No fan-out.** Ten thousand users watching the same Uniswap pool means ten thousand browsers separately polling, or holding WebSocket subscriptions, for the exact same `slot0` and `Swap` data.
+- **Retry storms and 429 cascades.** When a provider throttles requests, naive client-side retry loops hammer it again, turning a brief spike into a self-inflicted outage.
+- **The wrong query model.** JSON-RPC is built for point lookups of current state and submitting transactions, not historical scans, joins or aggregations.
+- **Split-state bugs.** Load balancers can send consecutive requests to different nodes that aren't at the same chain tip, so one screen can mix data from two different blocks.
+
+**What production architecture actually looks like**
+
+- **Write path: a thin RPC edge.** The client uses the injected wallet strictly to sign and submit transactions (`eth_sendRawTransaction`).
+- **Read path: ingest, index and cache, then fan out.** One dedicated backend service holds the upstream WebSocket connection, handles reorgs, gap recovery and backoff, normalizes events into a cache or database (Redis, Postgres or a subgraph), and fans clean updates out to thousands of clients over SSE or WebSockets. Our [Real-Time On-chain Data with Nest.js](/blog/series/#real-time-onchain-data-nestjs) series builds exactly this with Nest.js and RxJS.
+
+**TL;DR:** Let contracts enforce the rules and wallets sign; serve reads from a real backend.
+
+</Aside>
 
 ## Keep learning
 
