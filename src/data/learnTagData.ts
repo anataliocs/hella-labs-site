@@ -109,6 +109,11 @@ export const learnTags = {
     from: "#9a3412",
     to: "#7c3aed",
   },
+  Payments: {
+    blurb: "Sending money from one person to another, ideally fast, cheap and anywhere.",
+    from: "#065f46",
+    to: "#1e40af",
+  },
   "Self-Custody": {
     blurb: "Holding your own keys and assets yourself, instead of trusting a company to hold them.",
     from: "#9d174d",

@@ -1,0 +1,190 @@
+---
+title: Stablecoin
+description: What is a stablecoin, why does it matter, and why not just send dollars through a bank or payment app? Explained in plain English for a five-year-old, a teenager, a tech-savvy adult and a CS grad.
+summary: A token built to hold a steady price, usually one dollar, so you can pay and save on-chain without the price swings.
+lastUpdated: 2026-12-21
+related:
+  - learn/basics/digital-asset
+  - learn/basics/ether
+  - learn/basics/smart-contract
+sidebar:
+  order: 10
+---
+
+import ExplainTier from "@src/components/learn/ExplainTier.astro";
+import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
+import LearnTags from "@src/components/learn/LearnTags.astro";
+import RelatedGuides from "@src/components/learn/RelatedGuides.astro";
+import { Aside, CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+<LearnTags tags={["Digital Currency", "Digital Asset", "Payments"]} />
+
+<ExplainTier tier="kid">
+
+## Explain like I'm 5
+
+<ExplainPoint kind="what">
+  A stablecoin is a playground token that's always worth exactly one dollar, because a grown-up
+  keeps a real dollar in a locked box for every token.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Other tokens can be worth lots of toys one day and hardly any the next. With a stablecoin, you
+  always know what you've got, and you can send it to a friend on the other side of the world.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  You have to trust the grown-up really has all the dollars in the box, and the grown-up can freeze
+  your tokens if they think you broke a rule.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just use real dollars?">
+  Paper dollars can't fly across the world in a minute, and the playground's games only take tokens,
+  so you'd keep swapping back and forth.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="teen">
+
+## Explain like I'm 14
+
+<ExplainPoint kind="what">
+  A stablecoin is a crypto token designed to stay worth the same amount, usually $1. The best-known
+  ones, like USDC and USDT, are backed by dollars and short-term government bonds held by the
+  company that issues them.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  You get the good parts of crypto (send money anywhere in minutes, any time, for a tiny fee)
+  without watching your balance swing 10% in a day.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  A stablecoin is only as good as whoever backs it: if they don't really have the money, it can
+  crash, and the issuer can freeze your coins. Some stablecoins backed only by code have collapsed
+  completely.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just use a payment app?">
+  Payment apps mostly work in one country, can hold or reverse your payment, charge fees to send
+  money abroad, and won't let you plug your balance into other apps.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="adult">
+
+## Explain like I'm a tech-savvy adult
+
+<ExplainPoint kind="what">
+  A stablecoin is a [digital asset](/learn/basics/digital-asset/) pegged to a stable value, usually
+  the US dollar. Most are fiat-backed: the issuer holds cash and Treasury bills in reserve and
+  redeems tokens one-for-one. Others are overcollateralized with crypto by [smart
+  contracts](/learn/basics/smart-contract/).
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  They're the most widely used real-world product on-chain: dollar payments that settle in seconds
+  or minutes, 24/7 and across borders, for cents, plus a dollar account for anyone with a phone. And
+  unlike [ETH](/learn/basics/ether/), they're stable enough to price, lend and trade against.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  You're trusting the issuer's reserves, its bank and its compliance team: USDC briefly lost its peg
+  in 2023 when a bank holding its reserves failed, issuers can and do freeze addresses, and the
+  algorithmic TerraUSD collapsed to near zero in 2022. Rules like the EU's MiCA and the US GENIUS
+  Act are only now setting reserve and audit standards.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just use bank wires and card networks?">
+  International wires take days and stop on weekends, card payments cost merchants a few percent and
+  can be charged back for months, and each one runs through intermediaries that can block it.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="grad">
+
+## Explain like I'm a CS grad
+
+<ExplainPoint kind="what">
+  Usually an ERC-20 whose supply is managed by an issuer: fiat-backed designs mint on deposit and
+  burn on redemption against off-chain reserves; crypto-backed ones mint against overcollateralized
+  vaults and liquidate below a threshold; algorithmic ones try to hold the peg with supply rules
+  alone.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  The peg holds through arbitrage: when the token trades below $1, buyers redeem it for $1, and when
+  above, they mint and sell, so redemption rights anchor the price. As a standard ERC-20, it
+  composes with every DEX, lending market and wallet, and it's the base pair most on-chain markets
+  quote against.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Fiat-backed coins add custodial, banking and censorship risk (blacklist and pause functions in the
+  contract); crypto-backed ones are capital-inefficient and rely on oracles and timely liquidations;
+  purely algorithmic designs are prone to reflexive death spirals, as Terra showed. Every design is
+  a trade-off between decentralization, capital efficiency and peg stability.
+</ExplainPoint>
+
+<ExplainPoint
+  kind="alternative"
+  label="Why don't we just wait for a central bank digital currency?"
+>
+  A CBDC is a ledger the central bank runs: programmable and surveillable by the state, generally
+  not open for anyone to build on, and in most countries still a pilot rather than a product.
+</ExplainPoint>
+
+</ExplainTier>
+
+## Our take
+
+<Aside type="tip" title="From the Hella Labs team">
+
+Stablecoins are the killer app of Web3.
+
+Payments have always run on legacy systems. Behind the tap of a card, many banks still run on IBM mainframes and AS/400s that settle transactions in a batch once a day. The card authorization layer is a bandage bolted onto modern internet tech to make payments _feel_ instant: your purchase is approved in seconds, but the money itself doesn't move between banks until the next batch runs, a day or more later.
+
+Stablecoins fix the layer underneath. Value moves and settles in near real time, across borders, 24/7, without one or several intermediaries each taking a cut along the way.
+
+- **International remittances.** Sending money home still costs around 6% on average and can take days. A stablecoin transfer costs cents and arrives in minutes.
+- **Large B2B payments.** Cross-border wires between businesses tie up working capital for days in correspondent banks. Stablecoins settle the same invoice on a Sunday afternoon.
+- **Agentic payments.** AI agents need to pay for APIs, data and compute per request, with no card form or monthly invoice. Protocols like x402, which revives the web's long-unused HTTP `402 Payment Required` status code, let an agent pay in stablecoins as part of the request itself.
+
+Small person-to-person payments are more fragmented: mobile money, apps like Cash App and Venmo, Zelle, and instant bank rails like FedNow each own a slice, mostly within one country. But users don't care what's underneath the app. Over time, we expect stablecoins to become the dominant settlement rail behind those apps too.
+
+**TL;DR:** Stablecoins replace the batch-processed plumbing of payments with settlement that's instant, global and always on.
+
+</Aside>
+
+## Keep learning
+
+<RelatedGuides />
+
+## Dive deeper
+
+<CardGrid>
+  <LinkCard
+    title="Stablecoins (ethereum.org)"
+    description="The main types of stablecoin, how each holds its peg and how to get them."
+    href="https://ethereum.org/stablecoins/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="What is USDC? (Circle)"
+    description="How a fiat-backed stablecoin is issued, reserved and redeemed, from its issuer."
+    href="https://developers.circle.com/stablecoins/what-is-usdc"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="The next-generation monetary system (BIS)"
+    description="The central banks' critical take on stablecoins and what tokenized money needs."
+    href="https://www.bis.org/publ/arpdf/ar2025e3.htm"
+    target="_blank"
+    rel="noopener"
+  />
+</CardGrid>
