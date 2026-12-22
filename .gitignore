@@ -38,3 +38,8 @@ exports/
 test-results/
 playwright-report/
 blob-report/
+
+# Third-party installed agent skills (reinstall: pnpx modern-web-guidance@latest install;
+# version pinned in skills-lock.json)
+.agents/skills/modern-web-guidance/
+.claude/skills/modern-web-guidance

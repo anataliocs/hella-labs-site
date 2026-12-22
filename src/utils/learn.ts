@@ -47,7 +47,7 @@ export function guidesForPost<G extends GuideLike>(post: PostLike, guides: G[]):
 
 // Guides in sidebar order
 export function sortGuides<G extends { data: { sidebar: { order?: number } } }>(guides: G[]): G[] {
-  return [...guides].sort((a, b) => (a.data.sidebar.order ?? 0) - (b.data.sidebar.order ?? 0));
+  return guides.toSorted((a, b) => (a.data.sidebar.order ?? 0) - (b.data.sidebar.order ?? 0));
 }
 
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
