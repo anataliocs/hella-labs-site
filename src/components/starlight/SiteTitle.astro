@@ -1,0 +1,71 @@
+---
+// Starlight SiteTitle override: splits the header brand into two links. The logo goes back to the
+// main site's homepage (like the "Home" button), and the "Hella Labs Learn" title goes to the Learn
+// overview. Starlight's default makes the whole thing one link to its own root.
+import { Image } from "astro:assets";
+import logoDark from "@src/assets/images/brand/hella-logo-3.jpg";
+import logoLight from "@src/assets/images/brand/hella-logo-4.jpg";
+import { url } from "@src/utils/path";
+
+// Same logos as the `logo` option in astro.config.mjs (neon in dark mode, pastel in light mode)
+const { siteTitle } = Astro.locals.starlightRoute;
+---
+
+<div class="site-title sl-flex">
+  <a href={url("/")} class="logo sl-flex">
+    <Image
+      src={logoDark}
+      alt="Hella Labs home"
+      height={80}
+      class="light:sl-hidden print:hidden"
+      loading="eager"
+    />
+    <Image
+      src={logoLight}
+      alt="Hella Labs home"
+      height={80}
+      class="dark:sl-hidden print:block"
+      loading="eager"
+    />
+  </a>
+  <a href={url("/learn/")} class="title" translate="no">
+    {siteTitle}
+  </a>
+</div>
+
+<style>
+  .site-title {
+    align-items: center;
+    gap: var(--sl-nav-gap);
+    min-width: 0;
+  }
+
+  .logo {
+    flex-shrink: 0;
+    align-items: center;
+  }
+
+  img {
+    height: calc(var(--sl-nav-height) - 2 * var(--sl-nav-pad-y));
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: 0 50%;
+  }
+
+  .title {
+    overflow: hidden;
+    color: var(--sl-color-text-accent);
+    font-size: var(--sl-text-h4);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .title:hover,
+  .title:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

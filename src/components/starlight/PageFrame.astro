@@ -1,0 +1,14 @@
+---
+// Starlight PageFrame override: the default frame (header, sidebar, main content), followed by a
+// full-width site footer. Starlight's own Footer slot sits inside the content column, so a
+// page-wide footer has to live out here.
+import Default from "@astrojs/starlight/components/PageFrame.astro";
+import LearnSiteFooter from "@src/components/starlight/LearnSiteFooter.astro";
+---
+
+<Default>
+  <slot name="header" slot="header" />
+  <slot name="sidebar" slot="sidebar" />
+  <slot />
+</Default>
+<LearnSiteFooter />

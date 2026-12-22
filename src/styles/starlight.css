@@ -119,3 +119,11 @@
     transition: none;
   }
 }
+
+/* The desktop sidebar is fixed to the viewport bottom; stop it at the top of the full-width Learn
+   footer once that scrolls into view (--learn-footer-overlap is set by LearnSiteFooter.astro) */
+@media (min-width: 50rem) {
+  .sidebar-pane {
+    bottom: var(--learn-footer-overlap, 0px);
+  }
+}
