@@ -5,6 +5,7 @@ lastUpdated: 2026-12-21
 ---
 
 import ExplainTier from "@src/components/learn/ExplainTier.astro";
+import { Aside } from "@astrojs/starlight/components";
 
 Web3 concepts explained at four levels: pick the one that fits you, or read all four to see how the
 idea deepens.
@@ -81,6 +82,14 @@ real-world assets and production-grade systems built to scale. Read our take on
 
 ## Basics
 
+<Aside type="note" title="An Ethereum (EVM) perspective">
+
+To keep things simple, the Basics guides take the perspective of Ethereum and other chains that run the Ethereum Virtual Machine (EVM). They describe an **account-based** model, where each [account](/learn/basics/account/) has a native balance and state that transactions update directly.
+
+They don't cover **UTXO-based** blockchains like Bitcoin and Cardano, which track "unspent transaction outputs" (more like individual coins and bills) instead of account balances. Nor do they cover the different virtual machines, fee models and designs of other layer-1 chains, such as Solana's. The big ideas carry over, but the details differ from chain to chain.
+
+</Aside>
+
 - [Web3](/learn/basics/web3/): a design philosophy for apps where you own your data, identity and
   say
 - [Blockchain](/learn/basics/blockchain/): a bedrock source of truth that no one country or
@@ -101,6 +110,8 @@ real-world assets and production-grade systems built to scale. Read our take on
   can't be printed at will and is truly yours
 - [Stablecoin](/learn/basics/stablecoin/): a token built to hold a steady price, usually one dollar,
   for payments without the price swings
+- [Gas](/learn/basics/gas/): the fee you pay, in ETH, for the computing work your transaction asks
+  the network to do
 
 ## Advanced
 

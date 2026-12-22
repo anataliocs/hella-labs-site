@@ -69,6 +69,11 @@ export const learnTags = {
     from: "#b91c1c",
     to: "#9d174d",
   },
+  Fees: {
+    blurb: "What you pay the network to process your transaction, priced by the work it takes.",
+    from: "#9f1239",
+    to: "#9a3412",
+  },
   "Governing Principle": {
     blurb: "A core rule that shapes every other decision in a system's design.",
     from: "#be123c",

@@ -1,0 +1,164 @@
+---
+title: Gas
+description: What is gas on Ethereum, why does every transaction cost a fee, and why not just make it free? Explained in plain English for a five-year-old, a teenager, a tech-savvy adult and a CS grad.
+summary: The fee you pay, in ETH, for the computing work your transaction asks the network to do.
+lastUpdated: 2026-12-21
+related:
+  - learn/basics/ether
+  - learn/basics/smart-contract
+  - learn/basics/ethereum
+sidebar:
+  order: 11
+---
+
+import ExplainTier from "@src/components/learn/ExplainTier.astro";
+import ExplainPoint from "@src/components/learn/ExplainPoint.astro";
+import LearnTags from "@src/components/learn/LearnTags.astro";
+import RelatedGuides from "@src/components/learn/RelatedGuides.astro";
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+<LearnTags tags={["Fees", "Infrastructure"]} />
+
+<ExplainTier tier="kid">
+
+## Explain like I'm 5
+
+<ExplainPoint kind="what">
+  Gas is the tiny token you give the kids who keep the class notebook every time you ask them to
+  write something in it. Bigger jobs cost a few more tokens.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  If writing were free, one silly kid could fill every page with scribbles and nobody else would get
+  a turn. A small cost keeps it fair and pays the kids who do the work.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  When lots of kids want to write at once, the price goes up, and you still pay a little even if
+  your note gets crossed out.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just let everyone write for free?">
+  Then the notebook fills with junk in a minute, and the kids keeping it would quit because nobody
+  pays them.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="teen">
+
+## Explain like I'm 14
+
+<ExplainPoint kind="what">
+  Gas is the fee you pay to do anything on Ethereum, like sending money or using an app. It's paid
+  in ETH, and the more work your action takes, the more gas it uses.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  It pays the computers that run the network and stops anyone from flooding it with spam or programs
+  that run forever. Pay a bit more and your transaction goes through faster.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Fees jump when the network is busy, like surge pricing on a ride app. A failed transaction still
+  costs gas, and a fee can be bigger than a small payment itself.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just make it free like a normal app?">
+  Normal apps aren't really free: they make money from ads and your data, and they can rate-limit or
+  ban you. Ethereum has no company to cover the cost, so whoever uses it pays for it.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="adult">
+
+## Explain like I'm a tech-savvy adult
+
+<ExplainPoint kind="what">
+  Gas measures the computing work a transaction asks of [Ethereum](/learn/basics/ethereum/): a
+  simple transfer uses 21,000 gas, and a complex [smart contract](/learn/basics/smart-contract/)
+  call uses far more. You pay gas used × gas price, in tiny fractions of [ETH](/learn/basics/ether/)
+  called gwei.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  It turns limited block space into a fair market: every operation has a price, so nobody can
+  overload the network for free, and you can tip validators to put your transaction first when it's
+  urgent. Part of each fee (the base fee) is burned, which ties ETH's supply to how much the network
+  is used.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Fees swing with demand and can spike to dollars per transaction during a busy launch or market
+  crash; failed transactions still pay for the work done; and having to hold ETH just to pay fees
+  confuses new users. Layer-2 networks and apps that sponsor gas for their users make this cheaper
+  and hide most of it.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just charge a flat fee per transaction?">
+  A flat fee overcharges simple transfers and lets heavy computations run for the same price, so
+  someone could clog every block cheaply. Pricing by work done is what keeps the network fair.
+</ExplainPoint>
+
+</ExplainTier>
+
+<ExplainTier tier="grad">
+
+## Explain like I'm a CS grad
+
+<ExplainPoint kind="what">
+  Gas is the EVM's unit of execution cost: every opcode has a fixed gas price (storage writes are
+  the most expensive), and each transaction sets a gas limit. Under EIP-1559, the fee per gas is a
+  protocol-set base fee, which is burned, plus a priority fee that goes to the block proposer.
+</ExplainPoint>
+
+<ExplainPoint kind="why">
+  Bounding every transaction by a gas limit sidesteps the halting problem: any loop terminates when
+  gas runs out. The base fee adjusts up to 12.5% per block toward a 50% target of the block gas
+  limit, so fees are predictable and the burn removes the proposer's incentive to manipulate them.
+</ExplainPoint>
+
+<ExplainPoint kind="tradeoff">
+  Opcode prices are a hand-tuned proxy for real costs (CPU, disk I/O, state growth) and need
+  periodic repricing when they drift, which has caused DoS attacks before. A single fee market
+  couples unrelated activity, so one hot contract raises fees for everyone, and priority fees feed
+  MEV. Multidimensional pricing, like EIP-4844's separate blob gas, is one response.
+</ExplainPoint>
+
+<ExplainPoint kind="alternative" label="Why don't we just rate-limit by account, like an API?">
+  Rate limits need identities, and accounts are free to create (Sybil attacks); without a price
+  there's no fair way to choose whose transactions fill a scarce block when demand exceeds supply.
+</ExplainPoint>
+
+</ExplainTier>
+
+## Keep learning
+
+<RelatedGuides />
+
+## Dive deeper
+
+<CardGrid>
+  <LinkCard
+    title="Gas and fees (ethereum.org docs)"
+    description="How gas, the base fee and priority fees work, with worked examples."
+    href="https://ethereum.org/developers/docs/gas/"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="EIP-1559 (Ethereum Improvement Proposals)"
+    description="The 2021 fee-market upgrade that introduced the burned base fee."
+    href="https://eips.ethereum.org/EIPS/eip-1559"
+    target="_blank"
+    rel="noopener"
+  />
+  <LinkCard
+    title="Gas tracker (Etherscan)"
+    description="Live gas prices, and what common actions cost right now."
+    href="https://etherscan.io/gastracker"
+    target="_blank"
+    rel="noopener"
+  />
+</CardGrid>
